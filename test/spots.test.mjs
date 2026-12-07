@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { overpassQuery, candidates, pick, route, blurb } from '../site/spots.js';
 const c = { lat: -34.9285, lon: 138.6007 };
 const q = overpassQuery(c.lat, c.lon, 10, ['scenic']);
-assert.ok(q.includes('tourism"="viewpoint') && q.includes('around:10000'));
+assert.ok(q.includes('tourism"="viewpoint') && q.includes('[bbox:') && !q.includes('nwr'));
 const els = [
   { type: 'node', id: 1, lat: -34.99, lon: 138.64, tags: { tourism: 'viewpoint', name: 'Windy Point', wikidata: 'Q1', wikipedia: 'en:x' } },
   { type: 'node', id: 2, lat: -34.962, lon: 138.656, tags: { tourism: 'viewpoint', name: 'Quiet Lookout' } },

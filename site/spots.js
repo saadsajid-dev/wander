@@ -11,12 +11,15 @@ export const VIBES = {
 };
 const ALWAYS = ['nwr["tourism"="attraction"]["name"]', 'nwr["tourism"="viewpoint"]'];
 
+// A bounding box is far cheaper for Overpass than "around", and nodes/ways avoid loading huge
+// relation geometries (national parks etc.). Exact distance is checked afterwards in candidates().
 export function overpassQuery(lat, lon, radiusKm, vibes) {
-  const r = Math.round(Math.min(radiusKm, 40) * 1000);
+  const r = Math.min(radiusKm, 40), dLat = r / 110.57, dLon = r / (111.32 * Math.cos(lat * Math.PI / 180));
+  const bbox = [lat - dLat, lon - dLon, lat + dLat, lon + dLon].map(v => v.toFixed(5)).join(',');
   const parts = new Set(ALWAYS);
   for (const v of vibes.length ? vibes : Object.keys(VIBES)) for (const q of VIBES[v] || []) parts.add(q);
-  const body = [...parts].map(q => `${q}(around:${r},${lat},${lon});`).join('');
-  return `[out:json][timeout:25];(${body});out center tags 900;`;
+  const body = [...parts].map(q => q.replace(/^nwr/, 'nw') + ';').join('');
+  return `[out:json][timeout:20][maxsize:67108864][bbox:${bbox}];(${body});out center tags 600;`;
 }
 
 // What a place is, from its tags: [label, category, base score, best time]

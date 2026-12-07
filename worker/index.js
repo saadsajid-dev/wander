@@ -2,7 +2,7 @@
 import { overpassQuery, candidates, pick, route, blurb } from '../site/spots.js';
 
 const UA = 'Wander/1.0 (https://github.com/saadsajid-dev/wander)';
-const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
+const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
 const json = (data, status = 200, maxAge = 0) => new Response(JSON.stringify(data), {
   status, headers: { 'content-type': 'application/json', 'cache-control': maxAge ? `public, max-age=${maxAge}` : 'no-store', 'access-control-allow-origin': '*' },
 });
