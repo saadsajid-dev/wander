@@ -80,6 +80,28 @@ body.edit #closeEdit{display:grid;place-items:center}
  body.edit #home{transform:none}
 }
 @media(max-width:520px){#home{padding:22px 16px 18px;bottom:calc(12px + var(--safe-b))}.opts{grid-template-columns:1fr}}
+.seg .sm,#moreBtn{display:none}
+/* once a place is picked on a phone, the card shrinks to a compact dock so the map and radius stay visible */
+@media(max-width:899px){
+ body.picked #home{padding:14px;border-radius:24px;overflow:visible}
+ body.picked .logo,body.picked .hint{display:none}
+ body.picked #closeEdit{top:-54px;right:4px;background:var(--glass);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+ body.picked .opts{grid-template-columns:minmax(0,1fr) auto;gap:14px;margin-top:10px;align-items:end}
+ body.picked .opts .lab.m{display:none}
+ body.picked .lab{margin-bottom:0}
+ body.picked input[type=range]{height:26px}
+ body.picked .seg button{height:36px;padding:0 14px}
+ body.picked .seg .lg{display:none}body.picked .seg .sm{display:inline}
+ body.picked .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:12px -14px 0;padding:0 14px}
+ body.picked .chips::-webkit-scrollbar{display:none}
+ body.picked .chip{flex:none}
+ body.picked #moreBtn{display:inline-flex}
+ body.picked #extra{display:none;margin-top:10px}
+ body.picked #home.more #extra{display:block}
+ body.picked #go{height:50px;margin-top:12px}
+ body.picked #err:empty{display:none}
+ body.picked #sugg{top:auto;bottom:58px;right:0}
+}
 @media(max-height:760px) and (max-width:520px){.lead{display:none}#home h1{font-size:26px}}
 </style>
 </head>
@@ -100,7 +122,7 @@ body.edit #closeEdit{display:grid;place-items:center}
   </div>
   <div class="opts">
    <div><div class="lab"><span>Radius</span><b id="rv">10 km</b></div><input type="range" id="r" min="1" max="40" value="10" aria-label="Radius in kilometres"><p class="hint">Or drag the handle on the map.</p></div>
-   <div><div class="lab"><span>Getting around</span></div><div class="seg" id="mode"><button type="button" data-m="drive" aria-pressed="true">Drive</button><button type="button" data-m="transit" aria-pressed="false">Public transport</button></div></div>
+   <div><div class="lab m"><span>Getting around</span></div><div class="seg" id="mode"><button type="button" data-m="drive" aria-pressed="true">Drive</button><button type="button" data-m="transit" aria-pressed="false" aria-label="Public transport"><span class="lg">Public transport</span><span class="sm">Transit</span></button></div></div>
   </div>
   <div class="chips" id="vibes">
    <button type="button" class="chip" data-v="scenic" aria-pressed="true">Scenic</button>
@@ -109,6 +131,7 @@ body.edit #closeEdit{display:grid;place-items:center}
    <button type="button" class="chip" data-v="food" aria-pressed="false">Food</button>
    <button type="button" class="chip" data-v="culture" aria-pressed="false">Culture</button>
    <button type="button" class="chip gem" id="gems" aria-pressed="true">✦ Hidden gems</button>
+   <button type="button" class="chip" id="moreBtn" aria-expanded="false">✎ Add a wish</button>
   </div>
   <input id="extra" placeholder="Anything else? e.g. sunset tonight, good for photos" aria-label="Extra wishes">
   <button id="go" type="submit"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.3 6.7L21 11l-6.7 2.3L12 20l-2.3-6.7L3 11l6.7-2.3z" fill="currentColor"/></svg>Scout spots</button>
@@ -355,6 +378,7 @@ function fitCircle(dur = 900, opt = {}) {
   try { map.fitBounds([[p.lon - dLon, p.lat - dLat], [p.lon + dLon, p.lat + dLat]], { padding: { top, bottom, left, right: 28 }, pitch: opt.pitch ?? 25, bearing: 0, duration: reduce ? 0 : dur, essential: true }); } catch {}
 }
 function onPlace(place, label) {
+  if ($('#extra').value.trim()) $('#home').classList.add('more');
   S.place = { ...place, label: label ?? place.name }; $('#q').value = S.place.label;
   $('#sugg').classList.add('hidden'); err('');
   spinning = false; map.stop(); document.body.classList.add('picked');
@@ -394,6 +418,10 @@ $('#q').addEventListener('keydown', async e => {
     try { const res = await geocode(q); res.length ? onPlace(res[0]) : err(`Couldn’t find “${q}”.`); } catch { err('Place search isn’t responding. Try again.'); }
   } else if (e.key === 'Escape') box.classList.add('hidden');
 });
+$('#moreBtn').onclick = () => {
+  const on = $('#home').classList.toggle('more'); $('#moreBtn').setAttribute('aria-expanded', on);
+  if (on) $('#extra').focus(); requestAnimationFrame(() => fitCircle(500));
+};
 $('#extra').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
 document.addEventListener('click', e => { if (!e.target.closest('.search')) $('#sugg').classList.add('hidden'); });
 $('#locate').onclick = () => {
