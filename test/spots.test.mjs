@@ -18,3 +18,12 @@ assert.ok(!cs.find(x => x.name === 'Windy Point').hidden);
 const r = route(c, pick(cs, 10).map(x => ({ ...x, why: blurb(x) })), 'drive');
 assert.equal(r.length, 3); assert.ok(r.every(s => s.legMin > 0 && s.why));
 console.log('ok', r.map(s => `${s.name} ${s.legKm}km ${s.legMin}min`).join(' | '));
+import { fromGeoapify, geoapifyCategories } from '../site/spots.js';
+const feats = [
+  { properties: { name: 'Ridge Lookout', lat: -33.77, lon: 150.88, categories: ['tourism', 'tourism.attraction', 'tourism.attraction.viewpoint'], datasource: { raw: { osm_id: 11, osm_type: 'n', tourism: 'viewpoint', name: 'Ridge Lookout' } } } },
+  { properties: { name: 'Bay Beach', lat: -33.78, lon: 150.90, categories: ['beach'], place_id: 'abc' } },
+];
+const g = candidates(fromGeoapify(feats), { lat: -33.7667, lon: 150.8833 }, 20);
+assert.equal(g.length, 2); assert.equal(g.find(x=>x.name==="Bay Beach").kind, "Beach"); assert.ok(g[0].osm.includes("openstreetmap"));
+assert.ok(geoapifyCategories(["scenic"]).length === 2);
+console.log("geoapify ok", g.map(x=>x.name+":"+x.kind).join(", "));

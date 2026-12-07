@@ -397,10 +397,14 @@ async function run(p) {
   let data;
   try {
     const qs = new URLSearchParams({ lat: p.lat.toFixed(5), lon: p.lon.toFixed(5), r: p.r, mode: p.mode, v: p.vibes.join(','), gems: p.gems ? 1 : 0, x: p.extra, place: p.name });
-    let cands = null, diag = '';
-    try { cands = await osm(p); } catch (x) { diag = x.log || String(x.message || x); }
-    if (cands) { say('Asking AI to plan your day…'); data = await curate(p, cands); }
-    else data = await api('/api/scout?' + qs).catch(() => { throw Object.assign(new Error('busy'), { user: 'Couldn’t reach OpenStreetMap. Details: ' + diag }); });
+    let diag = '';
+    try { data = await api('/api/scout?' + qs); } catch (x) { diag = x.user || x.message; }
+    if (!data) {
+      let cands = null;
+      try { cands = await osm(p); } catch (x) { diag += ' · ' + (x.log || x.message); }
+      if (cands) { say('Asking AI to plan your day…'); data = await curate(p, cands); }
+      else throw Object.assign(new Error('busy'), { user: 'Couldn’t load places. ' + diag });
+    }
   } catch (e) {
     clearInterval(tick); document.body.className = 'home edit'; err(e.user || 'Something went wrong. Try again.'); return;
   }

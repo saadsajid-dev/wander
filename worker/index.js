@@ -1,5 +1,5 @@
 // Cloudflare Worker: /api/* finds places, everything else is the static site in ./site
-import { overpassQuery, candidates, pick, route, blurb } from '../site/spots.js';
+import { overpassQuery, candidates, pick, route, blurb, geoapifyCategories, fromGeoapify } from '../site/spots.js';
 
 const UA = 'Wander/1.0 (https://github.com/saadsajid-dev/wander)';
 const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
@@ -37,6 +37,19 @@ async function geo(url) {
     return { name: short || p.display_name, full: p.display_name, lat: +p.lat, lon: +p.lon };
   });
   return json({ ok: true, results: list }, 200, 86400);
+}
+
+async function geoapify(env, lat, lon, r, vibes) {
+  const groups = geoapifyCategories(vibes), radius = Math.round(Math.min(r, 40) * 1000);
+  const res = await Promise.allSettled(groups.map(async cats => {
+    const u = `https://api.geoapify.com/v2/places?categories=${cats}&filter=circle:${lon},${lat},${radius}&bias=proximity:${lon},${lat}&limit=200&lang=en&apiKey=${env.GEOAPIFY_KEY}`;
+    const x = await timed(u, {}, 15000);
+    if (!x.ok) throw new Error(`geoapify ${x.status}: ${(await x.text()).slice(0, 120)}`);
+    return (await x.json()).features || [];
+  }));
+  const ok = res.filter(r => r.status === 'fulfilled');
+  if (!ok.length) throw res[0].reason;
+  return fromGeoapify(ok.flatMap(r => r.value));
 }
 
 async function overpass(query) {
@@ -86,7 +99,9 @@ async function scout(url, env) {
   if (!isFinite(lat) || !isFinite(lon)) return json({ ok: false, error: 'Missing location.' }, 400);
   const centre = { lat, lon };
   let els;
-  try { els = await overpass(overpassQuery(lat, lon, r, vibes)); } catch (e) { return json({ ok: false, error: 'Map data servers are busy. Try again in a minute.', detail: String(e.message) }, 502); }
+  if (!env.GEOAPIFY_KEY) return json({ ok: false, error: 'No GEOAPIFY_KEY secret set.' }, 503);
+  try { els = await geoapify(env, lat, lon, r, vibes); }
+  catch (e) { return json({ ok: false, error: env.GEOAPIFY_KEY ? 'Place data didn’t load: ' + String(e.message).slice(0, 140) : 'Map data servers are busy. Add a GEOAPIFY_KEY secret for reliable results.', detail: String(e.message) }, 502); }
   const cands = candidates(els, centre, r, { gems });
   let ai = null;
   try { ai = await curate(env, { place, mode, vibes, extra, cands }); } catch (e) { ai = null; }
@@ -114,7 +129,7 @@ export default {
       if (url.pathname === '/api/geo') return await cached(request, ctx, 86400, () => geo(url));
       if (url.pathname === '/api/scout') return await cached(request, ctx, 3600, () => scout(url, env));
       if (url.pathname === '/api/curate' && request.method === 'POST') return await curateApi(request, env);
-      if (url.pathname === '/api/status') return json({ ok: true, ai: env.ANTHROPIC_API_KEY ? 'claude' : env.AI ? 'workers-ai' : 'off' });
+      if (url.pathname === '/api/status') return json({ ok: true, places: env.GEOAPIFY_KEY ? 'geoapify' : 'overpass (unreliable)', ai: env.ANTHROPIC_API_KEY ? 'claude' : env.AI ? 'workers-ai' : 'off' });
       if (url.pathname.startsWith('/api/')) return json({ ok: false, error: 'not found' }, 404);
     } catch (e) { return json({ ok: false, error: 'Something went wrong.', detail: String(e?.message || e) }, 500); }
     return env.ASSETS.fetch(request);

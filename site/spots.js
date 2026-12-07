@@ -22,6 +22,40 @@ export function overpassQuery(lat, lon, radiusKm, vibes) {
   return `[out:json][timeout:20][maxsize:67108864][bbox:${bbox}];(${body});out center tags 600;`;
 }
 
+// Geoapify Places (OpenStreetMap data, reliable hosted API). One request per group so
+// cafés can't crowd out lookouts in the 200-result limit.
+export const GEO_GROUPS = {
+  base: 'tourism,heritage', scenic: 'natural', nature: 'leisure.park,leisure.picnic,natural', beaches: 'beach,natural',
+  food: 'catering.cafe,catering.food_court,catering.ice_cream', culture: 'entertainment.museum,entertainment.culture,tourism,heritage',
+};
+export function geoapifyCategories(vibes) {
+  const set = new Set([GEO_GROUPS.base]);
+  for (const v of vibes.length ? vibes : Object.keys(VIBES)) if (GEO_GROUPS[v]) set.add(GEO_GROUPS[v]);
+  return [...set];
+}
+const CAT_TAGS = [
+  ['tourism.attraction.viewpoint', { tourism: 'viewpoint' }], ['tourism.attraction.artwork', { tourism: 'artwork', artwork_type: 'sculpture' }],
+  ['tourism.sights.lighthouse', { man_made: 'lighthouse' }], ['tourism.sights.castle', { historic: 'castle' }], ['tourism.sights.ruines', { historic: 'ruins' }],
+  ['tourism.sights.fort', { historic: 'fort' }], ['tourism.sights.memorial.monument', { historic: 'monument' }], ['tourism.sights', { tourism: 'attraction' }],
+  ['tourism.attraction', { tourism: 'attraction' }], ['natural.mountain.peak', { natural: 'peak' }], ['natural.mountain.cliff', { natural: 'cliff' }],
+  ['natural.mountain.cave_entrance', { natural: 'cave_entrance' }], ['natural.water.bay', { natural: 'bay' }], ['beach', { natural: 'beach' }],
+  ['leisure.park.garden', { leisure: 'garden' }], ['leisure.park.nature_reserve', { leisure: 'nature_reserve' }], ['natural.protected_area', { leisure: 'nature_reserve' }],
+  ['leisure.park', { leisure: 'park' }], ['leisure.picnic.picnic_site', { tourism: 'picnic_site' }], ['catering.food_court', { amenity: 'food_court' }],
+  ['catering.ice_cream', { amenity: 'ice_cream' }], ['catering.cafe', { amenity: 'cafe' }], ['commercial.marketplace', { amenity: 'marketplace' }],
+  ['entertainment.museum', { tourism: 'museum' }], ['entertainment.culture.gallery', { tourism: 'gallery' }], ['entertainment.culture.theatre', { amenity: 'theatre' }],
+  ['heritage', { historic: 'monument' }],
+];
+// Geoapify features -> the same element shape Overpass returns, so candidates() handles both
+export function fromGeoapify(features) {
+  return (features || []).map(f => {
+    const p = f.properties || {}, raw = p.datasource?.raw || {}, cats = p.categories || [];
+    const derived = {}; for (const [c, t] of CAT_TAGS) if (cats.includes(c)) { Object.assign(derived, t); break; }
+    const tags = { ...derived, ...raw }; if (p.name && !tags.name) tags.name = p.name;
+    const type = { n: 'node', w: 'way', r: 'relation' }[raw.osm_type] || 'node';
+    return { type, id: raw.osm_id || p.place_id, lat: p.lat, lon: p.lon, tags };
+  }).filter(e => e.lat != null && e.lon != null);
+}
+
 // What a place is, from its tags: [label, category, base score, best time]
 function kind(t) {
   if (t.waterway === 'waterfall') return ['Waterfall', 'nature', 7, 'After rain'];
