@@ -1,0 +1,108 @@
+// Cloudflare Worker: /api/* finds places, everything else is the static site in ./site
+import { overpassQuery, candidates, pick, route, blurb } from '../site/spots.js';
+
+const UA = 'Wander/1.0 (https://github.com/saadsajid-dev/wander)';
+const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
+const json = (data, status = 200, maxAge = 0) => new Response(JSON.stringify(data), {
+  status, headers: { 'content-type': 'application/json', 'cache-control': maxAge ? `public, max-age=${maxAge}` : 'no-store', 'access-control-allow-origin': '*' },
+});
+
+async function timed(url, init = {}, ms = 25000) {
+  const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms);
+  try { return await fetch(url, { ...init, signal: ctl.signal }); } finally { clearTimeout(t); }
+}
+
+// Cache a GET response in the edge cache for `ttl` seconds
+async function cached(request, ctx, ttl, make) {
+  const cache = caches.default, key = new Request(new URL(request.url).toString(), { method: 'GET' });
+  const hit = await cache.match(key); if (hit) return hit;
+  const res = await make();
+  if (res.status === 200) { const copy = new Response(res.clone().body, res); copy.headers.set('cache-control', `public, max-age=${ttl}`); ctx.waitUntil(cache.put(key, copy)); }
+  return res;
+}
+
+async function geo(url) {
+  const q = (url.searchParams.get('q') || '').trim().slice(0, 120);
+  const lat = +url.searchParams.get('lat'), lon = +url.searchParams.get('lon');
+  const nominatim = q
+    ? `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&addressdetails=1&q=${encodeURIComponent(q)}`
+    : `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&addressdetails=1&lat=${lat}&lon=${lon}`;
+  if (!q && !(isFinite(lat) && isFinite(lon))) return json({ ok: false, error: 'Give a place or coordinates.' }, 400);
+  const r = await timed(nominatim, { headers: { 'user-agent': UA, 'accept-language': 'en' } }, 10000);
+  if (!r.ok) return json({ ok: false, error: 'Place search is busy. Try again.' }, 502);
+  const data = await r.json();
+  const list = (Array.isArray(data) ? data : [data]).filter(p => p && p.lat).map(p => {
+    const a = p.address || {};
+    const short = [p.name || a.suburb || a.town || a.city || a.village, a.state || a.country].filter(Boolean).join(', ');
+    return { name: short || p.display_name, full: p.display_name, lat: +p.lat, lon: +p.lon };
+  });
+  return json({ ok: true, results: list }, 200, 86400);
+}
+
+async function overpass(query) {
+  let last = 'no server answered';
+  for (const ep of OVERPASS) {
+    try {
+      const r = await timed(ep, { method: 'POST', headers: { 'user-agent': UA, 'content-type': 'application/x-www-form-urlencoded' }, body: 'data=' + encodeURIComponent(query) }, 28000);
+      if (r.ok) return (await r.json()).elements || [];
+      last = `${ep} ${r.status}`;
+    } catch (e) { last = `${ep} ${e.name}`; }
+  }
+  throw new Error(last);
+}
+
+// AI picks and describes the day out, only from the candidates it is given
+async function curate(env, { place, mode, vibes, extra, cands }) {
+  const list = cands.slice(0, 30).map(c => ({ id: c.id, name: c.name, kind: c.kind, hidden_gem: c.hidden, km_away: c.dist, ele_m: c.ele || undefined, note: c.note || undefined }));
+  const system = 'You plan a day out from a list of real places taken from OpenStreetMap. Choose only from the list, by id. Never invent places, facts or opening hours. Reply with JSON only.';
+  const user = `Area: ${place}. Getting around by ${mode === 'transit' ? 'public transport' : 'car'}. Interests: ${vibes.join(', ') || 'anything'}. Wishes: ${extra || 'none'}.
+Places:\n${JSON.stringify(list)}
+Pick the 8 to 10 best for a varied, memorable day: mix famous spots with hidden gems, favour lookouts and sunset spots if the wishes mention sunset or photos.
+Return {"picks":[{"id":"...","why":"one vivid line, max 16 words, based only on the name, kind and note"}],"plan":"two short sentences describing the day"}`;
+  let text = '';
+  if (env.ANTHROPIC_API_KEY) {
+    const r = await timed('https://api.anthropic.com/v1/messages', { method: 'POST',
+      headers: { 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+      body: JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: 900, temperature: 0.4, system, messages: [{ role: 'user', content: user }] }) }, 20000);
+    const j = await r.json(); text = (j.content || []).map(c => c.text || '').join(''); var by = 'claude';
+  } else if (env.AI) {
+    const r = await Promise.race([env.AI.run('@cf/meta/llama-3.3-70b-instruct-fp8-fast', { messages: [{ role: 'system', content: system }, { role: 'user', content: user }], max_tokens: 900, temperature: 0.4 }), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 15000))]);
+    text = r?.response || ''; var by = 'llama';
+  } else return null;
+  const j = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
+  const byId = new Map(cands.map(c => [c.id, c])), seen = new Set();
+  const spots = (j.picks || []).map(p => { const c = byId.get(p.id); if (!c || seen.has(c.id)) return null; seen.add(c.id); return { ...c, why: String(p.why || '').slice(0, 140) || blurb(c) }; }).filter(Boolean);
+  if (spots.length < 4) return null;
+  return { spots, plan: String(j.plan || '').slice(0, 300), by };
+}
+
+async function scout(url, env) {
+  const lat = +url.searchParams.get('lat'), lon = +url.searchParams.get('lon');
+  const r = Math.max(1, Math.min(40, +url.searchParams.get('r') || 10));
+  const mode = url.searchParams.get('mode') === 'transit' ? 'transit' : 'drive';
+  const vibes = (url.searchParams.get('v') || '').split(',').filter(Boolean).slice(0, 6);
+  const gems = url.searchParams.get('gems') !== '0';
+  const extra = (url.searchParams.get('x') || '').slice(0, 120), place = (url.searchParams.get('place') || '').slice(0, 80);
+  if (!isFinite(lat) || !isFinite(lon)) return json({ ok: false, error: 'Missing location.' }, 400);
+  const centre = { lat, lon };
+  let els;
+  try { els = await overpass(overpassQuery(lat, lon, r, vibes)); } catch (e) { return json({ ok: false, error: 'Map data servers are busy. Try again in a minute.', detail: String(e.message) }, 502); }
+  const cands = candidates(els, centre, r, { gems });
+  let ai = null;
+  try { ai = await curate(env, { place, mode, vibes, extra, cands }); } catch (e) { ai = null; }
+  const chosen = ai ? ai.spots : pick(cands, 10).map(c => ({ ...c, why: blurb(c) }));
+  return json({ ok: true, found: cands.length, ai: ai?.by || null, plan: ai?.plan || '', spots: route(centre, chosen, mode) }, 200, 3600);
+}
+
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    try {
+      if (url.pathname === '/api/geo') return await cached(request, ctx, 86400, () => geo(url));
+      if (url.pathname === '/api/scout') return await cached(request, ctx, 3600, () => scout(url, env));
+      if (url.pathname === '/api/status') return json({ ok: true, ai: env.ANTHROPIC_API_KEY ? 'claude' : env.AI ? 'workers-ai' : 'off' });
+      if (url.pathname.startsWith('/api/')) return json({ ok: false, error: 'not found' }, 404);
+    } catch (e) { return json({ ok: false, error: 'Something went wrong.', detail: String(e?.message || e) }, 500); }
+    return env.ASSETS.fetch(request);
+  },
+};
