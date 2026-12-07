@@ -94,12 +94,26 @@ async function scout(url, env) {
   return json({ ok: true, found: cands.length, ai: ai?.by || null, plan: ai?.plan || '', spots: route(centre, chosen, mode) }, 200, 3600);
 }
 
+async function curateApi(request, env) {
+  let b; try { b = await request.json(); } catch { return json({ ok: false, error: 'Bad request.' }, 400); }
+  const str = (v, n) => String(v ?? '').slice(0, n);
+  const cands = (Array.isArray(b.cands) ? b.cands : []).slice(0, 30).map(c => ({ id: str(c.id, 20), name: str(c.name, 70), kind: str(c.kind, 20), hidden: !!c.hidden, dist: +c.dist || 0, ele: +c.ele || null, note: str(c.note, 160) })).filter(c => c.id && c.name);
+  if (cands.length < 4) return json({ ok: false, error: 'Too few places.' }, 400);
+  const vibes = (Array.isArray(b.vibes) ? b.vibes : []).map(v => str(v, 20)).slice(0, 6);
+  try {
+    const ai = await curate(env, { place: str(b.place, 80), mode: b.mode === 'transit' ? 'transit' : 'drive', vibes, extra: str(b.extra, 120), cands });
+    if (!ai) return json({ ok: false, error: 'AI unavailable.' }, 503);
+    return json({ ok: true, by: ai.by, plan: ai.plan, picks: ai.spots.map(s => ({ id: s.id, why: s.why })) });
+  } catch (e) { return json({ ok: false, error: 'AI unavailable.', detail: String(e?.message || e) }, 503); }
+}
+
 export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     try {
       if (url.pathname === '/api/geo') return await cached(request, ctx, 86400, () => geo(url));
       if (url.pathname === '/api/scout') return await cached(request, ctx, 3600, () => scout(url, env));
+      if (url.pathname === '/api/curate' && request.method === 'POST') return await curateApi(request, env);
       if (url.pathname === '/api/status') return json({ ok: true, ai: env.ANTHROPIC_API_KEY ? 'claude' : env.AI ? 'workers-ai' : 'off' });
       if (url.pathname.startsWith('/api/')) return json({ ok: false, error: 'not found' }, 404);
     } catch (e) { return json({ ok: false, error: 'Something went wrong.', detail: String(e?.message || e) }, 500); }
