@@ -21,13 +21,27 @@ async function cached(request, ctx, ttl, make) {
   return res;
 }
 
-async function geo(url) {
+async function geo(url, request, env) {
   const q = (url.searchParams.get('q') || '').trim().slice(0, 120);
   const lat = +url.searchParams.get('lat'), lon = +url.searchParams.get('lon');
+  if (!q && !(isFinite(lat) && isFinite(lon))) return json({ ok: false, error: 'Give a place or coordinates.' }, 400);
+  if (env.GEOAPIFY_KEY) {
+    // Geoapify autocomplete: matches as you type ("syd" -> Sydney), biased towards the visitor's rough location
+    const cf = request.cf || {}, bias = cf.longitude ? `&bias=proximity:${cf.longitude},${cf.latitude}` : '';
+    const u = q ? `https://api.geoapify.com/v1/geocode/autocomplete?text=${encodeURIComponent(q)}&limit=6&lang=en&format=json${bias}&apiKey=${env.GEOAPIFY_KEY}`
+      : `https://api.geoapify.com/v1/geocode/reverse?lat=${lat}&lon=${lon}&lang=en&format=json&apiKey=${env.GEOAPIFY_KEY}`;
+    const r = await timed(u, {}, 8000);
+    if (r.ok) {
+      const list = ((await r.json()).results || []).map(p => {
+        const name = p.name || p.suburb || p.city || p.county || p.address_line1 || p.formatted;
+        return { name: [name, p.state_code || p.state].filter(Boolean).join(', '), full: p.formatted || '', lat: +p.lat, lon: +p.lon };
+      });
+      return json({ ok: true, results: list }, 200, 86400);
+    }
+  }
   const nominatim = q
     ? `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&addressdetails=1&q=${encodeURIComponent(q)}`
     : `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&addressdetails=1&lat=${lat}&lon=${lon}`;
-  if (!q && !(isFinite(lat) && isFinite(lon))) return json({ ok: false, error: 'Give a place or coordinates.' }, 400);
   const r = await timed(nominatim, { headers: { 'user-agent': UA, 'accept-language': 'en' } }, 10000);
   if (!r.ok) return json({ ok: false, error: 'Place search is busy. Try again.' }, 502);
   const data = await r.json();
@@ -79,8 +93,9 @@ Return {"picks":[{"id":"...","why":"one vivid line, max 16 words, based only on 
       body: JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: 900, temperature: 0.4, system, messages: [{ role: 'user', content: user }] }) }, 20000);
     const j = await r.json(); text = (j.content || []).map(c => c.text || '').join(''); var by = 'claude';
   } else if (env.AI) {
-    const r = await Promise.race([env.AI.run('@cf/meta/llama-3.3-70b-instruct-fp8-fast', { messages: [{ role: 'system', content: system }, { role: 'user', content: user }], max_tokens: 900, temperature: 0.4 }), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 15000))]);
-    text = r?.response || ''; var by = 'llama';
+    const ask = (model, ms) => Promise.race([env.AI.run(model, { messages: [{ role: 'system', content: system }, { role: 'user', content: user }], max_tokens: 800, temperature: 0.4 }), new Promise((_, no) => setTimeout(() => no(new Error('slow')), ms))]);
+    let r; try { r = await ask('@cf/meta/llama-3.3-70b-instruct-fp8-fast', 22000); } catch { r = await ask('@cf/meta/llama-3.1-8b-instruct-fp8', 12000); }
+    text = typeof r?.response === 'string' ? r.response : JSON.stringify(r?.response || ''); var by = 'llama';
   } else return null;
   const j = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
   const byId = new Map(cands.map(c => [c.id, c])), seen = new Set();
@@ -126,7 +141,7 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     try {
-      if (url.pathname === '/api/geo') return await cached(request, ctx, 86400, () => geo(url));
+      if (url.pathname === '/api/geo') return await cached(request, ctx, 86400, () => geo(url, request, env));
       if (url.pathname === '/api/scout') return await cached(request, ctx, 3600, () => scout(url, env));
       if (url.pathname === '/api/curate' && request.method === 'POST') return await curateApi(request, env);
       if (url.pathname === '/api/status') return json({ ok: true, places: env.GEOAPIFY_KEY ? 'geoapify' : 'overpass (unreliable)', ai: env.ANTHROPIC_API_KEY ? 'claude' : env.AI ? 'workers-ai' : 'off' });

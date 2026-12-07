@@ -34,6 +34,11 @@ button{cursor:pointer}
 #home{position:fixed;z-index:5;left:50%;bottom:calc(24px + var(--safe-b));transform:translateX(-50%);width:min(560px,calc(100% - 24px));border-radius:28px;padding:26px 24px 22px;transition:opacity .35s,transform .45s cubic-bezier(.2,.8,.2,1)}
 body:not(.home) #home{opacity:0;pointer-events:none;transform:translate(-50%,30px)}
 body.edit #home{opacity:1;pointer-events:auto;transform:translateX(-50%)}
+#home{max-height:calc(100% - 24px - var(--safe-b) - var(--safe-t));overflow:auto;scrollbar-width:none}
+body.picked #home h1,body.picked #home .lead{display:none}
+body.picked .logo{margin-bottom:12px}
+.hint{font-size:12px;color:var(--dim);margin:6px 0 0}
+body:not(.picked) .hint{display:none}
 .logo{display:flex;align-items:center;gap:10px;font:600 15px Sora,sans-serif;letter-spacing:.01em;color:var(--mut);margin-bottom:14px}
 .logo i{width:26px;height:26px;border-radius:50%;background:conic-gradient(from 200deg,var(--coral),var(--gold),var(--coral));box-shadow:0 0 18px var(--coral);display:block}
 #home h1{font-size:clamp(28px,6vw,40px);margin-bottom:6px}
@@ -48,7 +53,8 @@ body.edit #home{opacity:1;pointer-events:auto;transform:translateX(-50%)}
 @keyframes spin{to{transform:rotate(360deg)}}
 #sugg{position:absolute;z-index:3;left:0;right:60px;top:58px;border-radius:16px;overflow:hidden;padding:6px}
 #sugg button{display:block;width:100%;text-align:left;border:0;background:none;padding:10px 12px;border-radius:11px}
-#sugg button:hover,#sugg button:focus{background:rgba(255,255,255,.08)}
+#sugg button:hover,#sugg button:focus,#sugg button.act{background:rgba(255,255,255,.08)}
+#sugg b{font-weight:600}
 #sugg small{display:block;color:var(--dim);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
 .lab{font-size:12.5px;color:var(--mut);margin-bottom:6px;display:flex;justify-content:space-between}
@@ -68,6 +74,11 @@ input[type=range]{width:100%;accent-color:var(--coral);height:30px;margin:0}
 #err{margin:10px 0 0;font-size:13.5px;color:#ffb4a3;min-height:0}
 #closeEdit{position:absolute;top:16px;right:16px;width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.05);display:none}
 body.edit #closeEdit{display:grid;place-items:center}
+@media(min-width:900px){
+ #home{left:24px;top:24px;bottom:auto;transform:none;width:440px}
+ body:not(.home) #home{transform:translateX(-30px)}
+ body.edit #home{transform:none}
+}
 @media(max-width:520px){#home{padding:22px 16px 18px;bottom:calc(12px + var(--safe-b))}.opts{grid-template-columns:1fr}}
 @media(max-height:760px) and (max-width:520px){.lead{display:none}#home h1{font-size:26px}}
 </style>
@@ -83,12 +94,12 @@ body.edit #closeEdit{display:grid;place-items:center}
  <form id="f" autocomplete="off">
   <div class="search">
    <svg class="pin" width="18" height="20" viewBox="0 0 24 26" aria-hidden="true"><path d="M12 25s9-8.4 9-15A9 9 0 003 10c0 6.6 9 15 9 15z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="3.2" fill="currentColor"/></svg>
-   <input id="q" placeholder="City, suburb, beach or landmark" aria-label="Where are you?" enterkeyhint="search">
+   <input id="q" placeholder="City, suburb, beach or landmark" aria-label="Where are you?" enterkeyhint="done" spellcheck="false">
    <button type="button" id="locate" aria-label="Use my location" title="Use my location"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="7.5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
    <div id="sugg" class="glass hidden" role="listbox"></div>
   </div>
   <div class="opts">
-   <div><div class="lab"><span>Radius</span><b id="rv">10 km</b></div><input type="range" id="r" min="1" max="40" value="10" aria-label="Radius in kilometres"></div>
+   <div><div class="lab"><span>Radius</span><b id="rv">10 km</b></div><input type="range" id="r" min="1" max="40" value="10" aria-label="Radius in kilometres"><p class="hint">Or drag the handle on the map.</p></div>
    <div><div class="lab"><span>Getting around</span></div><div class="seg" id="mode"><button type="button" data-m="drive" aria-pressed="true">Drive</button><button type="button" data-m="transit" aria-pressed="false">Public transport</button></div></div>
   </div>
   <div class="chips" id="vibes">
@@ -114,10 +125,6 @@ body.home #top,body.edit #top{opacity:0;pointer-events:none}
 #top small{color:var(--mut);font-size:12.5px;white-space:nowrap}
 .ib{height:40px;padding:0 14px;border-radius:13px;border:1px solid var(--line);background:rgba(255,255,255,.06);font-size:13.5px;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 /* ---------- scanning ---------- */
-#scan{position:fixed;z-index:3;left:50%;top:50%;width:0;height:0;pointer-events:none;display:none}
-body.loading #scan{display:block}
-#scan i{position:absolute;left:-150px;top:-150px;width:300px;height:300px;border-radius:50%;background:conic-gradient(from 0deg,rgba(255,107,74,.0),rgba(255,107,74,.45) 18%,rgba(255,107,74,0) 19%);animation:spin 1.6s linear infinite;-webkit-mask:radial-gradient(circle,transparent 2px,#000 3px);mask:radial-gradient(circle,transparent 2px,#000 3px)}
-#scan b{position:absolute;left:-7px;top:-7px;width:14px;height:14px;border-radius:50%;background:var(--coral);box-shadow:0 0 0 6px rgba(255,107,74,.25),0 0 30px var(--coral)}
 #status{position:fixed;z-index:4;left:50%;bottom:calc(28px + var(--safe-b));transform:translateX(-50%);border-radius:999px;padding:12px 20px;font-size:14px;display:none;align-items:center;gap:10px;white-space:nowrap;max-width:calc(100% - 24px)}
 body.loading #status{display:flex}
 #status::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--gold);box-shadow:0 0 12px var(--gold);animation:pulse 1s ease-in-out infinite alternate}
@@ -127,7 +134,6 @@ body.loading #status{display:flex}
  <div class="where"><b id="tw"></b><small id="ts"></small></div>
  <button class="ib" id="editBtn"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Edit</button>
 </header>
-<div id="scan" aria-hidden="true"><i></i><b></b></div>
 <div id="status" class="glass" role="status"></div>
 
 <style>
@@ -144,7 +150,7 @@ body.loading #status{display:flex}
 .mk.on .orb{transform:scale(1.22)}
 .mk.on .tag{border-color:var(--c)}
 .mk.on .beam{height:60px}.mk.on .orb{bottom:52px}.mk.on .tag{bottom:58px}
-.start{width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.22),0 0 22px #fff}
+.start{width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.22),0 0 22px #fff}
 .start::after{content:"";position:absolute;inset:-14px;border-radius:50%;border:2px solid rgba(255,255,255,.6);animation:ping 2s ease-out infinite}
 @keyframes ping{from{transform:scale(.4);opacity:1}to{transform:scale(1.6);opacity:0}}
 </style>
@@ -160,7 +166,12 @@ body:not(.results) #sheet,body.edit #sheet{opacity:0;pointer-events:none;transfo
 .sh p{margin:4px 0 0;color:var(--mut);font-size:13.5px}
 .sh p .ai{color:var(--gold);font-weight:600}
 .acts{display:flex;gap:6px;flex:none}
-.rb{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);display:grid;place-items:center;flex:none}
+.rb{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.06);display:grid;place-items:center;flex:none;color:var(--ink);text-decoration:none}
+/* radius handle on the map */
+.rh{width:30px;height:30px;border-radius:50%;background:linear-gradient(140deg,var(--coral),var(--peach));border:3px solid #fff;box-shadow:0 0 0 7px rgba(255,107,74,.28),0 6px 18px rgba(0,0,0,.5);cursor:grab;touch-action:none;display:none;place-items:center}
+body.home .rh,body.edit .rh{display:grid}
+.rh svg{pointer-events:none}
+.rh span{position:absolute;bottom:40px;left:50%;transform:translateX(-50%);padding:4px 10px;border-radius:999px;background:rgba(24,14,32,.85);border:1px solid var(--line);font:600 12.5px Sora,sans-serif;white-space:nowrap;pointer-events:none}
 #rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:14px 4px 6px;scrollbar-width:none;transition:max-height .35s,padding .35s,opacity .3s;max-height:420px}
 #rail::-webkit-scrollbar{display:none}
 #sheet.peek #rail{max-height:0;padding-block:0;opacity:0;overflow:hidden}
@@ -202,12 +213,12 @@ body.results:not(.edit) #pill.show{display:flex}
 
 <script src="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script>
 <script type="module">
-import { overpassQuery, candidates, pick, route, blurb } from './spots.js';
+import { overpassQuery, candidates, pick, route, blurb, km } from './spots.js';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const mobile = () => innerWidth <= 520;
-const S = { place: null, spots: [], sel: -1, mode: 'drive', r: 10, markers: [], startMk: null, api: true };
+const S = { place: null, spots: [], sel: -1, mode: 'drive', r: 10, markers: [], startMk: null, handle: null, api: true };
 
 /* ---------------- map ---------------- */
 const STYLES = ['https://tiles.openfreemap.org/styles/dark', 'https://tiles.openfreemap.org/styles/positron', 'https://tiles.openfreemap.org/styles/liberty'];
@@ -218,7 +229,7 @@ map.on('style.load', () => {
   ready = true;
   try { map.setProjection({ type: 'globe' }); } catch {}
   try { map.setSky({ 'sky-color': '#1a0b26', 'horizon-color': '#ff7a59', 'fog-color': '#2a1230', 'sky-horizon-blend': .6, 'horizon-fog-blend': .7, 'fog-ground-blend': .55, 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 6, .6, 10, 0] }); } catch {}
-  tint(); buildings(); addLayers();
+  tint(); buildings(); addLayers(); if (S.place) showRadius();
   if (S.spots.length) drawRoute();
 });
 // push the basemap towards a dusk palette whatever style loaded
@@ -249,6 +260,9 @@ function addLayers() {
   map.addSource('radius', { type: 'geojson', data: E });
   map.addSource('route', { type: 'geojson', data: E, lineMetrics: true });
   map.addLayer({ id: 'radius-fill', type: 'fill', source: 'radius', paint: { 'fill-color': '#ff6b4a', 'fill-opacity': .06 } });
+  map.addSource('scan', { type: 'geojson', data: E });
+  map.addLayer({ id: 'scan-fill', type: 'fill', source: 'scan', filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'fill-color': '#ff6b4a', 'fill-opacity': ['get', 'o'] } });
+  map.addLayer({ id: 'scan-edge', type: 'line', source: 'scan', filter: ['==', ['geometry-type'], 'LineString'], layout: { 'line-cap': 'round' }, paint: { 'line-color': '#ffd36b', 'line-width': 2.5, 'line-blur': 1 } });
   map.addLayer({ id: 'radius-line', type: 'line', source: 'radius', paint: { 'line-color': '#ff8a55', 'line-width': 1.5, 'line-opacity': .7, 'line-dasharray': [2, 3] } });
   map.addLayer({ id: 'route-glow', type: 'line', source: 'route', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#ff6b4a', 'line-width': 12, 'line-blur': 10, 'line-opacity': .45 } });
   map.addLayer({ id: 'route-line', type: 'line', source: 'route', layout: { 'line-cap': 'round' }, paint: { 'line-width': 3.2, 'line-gradient': ['interpolate', ['linear'], ['line-progress'], 0, '#ff6b4a', 1, '#ffd36b'] } });
@@ -271,6 +285,10 @@ function circle(lat, lon, rKm, n = 128) {
   for (let i = 0; i <= n; i++) { const a = i / n * 2 * Math.PI; c.push([lon + rKm / (111.32 * Math.cos(lat * Math.PI / 180)) * Math.cos(a), lat + rKm / 110.57 * Math.sin(a)]); }
   return { type: 'Feature', geometry: { type: 'Polygon', coordinates: [c] } };
 }
+const kLon = lat => 111.32 * Math.cos(lat * Math.PI / 180);
+function at(p, rKm, deg) { const a = deg * Math.PI / 180; return [p.lon + rKm * Math.sin(a) / kLon(p.lat), p.lat + rKm * Math.cos(a) / 110.57]; }
+function sector(p, r, a0, a1) { const c = [[p.lon, p.lat]]; for (let i = 0; i <= 6; i++) c.push(at(p, r, a0 + (a1 - a0) * i / 6)); c.push([p.lon, p.lat]); return [c]; }
+function ring(p, r0, r1) { const o = [], n = []; for (let i = 0; i <= 72; i++) { o.push(at(p, r1, i * 5)); n.unshift(at(p, Math.max(r0, .001), i * 5)); } return [o, n]; }
 function arc(a, b, out) {
   const k = Math.cos(a.lat * Math.PI / 180), dx = (b.lon - a.lon) * k, dy = b.lat - a.lat, len = Math.hypot(dx, dy) || 1e-6;
   const mx = (a.lon + b.lon) / 2 - dy * .18 / k, my = (a.lat + b.lat) / 2 + dx * .18;
@@ -297,36 +315,94 @@ async function geocode(q) {
   try { return (await api('/api/geo?q=' + encodeURIComponent(q))).results; }
   catch (e) {
     if (e.user) throw e;
-    const r = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&addressdetails=1&q=${encodeURIComponent(q)}`, { headers: { 'accept-language': 'en' } });
-    return (await r.json()).map(p => { const a = p.address || {}; return { name: [p.name || a.suburb || a.town || a.city, a.state || a.country].filter(Boolean).join(', ') || p.display_name, full: p.display_name, lat: +p.lat, lon: +p.lon }; });
+    const r = await fetch(`https://photon.komoot.io/api/?limit=6&lang=en&q=${encodeURIComponent(q)}`);
+    return ((await r.json()).features || []).map(f => { const a = f.properties || {}; const name = a.name || a.city || a.district || ''; return { name: [name, a.state].filter(Boolean).join(', '), full: [a.city !== name && a.city, a.state, a.country].filter(Boolean).join(', '), lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0] }; });
   }
 }
 async function reverse(lat, lon) {
   try { return (await api(`/api/geo?lat=${lat}&lon=${lon}`)).results[0]; }
   catch { return { name: 'Your location', lat, lon }; }
 }
-let sT, sCtl;
+/* ---------------- place, radius preview ---------------- */
+const radius = () => +$('#r').value;
+function setStart(p) {
+  if (!S.startMk) S.startMk = new maplibregl.Marker({ element: Object.assign(document.createElement('div'), { className: 'start' }) });
+  S.startMk.setLngLat([p.lon, p.lat]).addTo(map);
+}
+function showRadius(r = radius()) {
+  if (!S.place || !map.getSource('radius')) return;
+  map.getSource('radius').setData({ type: 'FeatureCollection', features: [circle(S.place.lat, S.place.lon, r)] });
+  if (!S.handle) {
+    const el = document.createElement('div'); el.className = 'rh'; el.title = 'Drag to change the radius';
+    el.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span>';
+    S.handle = new maplibregl.Marker({ element: el, draggable: true }).setLngLat(at(S.place, r, 90)).addTo(map);
+    S.handle.on('drag', () => {
+      const ll = S.handle.getLngLat(), d = Math.max(1, Math.min(40, Math.round(km(S.place, { lat: ll.lat, lon: ll.lng }))));
+      $('#r').value = d; $('#rv').textContent = d + ' km'; el.querySelector('span').textContent = d + ' km';
+      map.getSource('radius').setData({ type: 'FeatureCollection', features: [circle(S.place.lat, S.place.lon, d)] });
+    });
+    S.handle.on('dragend', () => { showRadius(); fitCircle(); });
+  }
+  S.handle.setLngLat(at(S.place, r, 90)); S.handle.getElement().querySelector('span').textContent = r + ' km';
+}
+// frame the search circle in the visible part of the map (above the card or status pill)
+function fitCircle(dur = 900, opt = {}) {
+  if (!S.place) return;
+  const r = opt.r || radius(), p = S.place, dLat = r / 110.57, dLon = r / kLon(p.lat);
+  const wide = innerWidth >= 900, box = $('#home').getBoundingClientRect();
+  const card = opt.bottom ?? (wide ? 40 : Math.max(60, innerHeight - box.top + 14));
+  const bottom = Math.min(card, innerHeight * .72), top = Math.min(60, innerHeight * .08), left = wide && opt.bottom == null ? box.right + 30 : 28;
+  try { map.fitBounds([[p.lon - dLon, p.lat - dLat], [p.lon + dLon, p.lat + dLat]], { padding: { top, bottom, left, right: 28 }, pitch: opt.pitch ?? 25, bearing: 0, duration: reduce ? 0 : dur, essential: true }); } catch {}
+}
+function onPlace(place, label) {
+  S.place = { ...place, label: label ?? place.name }; $('#q').value = S.place.label;
+  $('#sugg').classList.add('hidden'); err('');
+  spinning = false; map.stop(); document.body.classList.add('picked');
+  setStart(S.place); showRadius();
+  requestAnimationFrame(() => fitCircle(2000));
+}
+let fT;
+$('#r').addEventListener('input', () => { showRadius(); clearTimeout(fT); fT = setTimeout(() => fitCircle(600), 250); });
+
+// autocomplete, Google Maps style: suggestions from the first two letters, arrow keys and Enter to choose
+let sT, sCtl, sIdx = -1;
+function hl(text, q) { const i = text.toLowerCase().indexOf(q.toLowerCase()); return i < 0 ? esc(text) : esc(text.slice(0, i)) + '<b>' + esc(text.slice(i, i + q.length)) + '</b>' + esc(text.slice(i + q.length)); }
 $('#q').addEventListener('input', () => {
-  S.place = null; clearTimeout(sT); const q = $('#q').value.trim();
-  if (q.length < 3) return $('#sugg').classList.add('hidden');
+  clearTimeout(sT); const q = $('#q').value.replace(/^📍\s*/, '').trim();
+  if (q.length < 2) return $('#sugg').classList.add('hidden');
   sT = setTimeout(async () => {
     try {
-      const res = await geocode(q); if ($('#q').value.trim() !== q) return;
+      const res = await geocode(q); if ($('#q').value.replace(/^📍\s*/, '').trim() !== q) return;
       if (!res.length) return $('#sugg').classList.add('hidden');
-      $('#sugg').innerHTML = res.map((p, i) => `<button type="button" data-i="${i}" role="option">${esc(p.name)}<small>${esc(p.full)}</small></button>`).join('');
+      sIdx = -1;
+      $('#sugg').innerHTML = res.map((p, i) => `<button type="button" data-i="${i}" role="option">${hl(p.name, q)}<small>${esc(p.full)}</small></button>`).join('');
       $('#sugg').classList.remove('hidden'); $('#sugg')._res = res;
     } catch {}
-  }, 380);
+  }, 220);
 });
-$('#sugg').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.place = $('#sugg')._res[+b.dataset.i]; $('#q').value = S.place.name; $('#sugg').classList.add('hidden'); };
+const choose = i => { const p = $('#sugg')._res?.[i]; if (p) onPlace(p); };
+$('#sugg').onclick = e => { const b = e.target.closest('button'); if (b) choose(+b.dataset.i); };
+$('#q').addEventListener('keydown', async e => {
+  const box = $('#sugg'), items = [...box.querySelectorAll('button')], open = !box.classList.contains('hidden') && items.length;
+  if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && open) {
+    e.preventDefault(); sIdx = (sIdx + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;
+    items.forEach((b, i) => b.classList.toggle('act', i === sIdx));
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    if (open) return choose(Math.max(0, sIdx));
+    const q = $('#q').value.replace(/^📍\s*/, '').trim(); if (!q) return;
+    try { const res = await geocode(q); res.length ? onPlace(res[0]) : err(`Couldn’t find “${q}”.`); } catch { err('Place search isn’t responding. Try again.'); }
+  } else if (e.key === 'Escape') box.classList.add('hidden');
+});
+$('#extra').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
 document.addEventListener('click', e => { if (!e.target.closest('.search')) $('#sugg').classList.add('hidden'); });
 $('#locate').onclick = () => {
   if (!navigator.geolocation) return err('Location isn’t available in this browser. Type a place instead.');
   $('#locate').classList.add('busy'); err('');
   navigator.geolocation.getCurrentPosition(async pos => {
     const { latitude: lat, longitude: lon } = pos.coords;
-    const p = await reverse(lat, lon); S.place = { ...p, lat, lon, name: p.name || 'Your location', here: true };
-    $('#q').value = '📍 ' + S.place.name; $('#locate').classList.remove('busy');
+    const p = await reverse(lat, lon); $('#locate').classList.remove('busy');
+    onPlace({ ...p, lat, lon, name: p.name || 'Your location', here: true }, '📍 ' + (p.name || 'Your location'));
   }, () => { $('#locate').classList.remove('busy'); err('Couldn’t get your location. Allow location access or type a place.'); }, { enableHighAccuracy: true, timeout: 12000 });
 };
 
@@ -376,7 +452,7 @@ $('#f').addEventListener('submit', async e => {
   if (!S.place && !q) return err('Type a place or tap the location button.');
   const go = $('#go'); go.disabled = true;
   try {
-    if (!S.place) { const res = await geocode(q); if (!res.length) { go.disabled = false; return err(`Couldn’t find “${q}”. Try adding the state or country.`); } S.place = res[0]; }
+    if (!S.place || $('#q').value !== S.place.label) { const res = await geocode(q); if (!res.length) { go.disabled = false; return err(`Couldn’t find “${q}”. Try adding the state or country.`); } onPlace(res[0]); }
   } catch (x) { go.disabled = false; return err(x.user || 'Place search isn’t responding. Try again.'); }
   go.disabled = false;
   const p = { ...S.place, r: +$('#r').value, mode: $('#mode [aria-pressed=true]').dataset.m, vibes: $$('#vibes .chip:not(.gem)[aria-pressed=true]').map(b => b.dataset.v), gems: $('#gems').getAttribute('aria-pressed') === 'true', extra: $('#extra').value.trim() };
@@ -385,13 +461,11 @@ $('#f').addEventListener('submit', async e => {
 
 async function run(p) {
   S.mode = p.mode; S.r = p.r; spinning = false;
-  document.body.className = 'loading';
+  document.body.className = 'loading picked';
   clear();
   $('#tw').textContent = p.name; $('#ts').textContent = `${p.r} km · ${p.mode === 'drive' ? 'Driving' : 'Public transport'}`;
-  if (map.getSource('radius')) map.getSource('radius').setData({ type: 'FeatureCollection', features: [circle(p.lat, p.lon, p.r)] });
-  S.startMk = new maplibregl.Marker({ element: Object.assign(document.createElement('div'), { className: 'start' }) }).setLngLat([p.lon, p.lat]).addTo(map);
-  const z = Math.max(8.2, 13.6 - Math.log2(p.r * 1.25));
-  map.flyTo({ center: [p.lon, p.lat], zoom: z, pitch: 52, bearing: -18, duration: reduce ? 0 : 3200, essential: true });
+  S.place = { ...S.place, ...p }; setStart(p); showRadius(p.r);
+  fitCircle(1400, { r: p.r, bottom: 110, pitch: 45 }); scan(true);
   const steps = ['Reading the map around ' + p.name + '…', 'Finding lookouts, falls and quiet corners…', 'Checking which spots are hidden gems…', 'Planning the best order…'];
   let si = 0; say(steps[0]); const tick = setInterval(() => say(steps[Math.min(++si, steps.length - 1)]), 2600);
   let data;
@@ -406,16 +480,33 @@ async function run(p) {
       else throw Object.assign(new Error('busy'), { user: 'Couldn’t load places. ' + diag });
     }
   } catch (e) {
-    clearInterval(tick); document.body.className = 'home edit'; err(e.user || 'Something went wrong. Try again.'); return;
+    clearInterval(tick); scan(false); document.body.className = 'home picked edit'; err(e.user || 'Something went wrong. Try again.'); fitCircle(); return;
   }
-  clearInterval(tick);
-  S.place = p; S.spots = data.spots || [];
-  document.body.className = 'results';
+  clearInterval(tick); scan(false);
+  S.place = { ...S.place, ...p }; S.spots = data.spots || [];
+  document.body.className = 'results picked';
   render(data); drawRoute(); frame();
 }
 
+// radar sweep drawn on the map itself, so it shares the radius circle's centre, size and 3D tilt
+let scanRAF = 0;
+function scan(on) {
+  cancelAnimationFrame(scanRAF); const src = map.getSource('scan'); if (!src) return;
+  if (!on) return src.setData(E);
+  const p = S.place, r = S.r, t0 = performance.now();
+  const frameScan = now => {
+    const t = (now - t0) / 1000, a = reduce ? 0 : (t * 140) % 360, f = (t % 1.8) / 1.8, feats = [];
+    for (let k = 0; k < 12; k++) feats.push({ type: 'Feature', properties: { o: .38 * (1 - k / 12) }, geometry: { type: 'Polygon', coordinates: sector(p, r, a - (k + 1) * 4, a - k * 4) } });
+    feats.push({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [[p.lon, p.lat], at(p, r, a)] } });
+    if (!reduce) feats.push({ type: 'Feature', properties: { o: .22 * (1 - f) }, geometry: { type: 'Polygon', coordinates: ring(p, r * f, Math.min(r, r * f + r * .05)) } });
+    src.setData({ type: 'FeatureCollection', features: feats });
+    if (!reduce) scanRAF = requestAnimationFrame(frameScan);
+  };
+  scanRAF = requestAnimationFrame(frameScan);
+}
+
 function clear() {
-  S.markers.forEach(m => m.remove()); S.markers = []; S.startMk?.remove(); S.sel = -1; S.spots = [];
+  S.markers.forEach(m => m.remove()); S.markers = []; S.sel = -1; S.spots = [];
   if (map.getSource('route')) map.getSource('route').setData(E);
 }
 
@@ -504,8 +595,11 @@ let rT; $('#rail').addEventListener('scroll', () => { clearTimeout(rT); rT = set
 $('#fold').onclick = () => $('#sheet').classList.toggle('peek');
 $('#close').onclick = () => { $('#sheet').classList.add('closed'); $('#pill').classList.add('show'); };
 $('#pill').onclick = () => { $('#sheet').classList.remove('closed', 'peek'); $('#pill').classList.remove('show'); };
-$('#editBtn').onclick = () => document.body.classList.add('edit');
-$('#closeEdit').onclick = () => document.body.classList.remove('edit');
+$('#editBtn').onclick = () => { document.body.classList.add('edit'); showRadius(); };
+$('#closeEdit').onclick = () => {
+  document.body.classList.remove('edit');
+  if (S.spots.length || document.body.classList.contains('results')) { $('#r').value = S.r; $('#rv').textContent = S.r + ' km'; showRadius(S.r); }
+};
 addEventListener('keydown', e => {
   if (e.target.closest('input') || !S.spots.length) return;
   if (e.key === 'ArrowRight') select(Math.min(S.spots.length - 1, S.sel + 1), true, true);
