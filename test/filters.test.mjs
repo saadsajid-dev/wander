@@ -33,3 +33,11 @@ const cv = cover(mix.filter(x => x.cat === 'food').slice(0, 10).map(x => ({ ...x
 assert.ok(cv.some(x => x.cat === 'culture') && cv.length === 10, 'cover adds a missing interest');
 assert.equal(facts(mix.find(x => x.name === 'Mural Lane')), 'Street art by Jo in Surry Hills');
 console.log('filters ok:', fp.map(x => x.name).join(', '));
+import { goodWhy } from '../site/spots.js';
+const tr = { name: 'Kazan Dining', kind: 'Restaurant', suburb: 'Sydney', cuisine: 'japanese', hidden: false };
+tr.facts = facts(tr);
+assert.equal(goodWhy('Japanese restaurant in Sydney', tr), false, 'copy of facts rejected');
+assert.equal(goodWhy('Hidden gem restaurant for dinner tonight in town', tr), false, 'false hidden claim rejected');
+assert.equal(goodWhy('Book dinner here to finish the day with Japanese food near the harbour.', tr), true);
+assert.equal(facts({ name: 'Bondi Beach', kind: 'Beach', suburb: 'Bondi Beach' }), 'Beach', 'no "Beach in Bondi Beach"');
+console.log('why checks ok');

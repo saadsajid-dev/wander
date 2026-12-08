@@ -237,7 +237,7 @@ body.results:not(.edit) #pill.show{display:flex}
 
 <script src="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script>
 <script type="module">
-import { overpassQuery, candidates, pick, route, blurb, km, facts, cover } from './spots.js';
+import { overpassQuery, candidates, pick, route, blurb, km, facts } from './spots.js';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -457,22 +457,19 @@ async function osm(p) {
 }
 // AI picks from the real candidates; if it's unavailable, the built-in ranking is used
 async function curate(p, cands) {
-  let chosen = pick(cands, 10).map(c => ({ ...c, why: blurb(c) })), plan = '', by = null;
-  if (S.api && cands.length >= 4) {
+  const ordered = route(p, pick(cands, 10), p.mode);
+  let whys = {}, plan = '', by = null;
+  if (S.api && ordered.length) {
     try {
-      const body = { place: p.name, mode: p.mode, vibes: p.vibes, extra: p.extra, cands: cands.slice(0, 36).map(({ id, name, kind, cat, facts, hidden, dist, note }) => ({ id, name, kind, cat, facts, hidden, dist, note })) };
-      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 25000);
+      const body = { place: p.name, mode: p.mode, vibes: p.vibes, extra: p.extra, spots: ordered.map(({ id, name, kind, cat, facts, hidden, fame, note, suburb }) => ({ id, name, kind, cat, facts, hidden, fame, note, suburb })) };
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 30000);
       const r = await fetch('/api/curate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: ctl.signal });
       clearTimeout(t);
       const j = (r.headers.get('content-type') || '').includes('json') ? await r.json() : null;
-      if (j?.ok) {
-        const byId = new Map(cands.map(c => [c.id, c]));
-        const ai = j.picks.map(k => byId.get(k.id) && { ...byId.get(k.id), why: k.why || blurb(byId.get(k.id)) }).filter(Boolean);
-        if (ai.length >= 4) { chosen = cover(ai, cands); plan = j.plan || ''; by = j.by; }
-      }
+      if (j?.ok) { whys = j.whys || {}; plan = j.plan || ''; by = j.by; }
     } catch {}
   }
-  return { spots: route(p, chosen, p.mode), plan, ai: by, found: cands.length };
+  return { spots: ordered.map(c => ({ ...c, why: whys[c.id] || blurb(c) })), plan, ai: by, found: cands.length };
 }
 const say = s => $('#status').textContent = s;
 $('#f').addEventListener('submit', async e => {

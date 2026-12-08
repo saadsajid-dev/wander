@@ -91,7 +91,7 @@ function kind(t) {
   if (t.tourism === 'museum') return ['Museum', 'culture', 4, 'Afternoon'];
   if (t.tourism === 'gallery') return ['Gallery', 'culture', 3, 'Afternoon'];
   if (t.tourism === 'artwork') return [/mural|graffiti/.test(t.artwork_type || '') ? 'Street art' : 'Sculpture', 'culture', 3, 'Daytime'];
-  if (t.historic && !/^(memorial|boundary_stone|milestone|plaque)$/.test(t.historic)) return ['Historic site', 'culture', 4, 'Daytime'];
+  if (t.historic && !/^(memorial|boundary_stone|milestone|plaque|house|manor|building|farm|yes)$/.test(t.historic)) return ['Historic site', 'culture', 4, 'Daytime'];
   if (t.amenity === 'theatre') return ['Theatre', 'culture', 3, 'Evening'];
   if (t.tourism === 'attraction') return ['Attraction', 'attraction', 5, 'Daytime'];
   return null;
@@ -196,8 +196,19 @@ export function facts(c) {
     : c.ele && /Lookout|Summit/.test(c.kind) ? `${c.kind} at ${c.ele} m`
     : c.kind;
   const extra = [c.heritage && 'heritage-listed', c.chain && 'chain'].filter(Boolean).join(', ');
-  const line = head + (c.suburb ? ` in ${c.suburb}` : '') + (extra ? ` · ${extra}` : '');
+  const sub = c.suburb && !c.name.toLowerCase().includes(c.suburb.toLowerCase()) ? ` in ${c.suburb}` : '';
+  const line = head + sub + (extra ? ` · ${extra}` : '');
   return line.charAt(0).toUpperCase() + line.slice(1);
+}
+
+// The AI's line is kept only if it adds something beyond the facts line shown above it
+const norm = x => String(x || '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+export function goodWhy(why, c) {
+  const w = norm(why), f = norm(c.facts || facts(c));
+  if (w.split(' ').length < 6) return false;
+  if (f.includes(w) || w.startsWith(f) || w.replace(/^(hidden |a |an |the )/, '').startsWith(norm(c.kind) + ' in')) return false;
+  if (!c.hidden && /\bhidden\b/.test(w)) return false;
+  return true;
 }
 
 // A plain description from the map data, used when the AI is off or unavailable
