@@ -76,7 +76,7 @@ const lk = fromGeoapify([
 ]);
 const lh = candidates(lk, c, 10, { vibes: ['food'], diets: ['halal'] });
 assert.deepEqual(lh.map(x => x.name), ['Certified Grill', 'Cedars'], 'confirmed first, likely next, others excluded');
-assert.deepEqual(lh[1].diets, ['Likely halal – please check']);
+assert.deepEqual(lh[1].diets, ['Likely halal']);
 const cl = { ...lh[1], facts: 'Lebanese restaurant' };
 assert.equal(goodWhy('Enjoy a halal Lebanese dinner after the walk by the river.', cl), false, 'AI may not upgrade likely to halal');
 assert.equal(goodWhy('Lebanese dinner that may be halal, so check with staff first.', cl), true);

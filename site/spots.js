@@ -42,7 +42,7 @@ export function geoapifyCategories(vibes) {
 
 // Dietary filters for food. Values come from OpenStreetMap diet:* tags (yes = has options, only = fully).
 export const DIETS = {
-  halal: { tag: 'diet:halal', yes: 'Halal', only: 'Halal only', likely: 'Likely halal – please check', words: /\bhalal\b/i },
+  halal: { tag: 'diet:halal', yes: 'Halal', only: 'Halal only', likely: 'Likely halal', words: /\bhalal\b/i },
   vegetarian: { tag: 'diet:vegetarian', yes: 'Vegetarian options', only: 'Vegetarian', words: /\bvegetarian\b|\bveg(gie)?\b/i },
   vegan: { tag: 'diet:vegan', yes: 'Vegan options', only: 'Vegan', words: /\bvegan\b/i },
   gluten_free: { tag: 'diet:gluten_free', yes: 'Gluten-free options', only: 'Gluten-free', words: /gluten[- ]free/i },
