@@ -14,13 +14,19 @@ Find somewhere worth going. Enter a place or share your location, pick a radius 
 
 Every coordinate comes straight from OpenStreetMap, so pins and links land on the real place.
 
+## How the app flows
+
+1. **Start**: a map, one search bar and four quick starts (the first changes with the time of day). Type a place, or describe your day ("sunset and halal food in Doonside") and the AI sets everything up.
+2. **Plan**: four rows with smart defaults (When, Getting there, Into, More filters). Tap a row to change it in a focused panel; diets live inside Food. The search area shows on the map with a drag handle.
+3. **Results**: a sheet you drag between peek, half and full. Peek shows the summary and **Start in Google Maps**; half and full show a timeline. Tap a stop for details, Swap, Remove and Directions. Share and the ••• menu (Preview in 3D, Save, Add a hidden gem, Change the plan, New search) sit in the header.
+
 ## What makes it different
 
 | Feature | How it works |
 |---|---|
 | Planned around the light | Sunrise and sunset come from Open-Meteo (free, no key). When sunset falls inside your time window, the best lookout, beach or jetty is put last and timed for about 25 minutes before sunset. Selecting an outdoor stop draws a line towards where the sun will set; viewpoints whose mapped direction faces it get a "Faces sunset" tag. |
 | Weather-aware | If rain is likely during your window, indoor places rank higher and exposed outdoor spots lower. Ten millimetres or more of rain in the last three days boosts waterfalls ("Flowing after rain"). |
-| Time budget | Pick Today or Tomorrow, a start time and 2 h, 4 h, 6 h or All day. Each kind of place has a typical visit length, so the plan shows arrival times and fits your window. |
+| Time budget | Set in the When row: Today or Tomorrow, a start time and 2 h, 4 h, 6 h or All day. Each kind of place has a typical visit length, so the plan shows arrival times and fits your window. |
 | Swap and skip | Each card can be swapped for the next-best place of the same kind, or removed, and the day re-times instantly. Surprise me (the dice) picks random interests and shuffles the picks. |
 | Describe your day | Type something like "chill sunset, halal food, 3 hours from 4pm" and tap the sparkle: AI sets the filters for you. |
 | Access filters | Wheelchair access, Dogs OK and Free, from OpenStreetMap tags. |

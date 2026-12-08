@@ -207,13 +207,13 @@ async function intent(request, env) {
   if (!text || !env.AI) return json({ ok: false }, 400);
   const sys = 'Turn a short description of a day out into search filters. Reply with JSON only.';
   const user = `Description: "${text}"
-Return {"vibes":[subset of "scenic","nature","beaches","food","culture"],"diets":[subset of "halal","vegetarian","vegan","gluten_free","kosher"],"access":[subset of "wheelchair","dogs","free"],"hours":number of hours or null,"start":"HH:MM" 24h or null,"day":"today" or "tomorrow" or null,"radius":km or null,"gems":true if they want quiet or hidden or local spots else null}. Only include what the description asks for.`;
+Return {"place":the suburb, city or landmark to start from if one is named, else null,"vibes":[subset of "scenic","nature","beaches","food","culture"],"diets":[subset of "halal","vegetarian","vegan","gluten_free","kosher"],"access":[subset of "wheelchair","dogs","free"],"hours":number of hours or null,"start":"HH:MM" 24h or null,"day":"today" or "tomorrow" or null,"radius":km or null,"gems":true if they want quiet or hidden or local spots else null}. Only include what the description asks for.`;
   try {
-    const r = await Promise.race([env.AI.run('@cf/meta/llama-3.3-70b-instruct-fp8-fast', { messages: [{ role: 'system', content: sys }, { role: 'user', content: user }], max_tokens: 200, temperature: 0 }), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 9000))]);
+    const r = await Promise.race([env.AI.run('@cf/meta/llama-3.3-70b-instruct-fp8-fast', { messages: [{ role: 'system', content: sys }, { role: 'user', content: user }], max_tokens: 220, temperature: 0 }), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 9000))]);
     const t = typeof r?.response === 'string' ? r.response : JSON.stringify(r?.response || {});
     const j = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1));
     const only = (arr, ok) => (Array.isArray(arr) ? arr : []).filter(x => ok.includes(x));
-    return json({ ok: true,
+    return json({ ok: true, place: typeof j.place === 'string' && j.place.trim().length > 1 ? j.place.trim().slice(0, 80) : null,
       vibes: only(j.vibes, ['scenic', 'nature', 'beaches', 'food', 'culture']), diets: only(j.diets, Object.keys(DIETS)), access: only(j.access, Object.keys(ACCESS)),
       hours: +j.hours > 0 && +j.hours <= 14 ? +j.hours : null, start: /^\d{1,2}:\d{2}$/.test(j.start || '') ? j.start : null,
       day: j.day === 'tomorrow' ? 'tomorrow' : j.day === 'today' ? 'today' : null, radius: +j.radius > 0 && +j.radius <= 40 ? Math.round(+j.radius) : null, gems: j.gems === true ? true : null });
