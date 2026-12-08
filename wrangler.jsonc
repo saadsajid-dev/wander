@@ -7,6 +7,8 @@
   "keep_vars": true,   // keep variables added in the Cloudflare dashboard (e.g. GEOAPIFY_KEY) when deploying from Git
   "preview_urls": true,
   "assets": { "directory": "./site", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
-  "ai": { "binding": "AI" },   // free Workers AI allowance: picks and describes the day out
+  "ai": { "binding": "AI" },
+  // community hidden gems; tables are created by the Worker on first use
+  "d1_databases": [{ "binding": "DB", "database_name": "wander-db", "database_id": "7b4b46e2-31de-4e64-9c1d-07aa3bc78b73" }],   // free Workers AI allowance: picks and describes the day out
   "observability": { "enabled": true }
 }
