@@ -97,8 +97,8 @@ Return {"picks":[{"id":"...","why":"..."}],"plan":"..."}`;
       body: JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: 900, temperature: 0.4, system, messages: [{ role: 'user', content: user }] }) }, 20000);
     const j = await r.json(); text = (j.content || []).map(c => c.text || '').join(''); var by = 'claude';
   } else if (env.AI) {
-    const ask = (model, ms) => Promise.race([env.AI.run(model, { messages: [{ role: 'system', content: system }, { role: 'user', content: user }], max_tokens: 800, temperature: 0.4 }), new Promise((_, no) => setTimeout(() => no(new Error('slow')), ms))]);
-    let r; try { r = await ask('@cf/meta/llama-3.3-70b-instruct-fp8-fast', 22000); } catch { r = await ask('@cf/meta/llama-3.1-8b-instruct-fp8', 12000); }
+    const ask = (model, ms) => Promise.race([env.AI.run(model, { messages: [{ role: 'system', content: system }, { role: 'user', content: user }], max_tokens: 700, temperature: 0.5 }), new Promise((_, no) => setTimeout(() => no(new Error('slow')), ms))]);
+    let r; try { r = await ask('@cf/meta/llama-3.3-70b-instruct-fp8-fast', 18000); } catch { r = await ask('@cf/meta/llama-3.1-8b-instruct-fp8', 8000); }
     text = typeof r?.response === 'string' ? r.response : JSON.stringify(r?.response || ''); var by = 'llama';
   } else return null;
   const j = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
@@ -124,7 +124,7 @@ async function scout(url, env) {
   const ordered = route(centre, pick(cands, 10), mode);
   let ai = null;
   try { ai = ordered.length ? await curate(env, { place, mode, vibes, extra, spots: ordered }) : null; } catch (e) { ai = null; }
-  const chosen = ordered.map(c => ({ ...c, why: ai?.whys[c.id] || blurb(c) }));
+  const chosen = ordered.map(c => ({ ...c, why: ai?.whys[c.id] || blurb(c, extra) }));
   return json({ ok: true, found: cands.length, ai: ai?.by || null, plan: ai?.plan || '', spots: chosen }, 200, 3600);
 }
 

@@ -469,7 +469,7 @@ async function curate(p, cands) {
       if (j?.ok) { whys = j.whys || {}; plan = j.plan || ''; by = j.by; }
     } catch {}
   }
-  return { spots: ordered.map(c => ({ ...c, why: whys[c.id] || blurb(c) })), plan, ai: by, found: cands.length };
+  return { spots: ordered.map(c => ({ ...c, why: whys[c.id] || blurb(c, p.extra) })), plan, ai: by, found: cands.length };
 }
 const say = s => $('#status').textContent = s;
 $('#f').addEventListener('submit', async e => {

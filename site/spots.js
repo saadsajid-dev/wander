@@ -211,26 +211,32 @@ export function goodWhy(why, c) {
   return true;
 }
 
-// A plain description from the map data, used when the AI is off or unavailable
-export function blurb(c) {
-  if (c.note) return c.note;
+// A plain description from the map data, used when the AI is off or its line was rejected.
+// Several phrasings per kind (picked by id, so stable) and the user's wish shape the wording.
+const pickOne = (arr, id) => arr[[...String(id)].reduce((a, ch) => a + ch.charCodeAt(0), 0) % arr.length];
+export function blurb(c, wish = '') {
+  if (c.note) return c.note.charAt(0).toUpperCase() + c.note.slice(1);
+  const w = wish.toLowerCase(), cu = (c.cuisine || '').toLowerCase();
+  const cheap = /cheap|budget|free/.test(w), sunset = /sunset|golden/.test(w), photo = /photo|insta|pic/.test(w), kids = /kid|family|child/.test(w);
   const T = {
-    Lookout: c.hidden ? 'Low-key lookout that few visitors know. Go for the light at sunset.' : 'Well-known lookout. Go at sunset for the best light.',
-    Waterfall: 'Waterfall that flows best after a few days of rain.', Summit: 'A climb that pays off with a wide view.',
-    Lighthouse: 'Lighthouse with coastal views.', Jetty: 'Walk out over the water. Good at sunset.',
-    Beach: c.hidden ? 'Quieter stretch of sand, away from the crowds.' : 'Popular beach for a swim and a walk.',
-    Cliffs: 'Dramatic cliffs and coastline.', Bay: 'Sheltered bay with calm water.', Garden: 'Gardens to wander through.',
-    Reserve: 'Bushland with walking trails.', Park: 'Park to slow down in.', Marina: 'Boats and water views.',
-    'Picnic spot': 'Picnic spot with space to spread out.',
-    Restaurant: c.cuisine ? `Sit-down ${c.cuisine.toLowerCase()} food.` : 'Sit-down restaurant.',
-    Café: c.cuisine && !/coffee/i.test(c.cuisine) ? `Café known for ${c.cuisine.toLowerCase()}.` : 'Coffee stop to recharge between spots.',
-    'Ice cream': 'Something cold for the walk.', 'Food court': 'Lots of quick options in one place.', Market: 'Market stalls and local food.',
-    Pub: 'Pub for a drink or a meal.', Bar: 'Bar for the evening.',
-    Museum: 'Museum worth an hour or two.', Gallery: 'Art gallery.', 'Street art': 'Street art. A colourful photo stop.', Sculpture: 'Public sculpture.',
-    'Historic site': c.heritage ? 'Heritage-listed site with a story to it.' : 'Historic site with a story to it.',
-    Theatre: 'Landmark theatre.', Cave: 'Cave entrance to explore.', Attraction: 'Local attraction.',
+    Lookout: [c.hidden ? 'A quiet lookout most visitors skip.' : 'A popular lookout.', sunset ? 'Get there 20 minutes before sunset.' : photo ? 'Bring a wide lens.' : 'Best in the late afternoon light.'],
+    Waterfall: ['Flows best after a few days of rain.', kids ? 'Keep little ones off the wet rocks.' : 'Wear shoes with grip.'],
+    Summit: [`${c.ele ? c.ele + ' m up, ' : ''}a climb that pays off with a wide view.`],
+    Lighthouse: ['Coastal walk and wide sea views.'], Jetty: [sunset ? 'Walk out to the end for sunset over the water.' : 'Walk out over the water.'],
+    Beach: [c.hidden ? 'A quieter stretch of sand.' : 'A swim, a walk on the sand, or both.', kids ? 'Check the flags before swimming.' : ''],
+    Cliffs: ['Dramatic coastline. Stay back from the edges.'], Bay: ['Calm water, good for a slow swim.'], Garden: [photo ? 'Plenty of photo spots among the plants.' : 'Slow down and wander the paths.'],
+    Reserve: ['Bush trails to stretch your legs.'], Park: [kids ? 'Space to run around.' : 'Somewhere green to take a break.'], Marina: ['Boats and water views for a short stroll.'],
+    'Picnic spot': ['Bring lunch and spread out here.'],
+    Restaurant: [cu ? pickOne([`Sit down for ${cu} food.`, `A ${cu} meal to refuel.`, `Try the ${cu} menu here.`], c.id) : pickOne(['A sit-down meal to refuel.', 'Good for a proper meal between stops.'], c.id), cheap ? 'Check prices before you sit down.' : ''],
+    Café: [cu && !/coffee/.test(cu) ? `Café known for ${cu}.` : pickOne(['Coffee stop to recharge.', 'Grab a coffee and a bite.', 'A quick caffeine break.', 'Coffee and a short sit-down.'], c.id)],
+    'Ice cream': ['Something cold for the walk.'], 'Food court': [cheap ? 'Lots of cheap, quick options in one place.' : 'Lots of quick options in one place.'],
+    Market: [cheap ? 'Cheap eats from the stalls.' : 'Browse the stalls and eat as you go.'], Pub: ['A drink or a pub meal.'], Bar: ['A drink to end the day.'],
+    Museum: [kids ? 'Plan an hour or two; good for curious kids.' : 'Plan an hour or two inside.'], Gallery: ['Art to browse at your own pace.'],
+    'Street art': [photo ? 'Colourful wall for photos.' : 'Colourful street art worth a detour.'], Sculpture: ['Public sculpture to stop and look at.'],
+    'Historic site': [c.heritage ? 'Heritage-listed, with a story behind it.' : 'A piece of local history.'],
+    Theatre: ['Check what’s on tonight.'], Cave: ['Check access and conditions before going in.'], Attraction: ['A local favourite to tick off.'],
   };
-  return T[c.kind] || 'Worth a stop.';
+  return (T[c.kind] || ['Worth a stop.']).filter(Boolean).join(' ');
 }
 
 // Order stops from the start point: nearest neighbour, then 2-opt to untangle crossings
