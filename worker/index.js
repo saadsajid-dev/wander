@@ -55,12 +55,15 @@ async function geo(url, request, env) {
 
 async function geoapify(env, lat, lon, r, vibes, diets) {
   const groups = geoapifyRequests(vibes, diets), radius = Math.round(Math.min(r, 40) * 1000);
+  const log = [];
   const res = await Promise.allSettled(groups.map(async ({ cats, cond }) => {
+    const t0 = Date.now();
     const u = `https://api.geoapify.com/v2/places?categories=${cats}${cond ? '&conditions=' + cond : ''}&filter=circle:${lon},${lat},${radius}&bias=proximity:${lon},${lat}&limit=200&lang=en&apiKey=${env.GEOAPIFY_KEY}`;
     const x = await timed(u, {}, 15000);
-    if (!x.ok) throw new Error(`geoapify ${x.status}: ${(await x.text()).slice(0, 120)}`);
-    return (await x.json()).features || [];
+    if (!x.ok) { const m = `geoapify ${x.status}: ${(await x.text()).slice(0, 120)}`; log.push({ cats, cond, ms: Date.now() - t0, error: m }); throw new Error(m); }
+    const f = (await x.json()).features || []; log.push({ cats, cond, ms: Date.now() - t0, n: f.length }); return f;
   }));
+  geoapify.log = log;
   const ok = res.filter(r => r.status === 'fulfilled');
   if (!ok.length) throw res[0].reason;
   return fromGeoapify(ok.flatMap(r => r.value));
@@ -122,6 +125,7 @@ async function scout(url, env) {
   try { els = await geoapify(env, lat, lon, r, vibes, diets); }
   catch (e) { return json({ ok: false, error: env.GEOAPIFY_KEY ? 'Place data didn’t load: ' + String(e.message).slice(0, 140) : 'Map data servers are busy. Add a GEOAPIFY_KEY secret for reliable results.', detail: String(e.message) }, 502); }
   const cands = candidates(els, centre, r, { gems, vibes, diets }).map(c => ({ ...c, facts: facts(c) }));
+  if (url.searchParams.get('debug')) return json({ ok: true, debug: geoapify.log, found: cands.length, sample: cands.slice(0, 15).map(c => [c.name, c.kind, c.diets]) });
   const ordered = route(centre, pick(cands, 10), mode);
   let ai = null;
   try { ai = ordered.length ? await curate(env, { place, mode, vibes, extra, diets, spots: ordered }) : null; } catch (e) { ai = null; }
