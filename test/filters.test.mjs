@@ -84,3 +84,9 @@ console.log('likely halal ok');
 const plain = candidates(lk, c, 10, { vibes: ['food'] });
 assert.deepEqual(plain.find(x => x.name === 'Cedars').diets, [], 'no "likely halal" label unless Halal is selected');
 console.log('likely label scope ok');
+// a pool for swapping can grow past the 10 spread-out picks
+const many = []; for (let i = 0; i < 60; i++) many.push({ id: 'p' + i, name: 'P' + i, kind: i % 2 ? 'Café' : 'Lookout', cat: i % 2 ? 'food' : 'scenic', lat: c.lat + (i % 8) * .002, lon: c.lon + Math.floor(i / 8) * .002, dist: 1, score: 60 - i });
+const pool40 = pick(many, 40);
+assert.ok(pool40.length >= 30, 'pool fills up: ' + pool40.length);
+assert.equal(pick(many, 10).length, 10);
+console.log('pool ok', pool40.length);

@@ -229,13 +229,16 @@ export function pick(cands, n = 10, perKind = 3) {
   const gap = Math.max(0.15, Math.min(1.5, (cands[0]?.dist || 5) / 12));
   for (const c of cands) (byCat[c.cat] ||= []).push(c);
   const cats = Object.keys(byCat), ok = c => !res.includes(c) && !res.some(r => km(r, c) < gap);
-  for (const capped of [true, false]) {
+  // the first 10 are spread out; any extra (a pool for swapping) only needs to be a distinct place
+  const okLoose = c => !res.includes(c) && !res.some(r => km(r, c) < 0.12);
+  for (const pass of ['capped', 'open', 'loose']) {
     let moved = true;
-    while (res.length < n && moved) {
+    while (res.length < n && moved && (pass === 'loose' || res.length < 10)) {
       moved = false;
       for (const cat of cats) {
-        if (res.length >= n) break;
-        const c = byCat[cat].find(x => ok(x) && (!capped || (per[x.kind] || 0) < perKind));
+        if (res.length >= n || (pass !== 'loose' && res.length >= 10)) break;
+        const capped = pass === 'capped', fits = pass === 'loose' ? okLoose : ok;
+        const c = byCat[cat].find(x => fits(x) && (!capped || (per[x.kind] || 0) < perKind));
         if (c) { res.push(c); per[c.kind] = (per[c.kind] || 0) + 1; moved = true; }
       }
     }
