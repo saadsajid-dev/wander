@@ -179,11 +179,21 @@ body.loading #status{display:flex}
 .empty{padding:16px 4px;color:var(--mut)}
 
 /* menu */
-#menu{position:fixed;z-index:9;right:16px;min-width:220px;border-radius:18px;padding:6px;display:none;background:rgba(30,31,35,.96)}
-#menu.on{display:block}
-#menu button{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border-radius:12px;font-size:15px;text-align:left}
-#menu button:active{background:var(--fill2)}
-#menu svg{color:var(--mut)}
+.menu{position:fixed;z-index:9;right:16px;min-width:220px;max-width:calc(100% - 32px);border-radius:18px;padding:6px;display:none;background:rgba(30,31,35,.96)}
+.menu.on{display:block}
+.menu button{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border-radius:12px;font-size:15px;text-align:left}
+.menu button:active{background:var(--fill2)}
+.menu svg{color:var(--mut);flex:none}
+.menu small{display:block;color:var(--dim);font-size:12.5px}
+#rec{position:fixed;z-index:9;left:50%;bottom:calc(24px + var(--safe-b));transform:translateX(-50%);border-radius:999px;padding:8px 8px 8px 16px;display:none;align-items:center;gap:10px;font-size:14px;font-weight:500;white-space:nowrap}
+#rec i{width:10px;height:10px;border-radius:50%;background:#ef4444;animation:blink 1s ease-in-out infinite alternate}
+@keyframes blink{to{opacity:.3}}
+#rec button{height:34px;padding:0 14px;border-radius:999px;background:var(--fill2);font-weight:600}
+body.recording #rec{display:flex}
+body.recording #results,body.recording #top{opacity:0!important;pointer-events:none!important}
+#vid{display:block;width:100%;max-height:52vh;border-radius:16px;background:#000;object-fit:contain}
+body.video #ready{transform:none;opacity:1;pointer-events:auto}
+body.video #results,body.video #top{opacity:0!important;pointer-events:none!important}
 
 /* ---------- map markers ---------- */
 .mk{position:relative;width:0;height:0;cursor:pointer}
@@ -329,8 +339,21 @@ body.adding #results,body.adding #top{opacity:0!important;pointer-events:none!im
  </div>
  <ul id="list"></ul>
 </section>
-<div id="menu" class="glass" role="menu">
+<div id="shareMenu" class="glass menu" role="menu">
+ <button data-s="video" id="sVideo"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 10l5-3v10l-5-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>3D video<small>A fly-through of your day, for stories</small></span></button>
+ <button data-s="image"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 15l3-3 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Story image<small>The route and times on one picture</small></span></button>
+ <button data-s="link"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Copy link<small>Opens this exact plan</small></span></button>
+</div>
+<div id="rec" class="glass" role="status"><i></i><span id="recTxt">Recording your tour</span><button id="recStop">Stop</button></div>
+<section id="ready" class="sheet glass" aria-label="Your video" style="z-index:9">
+ <div class="grab" aria-hidden="true"></div>
+ <h3 style="font-size:18px;font-weight:700;margin:2px 2px 12px">Your 3D video is ready</h3>
+ <video id="vid" playsinline muted loop autoplay></video>
+ <div class="two"><button class="ghost" id="vDone">Done</button><button class="ghost" id="vSave">Save</button><button class="primary" id="vShare">Share</button></div>
+</section>
+<div id="menu" class="glass menu" role="menu">
  <button data-m="fly"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>Preview in 3D</button>
+ <button data-m="video"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 10l5-3v10l-5-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Save as 3D video</button>
  <button data-m="save"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Save this day</button>
  <button data-m="gem" class="hidden" id="mGem"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Add a hidden gem</button>
  <button data-m="edit"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Change the plan</button>
@@ -359,6 +382,7 @@ body.adding #results,body.adding #top{opacity:0!important;pointer-events:none!im
 import { overpassQuery, candidates, pick, route, blurb, km, facts } from './spots.js';
 import { getWeather, weatherFor, buildDay, sunAzimuth, parseDirection, angleDiff, SUNSET_KINDS, encodePlan, decodePlan } from './plan.js';
 import { storyImage } from './share.js';
+import { recordTour, videoSupported } from './video.js';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -367,7 +391,7 @@ const S = { place: null, spots: [], pool: [], skipped: new Set(), sel: -1, mode:
 /* ---------------- map ---------------- */
 const STYLES = ['https://tiles.openfreemap.org/styles/dark', 'https://tiles.openfreemap.org/styles/positron', 'https://tiles.openfreemap.org/styles/liberty'];
 let styleIdx = 0, ready = false;
-const map = new maplibregl.Map({ container: 'map', style: STYLES[0], center: [134, -26], zoom: 1.7, pitch: 0, attributionControl: { compact: true }, maxPitch: 75 });
+const map = new maplibregl.Map({ container: 'map', style: STYLES[0], center: [134, -26], zoom: 1.7, pitch: 0, attributionControl: { compact: true }, maxPitch: 75, preserveDrawingBuffer: true, canvasContextAttributes: { antialias: true, preserveDrawingBuffer: true } });
 map.on('error', e => { if (!ready && styleIdx < STYLES.length - 1) { styleIdx++; map.setStyle(STYLES[styleIdx]); } });
 map.on('style.load', () => {
   ready = true;
@@ -940,15 +964,11 @@ addEventListener('keydown', e => {
 });
 
 /* ---------------- menu ---------------- */
-$('#moreBtn').onclick = e => {
-  const m = $('#menu'), r = e.currentTarget.getBoundingClientRect();
-  m.classList.toggle('on');
-  if (m.classList.contains('on')) { const h = m.offsetHeight; m.style.top = Math.max(10, r.top - h - 8) + 'px'; m.style.right = Math.max(12, innerWidth - r.right) + 'px'; }
-};
-document.addEventListener('click', e => { if (!e.target.closest('#menu,#moreBtn')) $('#menu').classList.remove('on'); });
+$('#moreBtn').onclick = e => openMenu('#menu', e.currentTarget);
+document.addEventListener('click', e => { if (!e.target.closest('.menu,#moreBtn,#share')) $$('.menu').forEach(m => m.classList.remove('on')); });
 $('#menu').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; $('#menu').classList.remove('on');
-  ({ fly: flyThrough, save: saveDay, gem: startAdd, edit: () => $('#back').click(), new: newSearch })[b.dataset.m]();
+  ({ fly: flyThrough, video: makeVideo, save: saveDay, gem: startAdd, edit: () => $('#back').click(), new: newSearch })[b.dataset.m]();
 };
 function newSearch() { S.place = null; clear(); sunRay(null); S.startMk?.remove(); S.handle?.remove(); S.handle = null; if (map.getSource('radius')) map.getSource('radius').setData(E); setState('home'); history.replaceState(null, '', location.pathname); map.flyTo({ zoom: 3, pitch: 0, duration: reduce ? 0 : 1500 }); $('#q').focus(); }
 
@@ -974,7 +994,49 @@ function planObj() {
     t0: S.t0, sunset: S.sunset, wx: S.wx ? { text: S.wx.text, temp: S.wx.temp, sunset: S.wx.sunset, wet: S.wx.wet, rainMm: S.wx.rainMm } : null, spots: S.spots };
 }
 const planUrl = () => `${location.origin}${location.pathname}#plan=${encodePlan(planObj())}`;
-$('#share').onclick = async () => {
+function openMenu(id, btn) {
+  const m = $(id), r = btn.getBoundingClientRect();
+  $$('.menu').forEach(x => x !== m && x.classList.remove('on'));
+  m.classList.toggle('on');
+  if (m.classList.contains('on')) { const h = m.offsetHeight; m.style.top = (r.top - h - 8 > 10 ? r.top - h - 8 : r.bottom + 8) + 'px'; m.style.right = Math.max(12, innerWidth - r.right) + 'px'; }
+}
+$('#share').onclick = e => { if (S.spots.length) { $('#sVideo').classList.toggle('hidden', !videoSupported()); openMenu('#shareMenu', e.currentTarget); } };
+$('#shareMenu').onclick = async e => {
+  const b = e.target.closest('button'); if (!b) return; $('#shareMenu').classList.remove('on');
+  if (b.dataset.s === 'video') return makeVideo();
+  if (b.dataset.s === 'link') { try { await navigator.clipboard.writeText(planUrl()); toast('Link copied'); } catch { toast('Couldn’t copy the link'); } return; }
+  shareImage();
+};
+/* ---------------- 3D video ---------------- */
+let recCancel = false, video = null;
+async function makeVideo() {
+  if (!S.spots.length) return;
+  recCancel = false; flying = false; select(-1);
+  document.body.classList.add('recording'); $('#recTxt').textContent = 'Recording your tour';
+  try {
+    video = await recordTour(map, planObj(), { fmtT, cancelled: () => recCancel, onProgress: f => $('#recTxt').textContent = `Recording your tour · ${Math.round(f * 100)}%` });
+    $('#vid').src = URL.createObjectURL(video.blob); $('#vid').play().catch(() => {});
+    document.body.classList.add('video');
+  } catch (e) { if (e.message !== 'cancelled') toast('This browser can’t record video. Try the story image.'); }
+  document.body.classList.remove('recording'); frame();
+}
+$('#recStop').onclick = () => { recCancel = true; };
+const videoFile = () => new File([video.blob], `wander-${S.place.name.split(',')[0].toLowerCase().replace(/[^a-z0-9]+/g, '-')}.${video.ext}`, { type: video.mime });
+$('#vShare').onclick = async () => {
+  if (!video) return;
+  const file = videoFile();
+  try {
+    if (navigator.canShare?.({ files: [file] })) return await navigator.share({ files: [file], title: `A day in ${S.place.name.split(',')[0]}` });
+    $('#vSave').click();
+  } catch (e) { if (e?.name !== 'AbortError') $('#vSave').click(); }
+};
+$('#vSave').onclick = () => {
+  if (!video) return;
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(video.blob), download: videoFile().name }); document.body.append(a); a.click(); a.remove();
+  toast(video.ext === 'mp4' ? 'Saving the video' : 'Saved as WebM. Some apps need MP4.');
+};
+$('#vDone').onclick = () => { document.body.classList.remove('video'); $('#vid').pause(); };
+async function shareImage() {
   if (!S.spots.length) return;
   const url = planUrl(), title = `A day in ${S.place.name.split(',')[0]}`;
   try {

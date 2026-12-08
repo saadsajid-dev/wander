@@ -30,7 +30,7 @@ Every coordinate comes straight from OpenStreetMap, so pins and links land on th
 | Swap and skip | Each card can be swapped for the next-best place of the same kind, or removed, and the day re-times instantly. Surprise me (the dice) picks random interests and shuffles the picks. |
 | Describe your day | Type something like "chill sunset, halal food, 3 hours from 4pm" and tap the sparkle: AI sets the filters for you. |
 | Access filters | Wheelchair access, Dogs OK and Free, from OpenStreetMap tags. |
-| Share and save | Share makes a 1080×1920 story image of the route with times, plus a link that opens the same plan. Save keeps plans on your phone (Saved on the start screen). |
+| Share and save | Share offers a 3D video (the fly-through recorded in the browser as a 720×1280 MP4 or WebM, with stops and times on screen), a 1080×1920 story image, or a link that opens the same plan. Save keeps plans on your phone (Saved on the start screen). |
 | 3D preview | Preview flies the camera through each stop in order. |
 | Community gems | People can drop a pin on a spot, with a TikTok or Instagram link, and upvote others. Community spots are mixed into scouting. Needs the D1 database below. |
 
