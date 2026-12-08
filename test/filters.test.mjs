@@ -63,3 +63,20 @@ assert.ok(mixd.some(x => x.name === 'Harbour Lookout 2'), 'diet filter leaves no
 assert.deepEqual(geoapifyRequests(['food'], ['halal', 'vegan']), [{ cats: 'catering', cond: 'halal' }, { cats: 'catering', cond: 'vegan' }]);
 assert.ok(overpassQuery(c.lat, c.lon, 5, ['food'], ['halal']).includes('diet:halal'));
 console.log('diet filters ok');
+import { dietInfo } from '../site/spots.js';
+assert.equal(dietInfo({ name: 'Cedars', cuisine: 'lebanese' }).halal, 'likely');
+assert.equal(dietInfo({ name: 'Auburn Charcoal Chicken' }).halal, 'likely');
+assert.equal(dietInfo({ name: 'Cedars', cuisine: 'lebanese', 'diet:halal': 'no' }).halal, undefined, 'explicit no wins');
+assert.equal(dietInfo({ name: 'Kebab Hut', 'diet:halal': 'yes' }).halal, 'yes');
+const lk = fromGeoapify([
+  f('Cedars', c.lat + .002, c.lon, ['catering.restaurant'], { amenity: 'restaurant', cuisine: 'lebanese' }),
+  f('Certified Grill', c.lat - .004, c.lon, ['catering.restaurant'], { amenity: 'restaurant', 'diet:halal': 'only' }),
+  f('Pasta Place', c.lat + .005, c.lon, ['catering.restaurant'], { amenity: 'restaurant', cuisine: 'italian' }),
+]);
+const lh = candidates(lk, c, 10, { vibes: ['food'], diets: ['halal'] });
+assert.deepEqual(lh.map(x => x.name), ['Certified Grill', 'Cedars'], 'confirmed first, likely next, others excluded');
+assert.deepEqual(lh[1].diets, ['Likely halal – please check']);
+const cl = { ...lh[1], facts: 'Lebanese restaurant' };
+assert.equal(goodWhy('Enjoy a halal Lebanese dinner after the walk by the river.', cl), false, 'AI may not upgrade likely to halal');
+assert.equal(goodWhy('Lebanese dinner that may be halal, so check with staff first.', cl), true);
+console.log('likely halal ok');
