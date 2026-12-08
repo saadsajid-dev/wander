@@ -69,7 +69,9 @@ export function dietInfo(t) {
   if (out.vegan && !out.vegetarian) out.vegetarian = out.vegan;
   return out;
 }
-export const dietLabels = diet => Object.entries(diet || {}).map(([k, v]) => DIETS[k] && DIETS[k][v]).filter(Boolean);
+export const dietLabels = diet => Object.entries(diet || {})
+  .filter(([k, v]) => !(k === 'vegetarian' && diet.vegan === v))   // "Vegan" already implies vegetarian
+  .map(([k, v]) => DIETS[k] && DIETS[k][v]).filter(Boolean);
 const CAT_TAGS = [
   ['catering.restaurant', { amenity: 'restaurant' }], ['catering.cafe', { amenity: 'cafe' }], ['catering.food_court', { amenity: 'food_court' }],
   ['catering.ice_cream', { amenity: 'ice_cream' }], ['commercial.marketplace', { amenity: 'marketplace' }],

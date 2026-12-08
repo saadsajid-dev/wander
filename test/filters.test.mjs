@@ -55,7 +55,7 @@ assert.deepEqual(hal.map(x => x.name).sort(), ['Halal Bros Grill', 'Kebab House'
 assert.ok(hal.find(x => x.name === 'Kebab House').diets.includes('Halal'));
 const veg = candidates(dels, c, 10, { vibes: ['food'], diets: ['vegetarian'] });
 assert.deepEqual(veg.map(x => x.name).sort(), ['Green Leaf', 'Halal Bros Grill'], 'vegan counts as vegetarian');
-assert.ok(veg.find(x => x.name === 'Green Leaf').diets.includes('Vegan'));
+assert.deepEqual(veg.find(x => x.name === 'Green Leaf').diets, ['Vegan'], 'no duplicate vegetarian label');
 const both = candidates(dels, c, 10, { vibes: ['food'], diets: ['halal', 'vegetarian'] });
 assert.deepEqual(both.map(x => x.name), ['Halal Bros Grill'], 'all selected diets must match');
 const mixd = candidates(dels, c, 10, { vibes: ['food', 'scenic'], diets: ['halal'] });
