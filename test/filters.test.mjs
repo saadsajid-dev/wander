@@ -81,3 +81,6 @@ const cl = { ...lh[1], facts: 'Lebanese restaurant' };
 assert.equal(goodWhy('Enjoy a halal Lebanese dinner after the walk by the river.', cl), false, 'AI may not upgrade likely to halal');
 assert.equal(goodWhy('Lebanese dinner that may be halal, so check with staff first.', cl), true);
 console.log('likely halal ok');
+const plain = candidates(lk, c, 10, { vibes: ['food'] });
+assert.deepEqual(plain.find(x => x.name === 'Cedars').diets, [], 'no "likely halal" label unless Halal is selected');
+console.log('likely label scope ok');

@@ -58,7 +58,6 @@ export function geoapifyRequests(vibes, diets = []) {
       for (const d of diets) if (DIETS[d]) add('catering', d);
       if (diets.includes('halal')) {   // untagged places for "Likely halal": nearby eateries, checked by cuisine afterwards
         add('catering.restaurant'); add('catering.fast_food');
-        add('catering.restaurant.lebanese,catering.restaurant.turkish,catering.restaurant.middle_eastern,catering.restaurant.kebab,catering.fast_food.kebab');
       }
       continue;
     }
@@ -191,7 +190,8 @@ export function candidates(elements, centre, radiusKm, { gems = true, vibes = []
       lat: +lat.toFixed(6), lon: +lon.toFixed(6), kind: k[0], cat, best: k[3], hidden, fame, chain,
       score: +score.toFixed(2), dist: +d.toFixed(2), ele: t.ele ? Math.round(+t.ele) || null : null,
       suburb: t._suburb || t['addr:suburb'] || '', cuisine: nice(t.cuisine), artist: t.artist_name || '',
-      heritage: !!t.heritage, hours: !!t.opening_hours, diet, diets: dietLabels(diet),
+      heritage: !!t.heritage, hours: !!t.opening_hours, diet,
+      diets: dietLabels(diets.includes('halal') ? diet : Object.fromEntries(Object.entries(diet).filter(([, v]) => v !== 'likely'))),
       note: (t['description:en'] || t.description || '').slice(0, 160), caution: CAUTION[k[0]] || '',
       wiki: t.wikipedia || '', osm: `https://www.openstreetmap.org/${e.type}/${e.id}`,
     });

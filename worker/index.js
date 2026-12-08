@@ -101,7 +101,8 @@ Return {"picks":[{"id":"...","why":"..."}],"plan":"..."}`;
     const j = await r.json(); text = (j.content || []).map(c => c.text || '').join(''); var by = 'claude';
   } else if (env.AI) {
     const ask = (model, ms) => Promise.race([env.AI.run(model, { messages: [{ role: 'system', content: system }, { role: 'user', content: user }], max_tokens: 700, temperature: 0.5 }), new Promise((_, no) => setTimeout(() => no(new Error('slow')), ms))]);
-    let r; try { r = await ask('@cf/meta/llama-3.3-70b-instruct-fp8-fast', 18000); } catch { r = await ask('@cf/meta/llama-3.1-8b-instruct-fp8', 8000); }
+    // one fast attempt: if the AI is slow, the built-in descriptions are used instead of making people wait
+    const r = await ask('@cf/meta/llama-3.3-70b-instruct-fp8-fast', 12000);
     text = typeof r?.response === 'string' ? r.response : JSON.stringify(r?.response || ''); var by = 'llama';
   } else return null;
   const j = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1));
