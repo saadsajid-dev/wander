@@ -14,14 +14,35 @@ Find somewhere worth going. Enter a place or share your location, pick a radius 
 
 Every coordinate comes straight from OpenStreetMap, so pins and links land on the real place.
 
+## What makes it different
+
+| Feature | How it works |
+|---|---|
+| Planned around the light | Sunrise and sunset come from Open-Meteo (free, no key). When sunset falls inside your time window, the best lookout, beach or jetty is put last and timed for about 25 minutes before sunset. Selecting an outdoor stop draws a line towards where the sun will set; viewpoints whose mapped direction faces it get a "Faces sunset" tag. |
+| Weather-aware | If rain is likely during your window, indoor places rank higher and exposed outdoor spots lower. Ten millimetres or more of rain in the last three days boosts waterfalls ("Flowing after rain"). |
+| Time budget | Pick Today or Tomorrow, a start time and 2 h, 4 h, 6 h or All day. Each kind of place has a typical visit length, so the plan shows arrival times and fits your window. |
+| Swap and skip | Each card can be swapped for the next-best place of the same kind, or removed, and the day re-times instantly. Surprise me (the dice) picks random interests and shuffles the picks. |
+| Describe your day | Type something like "chill sunset, halal food, 3 hours from 4pm" and tap the sparkle: AI sets the filters for you. |
+| Access filters | Wheelchair access, Dogs OK and Free, from OpenStreetMap tags. |
+| Share and save | Share makes a 1080×1920 story image of the route with times, plus a link that opens the same plan. Save keeps plans on your phone (Saved on the start screen). |
+| 3D preview | Preview flies the camera through each stop in order. |
+| Community gems | People can drop a pin on a spot, with a TikTok or Instagram link, and upvote others. Community spots are mixed into scouting. Needs the D1 database below. |
+
+## Community gems database (optional)
+
+1. Cloudflare dashboard → Storage & databases → D1 → Create database `wander-db`.
+2. Put its ID in `wrangler.jsonc` under `d1_databases` (binding `DB`). Tables are created automatically on first use.
+
 ## Project layout
 
 | Path | What it is |
 |---|---|
 | `site/index.html` | The app: MapLibre 3D map, OpenFreeMap tiles and the glass interface. |
-| `site/spots.js` | Query building, scoring, hidden-gem logic and routing. Shared by the browser and the Worker. |
+| `site/spots.js` | Query building, scoring, hidden-gem, diet and access logic, and routing. Shared by the browser and the Worker. |
+| `site/plan.js` | Sun position, weather, visit lengths, fitting the day into a time budget, plan links. |
+| `site/share.js` | The story image. |
 | `worker/index.js` | `/api/geo`, `/api/scout` and `/api/status`, with edge caching. |
-| `test/spots.test.mjs` | Offline test: `node test/spots.test.mjs`. |
+| `test/*.test.mjs` | Offline tests: `for f in test/*.mjs; do node $f; done`. |
 
 ## Deploy on Cloudflare (free)
 

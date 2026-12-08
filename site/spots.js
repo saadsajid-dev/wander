@@ -50,9 +50,10 @@ export const DIETS = {
 };
 // Geoapify requests: {cats, cond}. With diets selected, food becomes one request per diet using
 // Geoapify's own diet conditions, so the 200-result limit is spent on matching places.
-export function geoapifyRequests(vibes, diets = []) {
+export function geoapifyRequests(vibes, diets = [], access = []) {
   const sel = vibes.length ? vibes : Object.keys(GEO_GROUPS), list = [], seen = new Set();
-  const add = (cats, cond = '') => { const k = cats + '|' + cond; if (!seen.has(k)) { seen.add(k); list.push({ cats, cond }); } };
+  const extra = access.filter(a => a === 'wheelchair' || a === 'dogs');   // Geoapify conditions; "free" is checked from tags
+  const add = (cats, cond = '') => { cond = [cond, ...extra].filter(Boolean).join(','); const k = cats + '|' + cond; if (!seen.has(k)) { seen.add(k); list.push({ cats, cond }); } };
   for (const v of sel) {
     if (v === 'food' && diets.length) {
       for (const d of diets) if (DIETS[d]) add('catering', d);
@@ -161,7 +162,17 @@ export function km(a, b) {
 }
 
 // Raw elements -> deduplicated, scored candidates, limited to the interests the user selected
-export function candidates(elements, centre, radiusKm, { gems = true, vibes = [], diets = [] } = {}) {
+// Access filters: OpenStreetMap wheelchair / dog / fee tags
+export const ACCESS = {
+  wheelchair: { label: 'Wheelchair access', ok: t => /^(yes|designated|limited)$/.test(t.wheelchair || '') },
+  dogs: { label: 'Dogs OK', ok: t => /^(yes|leashed|outside)$/.test(t.dog || '') },
+  free: { label: 'Free', ok: t => !/^(yes|fee)$/.test(t.fee || '') && !t.charge, soft: true },
+};
+const INDOOR = new Set(['Museum', 'Gallery', 'Café', 'Restaurant', 'Market', 'Food court', 'Theatre', 'Pub', 'Bar', 'Takeaway']);
+const OUTDOOR = new Set(['Lookout', 'Beach', 'Jetty', 'Summit', 'Cliffs', 'Bay', 'Reserve', 'Picnic spot', 'Park', 'Garden', 'Street art', 'Sculpture', 'Marina', 'Lighthouse']);
+
+export function candidates(elements, centre, radiusKm, { gems = true, vibes = [], diets = [], access = [], rain = false, wet = false } = {}) {
+  access = access.filter(a => ACCESS[a]);
   diets = diets.filter(d => DIETS[d]);
   const sel = new Set(vibes.length ? vibes : ['scenic', 'nature', 'beaches', 'food', 'culture']);
   const allowAttraction = sel.has('scenic') || sel.has('culture');
@@ -176,14 +187,16 @@ export function candidates(elements, centre, radiusKm, { gems = true, vibes = []
     const name = t['name:en'] || t.name;
     if (!name && k[0] !== 'Lookout' && k[0] !== 'Waterfall') continue;
     const d = km(centre, { lat, lon }); if (d > radiusKm) continue;
+    if (access.some(a => !ACCESS[a].ok(t))) continue;   // must meet every selected access filter
     const diet = k[1] === 'food' ? dietInfo(t) : {};
     if (k[1] === 'food' && diets.length && !diets.every(x => diet[x])) continue;   // must meet every selected diet
     const chain = !!(t.brand || t['brand:wikidata']);
     const fame = (t.wikipedia ? 3 : 0) + (t.wikidata && !chain ? 2 : 0) + (t.tourism === 'attraction' ? 1 : 0) + (t.image || t.wikimedia_commons ? 1 : 0) + (t.website ? 1 : 0) + (t.heritage ? 1 : 0);
-    const hidden = GEM_KINDS.has(k[0]) && fame <= 1 && k[2] >= 3 && (!!name || k[0] === 'Lookout' || k[0] === 'Waterfall');
+    const hidden = !!t._community || GEM_KINDS.has(k[0]) && fame <= 1 && k[2] >= 3 && (!!name || k[0] === 'Lookout' || k[0] === 'Waterfall');
     const detail = (t.cuisine ? .6 : 0) + (t.opening_hours ? .4 : 0) + (t.website ? .3 : 0) + (t.description ? .5 : 0);
+    const weather = (rain ? (INDOOR.has(k[0]) ? 2 : OUTDOOR.has(k[0]) ? -3 : 0) : 0) + (wet && k[0] === 'Waterfall' ? 3 : 0) + (t._community ? 3 + Math.min(4, (t._votes || 0) * .5) : 0);
     const dietBonus = diets.reduce((a, x) => a + (diet[x] === 'only' ? 3.5 : diet[x] === 'likely' ? 0 : 2), 0);
-    const score = k[2] + fame * 1.1 + detail + dietBonus + (name ? 1 : -1) + (gems && hidden ? 2.5 : 0) - (chain ? 3 : 0) - d / Math.max(radiusKm, 1);
+    const score = weather + k[2] + fame * 1.1 + detail + dietBonus + (name ? 1 : -1) + (gems && hidden ? 2.5 : 0) - (chain ? 3 : 0) - d / Math.max(radiusKm, 1);
     const cat = k[1] === 'attraction' ? (sel.has('scenic') ? 'scenic' : 'culture') : k[1];
     out.push({
       id: `${e.type[0]}${e.id}`, name: (name || `Unnamed ${k[0].toLowerCase()}`).slice(0, 70), named: !!name,
@@ -192,6 +205,10 @@ export function candidates(elements, centre, radiusKm, { gems = true, vibes = []
       suburb: t._suburb || t['addr:suburb'] || '', cuisine: nice(t.cuisine), artist: t.artist_name || '',
       heritage: !!t.heritage, hours: !!t.opening_hours, diet,
       diets: dietLabels(diets.includes('halal') ? diet : Object.fromEntries(Object.entries(diet).filter(([, v]) => v !== 'likely'))),
+      access: access.filter(a => !ACCESS[a].soft).map(a => ACCESS[a].label).concat(access.includes('free') && t.fee === 'no' ? ['Free'] : []),
+      dir: t.direction ?? t['viewpoint:direction'] ?? null,
+      community: t._community ? { id: t._community, votes: t._votes || 0, link: t._link || '' } : null,
+      flowing: wet && k[0] === 'Waterfall',
       note: (t['description:en'] || t.description || '').slice(0, 160), caution: CAUTION[k[0]] || '',
       wiki: t.wikipedia || '', osm: `https://www.openstreetmap.org/${e.type}/${e.id}`,
     });
@@ -305,6 +322,10 @@ export function route(start, stops, mode = 'drive') {
       if (len(t) + 1e-9 < len(seq)) { seq.splice(0, seq.length, ...t); improved = true; }
     }
   }
+  return legs(start, seq, mode);
+}
+// Travel estimate for each leg of an already-ordered list
+export function legs(start, seq, mode = 'drive') {
   return seq.map((p, i) => {
     const road = km(i ? seq[i - 1] : start, p) * 1.35;
     const min = mode === 'transit' ? road / 18 * 60 + 10 : road / 40 * 60 + 5;

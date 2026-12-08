@@ -1,5 +1,5 @@
 // Cloudflare Worker: /api/* finds places, everything else is the static site in ./site
-import { overpassQuery, candidates, pick, route, blurb, facts, cover, goodWhy, geoapifyRequests, fromGeoapify, DIETS } from '../site/spots.js';
+import { overpassQuery, candidates, pick, route, blurb, facts, cover, goodWhy, geoapifyRequests, fromGeoapify, DIETS, ACCESS } from '../site/spots.js';
 
 const UA = 'Wander/1.0 (https://github.com/saadsajid-dev/wander)';
 const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
@@ -53,8 +53,8 @@ async function geo(url, request, env) {
   return json({ ok: true, results: list }, 200, 86400);
 }
 
-async function geoapify(env, lat, lon, r, vibes, diets) {
-  const groups = geoapifyRequests(vibes, diets), radius = Math.round(Math.min(r, 40) * 1000);
+async function geoapify(env, lat, lon, r, vibes, diets, access = []) {
+  const groups = geoapifyRequests(vibes, diets, access), radius = Math.round(Math.min(r, 40) * 1000);
   const log = [];
   const res = await Promise.allSettled(groups.map(async ({ cats, cond }) => {
     const t0 = Date.now();
@@ -112,26 +112,112 @@ Return {"picks":[{"id":"...","why":"..."}],"plan":"..."}`;
 }
 
 async function scout(url, env) {
-  const lat = +url.searchParams.get('lat'), lon = +url.searchParams.get('lon');
-  const r = Math.max(1, Math.min(40, +url.searchParams.get('r') || 10));
-  const mode = url.searchParams.get('mode') === 'transit' ? 'transit' : 'drive';
-  const vibes = (url.searchParams.get('v') || '').split(',').filter(Boolean).slice(0, 6);
-  const gems = url.searchParams.get('gems') !== '0';
-  const diets = vibes.includes('food') ? (url.searchParams.get('d') || '').split(',').filter(d => DIETS[d]).slice(0, 5) : [];
-  const extra = (url.searchParams.get('x') || '').slice(0, 120), place = (url.searchParams.get('place') || '').slice(0, 80);
+  const q = k => url.searchParams.get(k) || '';
+  const lat = +q('lat'), lon = +q('lon');
+  const r = Math.max(1, Math.min(40, +q('r') || 10));
+  const mode = q('mode') === 'transit' ? 'transit' : 'drive';
+  const vibes = q('v').split(',').filter(Boolean).slice(0, 6);
+  const gems = q('gems') !== '0';
+  const diets = vibes.includes('food') ? q('d').split(',').filter(d => DIETS[d]).slice(0, 5) : [];
+  const access = q('a').split(',').filter(a => ACCESS[a]).slice(0, 3);
+  const rain = q('wx') === 'rain', wet = q('wet') === '1';
+  const extra = q('x').slice(0, 120), place = q('place').slice(0, 80);
   if (!isFinite(lat) || !isFinite(lon)) return json({ ok: false, error: 'Missing location.' }, 400);
   const centre = { lat, lon };
-  let els;
   if (!env.GEOAPIFY_KEY) return json({ ok: false, error: 'No GEOAPIFY_KEY secret set.' }, 503);
-  try { els = await geoapify(env, lat, lon, r, vibes, diets); }
-  catch (e) { return json({ ok: false, error: env.GEOAPIFY_KEY ? 'Place data didn’t load: ' + String(e.message).slice(0, 140) : 'Map data servers are busy. Add a GEOAPIFY_KEY secret for reliable results.', detail: String(e.message) }, 502); }
-  const cands = candidates(els, centre, r, { gems, vibes, diets }).map(c => ({ ...c, facts: facts(c) }));
-  if (url.searchParams.get('debug')) return json({ ok: true, debug: geoapify.log, found: cands.length, sample: cands.slice(0, 15).map(c => [c.name, c.kind, c.diets]) });
-  const ordered = route(centre, pick(cands, 10), mode);
+  let els;
+  try { els = await geoapify(env, lat, lon, r, vibes, diets, access); }
+  catch (e) { return json({ ok: false, error: 'Place data didn’t load: ' + String(e.message).slice(0, 140) }, 502); }
+  try { els = els.concat(await communityElements(env, lat, lon, r)); } catch {}
+  const cands = candidates(els, centre, r, { gems, vibes, diets, access, rain, wet }).map(c => ({ ...c, facts: facts(c) }));
+  if (q('debug')) return json({ ok: true, debug: geoapify.log, found: cands.length, sample: cands.slice(0, 15).map(c => [c.name, c.kind, c.diets]) });
+  // the pool is ordered best-first with the selected interests taking turns; the browser fits it
+  // into the time budget and lets people swap stops, so it gets more than it will show
+  const pool = pick(cands, 40);
+  const top = route(centre, pool.slice(0, 12), mode);
   let ai = null;
-  try { ai = ordered.length ? await curate(env, { place, mode, vibes, extra, diets, spots: ordered }) : null; } catch (e) { ai = null; }
-  const chosen = ordered.map(c => ({ ...c, why: ai?.whys[c.id] || blurb(c, extra) }));
-  return json({ ok: true, diets, found: cands.length, ai: ai?.by || null, plan: ai?.plan || '', spots: chosen }, 200, 3600);
+  try { ai = top.length ? await curate(env, { place, mode, vibes, extra, diets, spots: top }) : null; } catch (e) { ai = null; }
+  const out = pool.map(c => ({ ...c, why: ai?.whys[c.id] || blurb(c, extra) }));
+  return json({ ok: true, diets, access, found: cands.length, ai: ai?.by || null, pool: out }, 200, 1800);
+}
+
+/* ---------------- community hidden gems (Cloudflare D1, optional) ---------------- */
+const GEM_TYPES = {
+  lookout: { tourism: 'viewpoint' }, beach: { natural: 'beach' }, waterfall: { waterway: 'waterfall' }, nature: { leisure: 'park' },
+  food: { amenity: 'restaurant' }, cafe: { amenity: 'cafe' }, streetart: { tourism: 'artwork', artwork_type: 'mural' }, other: { tourism: 'attraction' },
+};
+const LINK_OK = /^https:\/\/(www\.|vm\.|vt\.|m\.)?(tiktok\.com|instagram\.com|youtube\.com|youtu\.be|facebook\.com|maps\.app\.goo\.gl|google\.com\/maps)\//i;
+let schemaReady = false;
+async function db(env) {
+  if (!env.DB) return null;
+  if (!schemaReady) {
+    await env.DB.batch([
+      env.DB.prepare('CREATE TABLE IF NOT EXISTS gems (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, type TEXT NOT NULL, lat REAL NOT NULL, lon REAL NOT NULL, link TEXT, note TEXT, author TEXT, ip TEXT, votes INTEGER DEFAULT 0, reports INTEGER DEFAULT 0, created INTEGER NOT NULL)'),
+      env.DB.prepare('CREATE TABLE IF NOT EXISTS votes (gem INTEGER NOT NULL, who TEXT NOT NULL, kind TEXT NOT NULL, PRIMARY KEY (gem, who, kind))'),
+      env.DB.prepare('CREATE INDEX IF NOT EXISTS gems_geo ON gems (lat, lon)'),
+    ]);
+    schemaReady = true;
+  }
+  return env.DB;
+}
+async function communityElements(env, lat, lon, r) {
+  const d = await db(env); if (!d) return [];
+  const dLat = r / 110.57, dLon = r / (111.32 * Math.cos(lat * Math.PI / 180));
+  const { results } = await d.prepare('SELECT id, name, type, lat, lon, link, note, votes FROM gems WHERE reports < 3 AND lat BETWEEN ? AND ? AND lon BETWEEN ? AND ? ORDER BY votes DESC LIMIT 60')
+    .bind(lat - dLat, lat + dLat, lon - dLon, lon + dLon).all();
+  return results.map(g => ({ type: 'node', id: 'c' + g.id, lat: g.lat, lon: g.lon, tags: { ...(GEM_TYPES[g.type] || GEM_TYPES.other), name: g.name, description: g.note || '', _community: g.id, _votes: g.votes, _link: g.link || '' } }));
+}
+const who = (request, uid) => String(uid || '').slice(0, 40) || (request.headers.get('cf-connecting-ip') || 'anon');
+async function gemsApi(request, env, url) {
+  const d = await db(env);
+  if (!d) return json({ ok: false, error: 'Community spots aren’t set up yet.' }, 503);
+  if (request.method === 'GET') {
+    const lat = +url.searchParams.get('lat'), lon = +url.searchParams.get('lon'), r = Math.min(40, +url.searchParams.get('r') || 10);
+    if (!isFinite(lat) || !isFinite(lon)) return json({ ok: false, error: 'Missing location.' }, 400);
+    const els = await communityElements(env, lat, lon, r);
+    return json({ ok: true, gems: els.map(e => ({ id: e.tags._community, name: e.tags.name, lat: e.lat, lon: e.lon, votes: e.tags._votes, link: e.tags._link })) });
+  }
+  let b; try { b = await request.json(); } catch { return json({ ok: false, error: 'Bad request.' }, 400); }
+  const ip = request.headers.get('cf-connecting-ip') || 'anon';
+  if (url.pathname === '/api/gems/vote' || url.pathname === '/api/gems/report') {
+    const kind = url.pathname.endsWith('vote') ? 'vote' : 'report', id = +b.id;
+    if (!id) return json({ ok: false, error: 'Missing spot.' }, 400);
+    const ins = await d.prepare('INSERT OR IGNORE INTO votes (gem, who, kind) VALUES (?, ?, ?)').bind(id, who(request, b.uid), kind).run();
+    if (ins.meta.changes) await d.prepare(`UPDATE gems SET ${kind === 'vote' ? 'votes' : 'reports'} = ${kind === 'vote' ? 'votes' : 'reports'} + 1 WHERE id = ?`).bind(id).run();
+    const row = await d.prepare('SELECT votes FROM gems WHERE id = ?').bind(id).first();
+    return json({ ok: true, votes: row?.votes ?? 0, counted: !!ins.meta.changes });
+  }
+  // add a spot
+  const name = String(b.name || '').trim().slice(0, 60), type = GEM_TYPES[b.type] ? b.type : 'other';
+  const lat = +b.lat, lon = +b.lon, link = String(b.link || '').trim().slice(0, 300), note = String(b.note || '').trim().slice(0, 160);
+  if (name.length < 3) return json({ ok: false, error: 'Give the spot a name.' }, 400);
+  if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return json({ ok: false, error: 'Missing location.' }, 400);
+  if (link && !LINK_OK.test(link)) return json({ ok: false, error: 'Links must be TikTok, Instagram, YouTube, Facebook or Google Maps.' }, 400);
+  const recent = await d.prepare('SELECT COUNT(*) AS n FROM gems WHERE ip = ? AND created > ?').bind(ip, Date.now() - 3600000).first();
+  if ((recent?.n || 0) >= 5) return json({ ok: false, error: 'That’s a lot of spots for one hour. Try again later.' }, 429);
+  const res = await d.prepare('INSERT INTO gems (name, type, lat, lon, link, note, author, ip, created) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .bind(name, type, lat, lon, link || null, note || null, who(request, b.uid), ip, Date.now()).run();
+  return json({ ok: true, id: res.meta.last_row_id });
+}
+
+/* ---------------- describe your day -> filters ---------------- */
+async function intent(request, env) {
+  let b; try { b = await request.json(); } catch { return json({ ok: false }, 400); }
+  const text = String(b.text || '').slice(0, 200).trim();
+  if (!text || !env.AI) return json({ ok: false }, 400);
+  const sys = 'Turn a short description of a day out into search filters. Reply with JSON only.';
+  const user = `Description: "${text}"
+Return {"vibes":[subset of "scenic","nature","beaches","food","culture"],"diets":[subset of "halal","vegetarian","vegan","gluten_free","kosher"],"access":[subset of "wheelchair","dogs","free"],"hours":number of hours or null,"start":"HH:MM" 24h or null,"day":"today" or "tomorrow" or null,"radius":km or null,"gems":true if they want quiet or hidden or local spots else null}. Only include what the description asks for.`;
+  try {
+    const r = await Promise.race([env.AI.run('@cf/meta/llama-3.3-70b-instruct-fp8-fast', { messages: [{ role: 'system', content: sys }, { role: 'user', content: user }], max_tokens: 200, temperature: 0 }), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 9000))]);
+    const t = typeof r?.response === 'string' ? r.response : JSON.stringify(r?.response || {});
+    const j = JSON.parse(t.slice(t.indexOf('{'), t.lastIndexOf('}') + 1));
+    const only = (arr, ok) => (Array.isArray(arr) ? arr : []).filter(x => ok.includes(x));
+    return json({ ok: true,
+      vibes: only(j.vibes, ['scenic', 'nature', 'beaches', 'food', 'culture']), diets: only(j.diets, Object.keys(DIETS)), access: only(j.access, Object.keys(ACCESS)),
+      hours: +j.hours > 0 && +j.hours <= 14 ? +j.hours : null, start: /^\d{1,2}:\d{2}$/.test(j.start || '') ? j.start : null,
+      day: j.day === 'tomorrow' ? 'tomorrow' : j.day === 'today' ? 'today' : null, radius: +j.radius > 0 && +j.radius <= 40 ? Math.round(+j.radius) : null, gems: j.gems === true ? true : null });
+  } catch { return json({ ok: false }, 503); }
 }
 
 async function curateApi(request, env) {
@@ -155,7 +241,9 @@ export default {
       if (url.pathname === '/api/geo') return await cached(request, ctx, 86400, () => geo(url, request, env));
       if (url.pathname === '/api/scout') return await cached(request, ctx, 3600, () => scout(url, env));
       if (url.pathname === '/api/curate' && request.method === 'POST') return await curateApi(request, env);
-      if (url.pathname === '/api/status') return json({ ok: true, places: env.GEOAPIFY_KEY ? 'geoapify' : 'overpass (unreliable)', ai: env.ANTHROPIC_API_KEY ? 'claude' : env.AI ? 'workers-ai' : 'off' });
+      if (url.pathname.startsWith('/api/gems')) return await gemsApi(request, env, url);
+      if (url.pathname === '/api/intent' && request.method === 'POST') return await intent(request, env);
+      if (url.pathname === '/api/status') return json({ ok: true, places: env.GEOAPIFY_KEY ? 'geoapify' : 'overpass (unreliable)', ai: env.ANTHROPIC_API_KEY ? 'claude' : env.AI ? 'workers-ai' : 'off', gems: !!env.DB });
       if (url.pathname.startsWith('/api/')) return json({ ok: false, error: 'not found' }, 404);
     } catch (e) { return json({ ok: false, error: 'Something went wrong.', detail: String(e?.message || e) }, 500); }
     return env.ASSETS.fetch(request);
