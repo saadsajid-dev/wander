@@ -1,5 +1,5 @@
 // Cloudflare Worker: /api/* finds places, everything else is the static site in ./site
-import { overpassQuery, candidates, pick, route, blurb, geoapifyCategories, fromGeoapify } from '../site/spots.js';
+import { overpassQuery, candidates, pick, route, blurb, facts, cover, geoapifyCategories, fromGeoapify } from '../site/spots.js';
 
 const UA = 'Wander/1.0 (https://github.com/saadsajid-dev/wander)';
 const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter'];
@@ -80,12 +80,16 @@ async function overpass(query) {
 
 // AI picks and describes the day out, only from the candidates it is given
 async function curate(env, { place, mode, vibes, extra, cands }) {
-  const list = cands.slice(0, 30).map(c => ({ id: c.id, name: c.name, kind: c.kind, hidden_gem: c.hidden, km_away: c.dist, ele_m: c.ele || undefined, note: c.note || undefined }));
-  const system = 'You plan a day out from a list of real places taken from OpenStreetMap. Choose only from the list, by id. Never invent places, facts or opening hours. Reply with JSON only.';
-  const user = `Area: ${place}. Getting around by ${mode === 'transit' ? 'public transport' : 'car'}. Interests: ${vibes.join(', ') || 'anything'}. Wishes: ${extra || 'none'}.
+  const LABEL = { scenic: 'scenic views', nature: 'nature', beaches: 'beaches', food: 'food', culture: 'culture and art' };
+  const wants = vibes.length ? vibes.map(v => LABEL[v] || v).join(', ') : 'anything';
+  const list = cands.slice(0, 36).map(c => ({ id: c.id, name: c.name, kind: c.kind, interest: LABEL[c.cat] || c.cat, facts: c.facts || c.kind, hidden_gem: c.hidden, km_away: c.dist, note: c.note || undefined }));
+  const system = 'You plan a day out from a list of real places taken from OpenStreetMap. Choose only from the list, by id. Write only from the facts given for each place: never invent dishes, prices, history, views, crowds or opening hours, and never use empty praise such as charming, unique, trendy, must-visit or hidden unless hidden_gem is true. Reply with JSON only.';
+  const user = `Area: ${place}. Getting around by ${mode === 'transit' ? 'public transport' : 'car'}. The user selected: ${wants}. Their wish: ${extra || 'none'}.
 Places:\n${JSON.stringify(list)}
-Pick the 8 to 10 best for a varied, memorable day: mix famous spots with hidden gems, favour lookouts and sunset spots if the wishes mention sunset or photos.
-Return {"picks":[{"id":"...","why":"one vivid line, max 16 words, based only on the name, kind and note"}],"plan":"two short sentences describing the day"}`;
+Pick 8 to 10 places for a good day built around the selected interests, covering every selected interest at least once and spreading picks fairly between them. Prefer places with more facts; for food, prefer independent places over chains.
+For each pick write "why": one sentence, max 18 words, that says what the place is and why it fits the user's selection, using its kind, facts and note (for example the cuisine, suburb, artist or elevation). If the wish is relevant (sunset, coffee, photos, kids), connect to it.
+"plan": two short sentences describing the day in terms of the selected interests.
+Return {"picks":[{"id":"...","why":"..."}],"plan":"..."}`;
   let text = '';
   if (env.ANTHROPIC_API_KEY) {
     const r = await timed('https://api.anthropic.com/v1/messages', { method: 'POST',
@@ -117,17 +121,17 @@ async function scout(url, env) {
   if (!env.GEOAPIFY_KEY) return json({ ok: false, error: 'No GEOAPIFY_KEY secret set.' }, 503);
   try { els = await geoapify(env, lat, lon, r, vibes); }
   catch (e) { return json({ ok: false, error: env.GEOAPIFY_KEY ? 'Place data didn’t load: ' + String(e.message).slice(0, 140) : 'Map data servers are busy. Add a GEOAPIFY_KEY secret for reliable results.', detail: String(e.message) }, 502); }
-  const cands = candidates(els, centre, r, { gems });
+  const cands = candidates(els, centre, r, { gems, vibes }).map(c => ({ ...c, facts: facts(c) }));
   let ai = null;
   try { ai = await curate(env, { place, mode, vibes, extra, cands }); } catch (e) { ai = null; }
-  const chosen = ai ? ai.spots : pick(cands, 10).map(c => ({ ...c, why: blurb(c) }));
+  const chosen = ai ? cover(ai.spots, cands) : pick(cands, 10).map(c => ({ ...c, why: blurb(c) }));
   return json({ ok: true, found: cands.length, ai: ai?.by || null, plan: ai?.plan || '', spots: route(centre, chosen, mode) }, 200, 3600);
 }
 
 async function curateApi(request, env) {
   let b; try { b = await request.json(); } catch { return json({ ok: false, error: 'Bad request.' }, 400); }
   const str = (v, n) => String(v ?? '').slice(0, n);
-  const cands = (Array.isArray(b.cands) ? b.cands : []).slice(0, 30).map(c => ({ id: str(c.id, 20), name: str(c.name, 70), kind: str(c.kind, 20), hidden: !!c.hidden, dist: +c.dist || 0, ele: +c.ele || null, note: str(c.note, 160) })).filter(c => c.id && c.name);
+  const cands = (Array.isArray(b.cands) ? b.cands : []).slice(0, 36).map(c => ({ id: str(c.id, 20), name: str(c.name, 70), kind: str(c.kind, 20), cat: str(c.cat, 12), facts: str(c.facts, 120), hidden: !!c.hidden, dist: +c.dist || 0, note: str(c.note, 160) })).filter(c => c.id && c.name);
   if (cands.length < 4) return json({ ok: false, error: 'Too few places.' }, 400);
   const vibes = (Array.isArray(b.vibes) ? b.vibes : []).map(v => str(v, 20)).slice(0, 6);
   try {

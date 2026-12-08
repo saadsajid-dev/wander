@@ -16,48 +16,64 @@ const ALWAYS = ['nwr["tourism"="attraction"]["name"]', 'nwr["tourism"="viewpoint
 export function overpassQuery(lat, lon, radiusKm, vibes) {
   const r = Math.min(radiusKm, 40), dLat = r / 110.57, dLon = r / (111.32 * Math.cos(lat * Math.PI / 180));
   const bbox = [lat - dLat, lon - dLon, lat + dLat, lon + dLon].map(v => v.toFixed(5)).join(',');
-  const parts = new Set(ALWAYS);
-  for (const v of vibes.length ? vibes : Object.keys(VIBES)) for (const q of VIBES[v] || []) parts.add(q);
+  const sel = vibes.length ? vibes : Object.keys(VIBES), parts = new Set();
+  if (sel.includes('scenic') || sel.includes('culture')) ALWAYS.forEach(q => parts.add(q));
+  for (const v of sel) for (const q of VIBES[v] || []) parts.add(q);
+  if (sel.includes('food')) parts.add('nwr["amenity"~"^(cafe|restaurant|ice_cream|pub)$"]["name"]');
   const body = [...parts].map(q => q.replace(/^nwr/, 'nw') + ';').join('');
   return `[out:json][timeout:20][maxsize:67108864][bbox:${bbox}];(${body});out center tags 600;`;
 }
 
-// Geoapify Places (OpenStreetMap data, reliable hosted API). One request per group so
-// cafés can't crowd out lookouts in the 200-result limit.
+// Geoapify Places. Only the selected interests are requested, one request per group so a busy
+// group (restaurants) can't crowd out another in the 200-result limit. Parent categories are
+// used where possible; candidates() then keeps only kinds that match the selection.
 export const GEO_GROUPS = {
-  base: 'tourism,heritage', scenic: 'natural', nature: 'leisure.park,leisure.picnic,natural', beaches: 'beach,natural',
-  food: 'catering.cafe,catering.food_court,catering.ice_cream', culture: 'entertainment.museum,entertainment.culture,tourism,heritage',
+  scenic: ['tourism', 'natural'], nature: ['leisure.park,leisure.picnic', 'natural'], beaches: ['beach', 'natural'],
+  food: ['catering.restaurant', 'catering.cafe', 'catering.food_court,catering.ice_cream', 'commercial.marketplace'],
+  culture: ['entertainment.museum,entertainment.culture', 'heritage', 'tourism'],
 };
 export function geoapifyCategories(vibes) {
-  const set = new Set([GEO_GROUPS.base]);
-  for (const v of vibes.length ? vibes : Object.keys(VIBES)) if (GEO_GROUPS[v]) set.add(GEO_GROUPS[v]);
+  const set = new Set();
+  for (const v of vibes.length ? vibes : Object.keys(GEO_GROUPS)) for (const g of GEO_GROUPS[v] || []) set.add(g);
   return [...set];
 }
 const CAT_TAGS = [
-  ['tourism.attraction.viewpoint', { tourism: 'viewpoint' }], ['tourism.attraction.artwork', { tourism: 'artwork', artwork_type: 'sculpture' }],
+  ['catering.restaurant', { amenity: 'restaurant' }], ['catering.cafe', { amenity: 'cafe' }], ['catering.food_court', { amenity: 'food_court' }],
+  ['catering.ice_cream', { amenity: 'ice_cream' }], ['commercial.marketplace', { amenity: 'marketplace' }],
+  ['tourism.attraction.viewpoint', { tourism: 'viewpoint' }], ['tourism.attraction.artwork', { tourism: 'artwork' }],
   ['tourism.sights.lighthouse', { man_made: 'lighthouse' }], ['tourism.sights.castle', { historic: 'castle' }], ['tourism.sights.ruines', { historic: 'ruins' }],
-  ['tourism.sights.fort', { historic: 'fort' }], ['tourism.sights.memorial.monument', { historic: 'monument' }], ['tourism.sights', { tourism: 'attraction' }],
-  ['tourism.attraction', { tourism: 'attraction' }], ['natural.mountain.peak', { natural: 'peak' }], ['natural.mountain.cliff', { natural: 'cliff' }],
-  ['natural.mountain.cave_entrance', { natural: 'cave_entrance' }], ['natural.water.bay', { natural: 'bay' }], ['beach', { natural: 'beach' }],
+  ['tourism.sights.fort', { historic: 'fort' }], ['tourism.sights.memorial.monument', { historic: 'monument' }],
+  ['natural.mountain.peak', { natural: 'peak' }], ['natural.mountain.cliff', { natural: 'cliff' }], ['natural.mountain.cave_entrance', { natural: 'cave_entrance' }],
+  ['natural.water.bay', { natural: 'bay' }], ['beach', { natural: 'beach' }],
   ['leisure.park.garden', { leisure: 'garden' }], ['leisure.park.nature_reserve', { leisure: 'nature_reserve' }], ['natural.protected_area', { leisure: 'nature_reserve' }],
-  ['leisure.park', { leisure: 'park' }], ['leisure.picnic.picnic_site', { tourism: 'picnic_site' }], ['catering.food_court', { amenity: 'food_court' }],
-  ['catering.ice_cream', { amenity: 'ice_cream' }], ['catering.cafe', { amenity: 'cafe' }], ['commercial.marketplace', { amenity: 'marketplace' }],
+  ['leisure.park', { leisure: 'park' }], ['leisure.picnic.picnic_site', { tourism: 'picnic_site' }],
   ['entertainment.museum', { tourism: 'museum' }], ['entertainment.culture.gallery', { tourism: 'gallery' }], ['entertainment.culture.theatre', { amenity: 'theatre' }],
-  ['heritage', { historic: 'monument' }],
+  ['heritage', { historic: 'monument' }], ['tourism.sights', { tourism: 'attraction' }], ['tourism.attraction', { tourism: 'attraction' }],
 ];
-// Geoapify features -> the same element shape Overpass returns, so candidates() handles both
+// Geoapify features -> the same element shape Overpass returns, so candidates() handles both.
+// Extra facts Geoapify knows (suburb, Wikipedia link, website) ride along as _-prefixed tags.
 export function fromGeoapify(features) {
   return (features || []).map(f => {
     const p = f.properties || {}, raw = p.datasource?.raw || {}, cats = p.categories || [];
     const derived = {}; for (const [c, t] of CAT_TAGS) if (cats.includes(c)) { Object.assign(derived, t); break; }
     const tags = { ...derived, ...raw }; if (p.name && !tags.name) tags.name = p.name;
+    const w = p.wiki_and_media || {};
+    if (w.wikidata && !tags.wikidata) tags.wikidata = w.wikidata;
+    if (w.wikipedia && !tags.wikipedia) tags.wikipedia = w.wikipedia;
+    if (p.website && !tags.website) tags.website = p.website;
+    if (p.catering?.cuisine && !tags.cuisine) tags.cuisine = p.catering.cuisine;
+    tags._suburb = p.suburb || p.district || p.city || '';
     const type = { n: 'node', w: 'way', r: 'relation' }[raw.osm_type] || 'node';
     return { type, id: raw.osm_id || p.place_id, lat: p.lat, lon: p.lon, tags };
   }).filter(e => e.lat != null && e.lon != null);
 }
 
-// What a place is, from its tags: [label, category, base score, best time]
+// What a place is, from its tags: [label, category, base score, best time].
+// Food comes first so a pub that also has a view is filed as food, not as a lookout.
+const FOOD = { restaurant: ['Restaurant', 4, 'Dinner'], cafe: ['Café', 4, 'Morning'], ice_cream: ['Ice cream', 3, 'Afternoon'], food_court: ['Food court', 3, 'Lunch'], marketplace: ['Market', 5, 'Morning'], pub: ['Pub', 3, 'Evening'], bar: ['Bar', 3, 'Evening'] };
 function kind(t) {
+  if (FOOD[t.amenity]) { const f = FOOD[t.amenity]; return [f[0], 'food', f[1], f[2]]; }
+  if (['fast_food', 'nightclub', 'fuel', 'parking'].includes(t.amenity) || t.shop) return null;
   if (t.waterway === 'waterfall') return ['Waterfall', 'nature', 7, 'After rain'];
   if (t.tourism === 'viewpoint') return ['Lookout', 'scenic', 6, 'Sunset'];
   if (t.man_made === 'lighthouse') return ['Lighthouse', 'scenic', 5, 'Golden hour'];
@@ -72,16 +88,12 @@ function kind(t) {
   if (t.leisure === 'park') return ['Park', 'nature', 3, 'Afternoon'];
   if (t.leisure === 'marina') return ['Marina', 'beaches', 3, 'Evening'];
   if (t.tourism === 'picnic_site') return ['Picnic spot', 'nature', 3, 'Lunchtime'];
-  if (t.amenity === 'marketplace') return ['Market', 'food', 5, 'Morning'];
-  if (t.amenity === 'food_court') return ['Food court', 'food', 3, 'Evening'];
-  if (t.amenity === 'cafe' || t.amenity === 'ice_cream') return ['Café', 'food', 4, 'Morning'];
-  if (t.amenity === 'restaurant') return ['Restaurant', 'food', 4, 'Dinner'];
   if (t.tourism === 'museum') return ['Museum', 'culture', 4, 'Afternoon'];
   if (t.tourism === 'gallery') return ['Gallery', 'culture', 3, 'Afternoon'];
   if (t.tourism === 'artwork') return [/mural|graffiti/.test(t.artwork_type || '') ? 'Street art' : 'Sculpture', 'culture', 3, 'Daytime'];
-  if (t.historic) return ['Historic site', 'culture', 4, 'Daytime'];
+  if (t.historic && !/^(memorial|boundary_stone|milestone|plaque)$/.test(t.historic)) return ['Historic site', 'culture', 4, 'Daytime'];
   if (t.amenity === 'theatre') return ['Theatre', 'culture', 3, 'Evening'];
-  if (t.tourism === 'attraction') return ['Attraction', 'scenic', 5, 'Daytime'];
+  if (t.tourism === 'attraction') return ['Attraction', 'attraction', 5, 'Daytime'];
   return null;
 }
 
@@ -91,6 +103,9 @@ const CAUTION = {
   Waterfall: 'Rocks are slippery. Don’t climb on the falls.',
   Cave: 'Check access and conditions before going in.',
 };
+// Only outdoor kinds can be "hidden gems": for cafés and museums the map data says nothing about crowds.
+const GEM_KINDS = new Set(['Lookout', 'Waterfall', 'Beach', 'Jetty', 'Summit', 'Cliffs', 'Cave', 'Bay', 'Garden', 'Reserve', 'Picnic spot', 'Street art', 'Lighthouse']);
+const nice = v => String(v || '').replace(/_/g, ' ').split(';').map(x => x.trim()).filter(Boolean).slice(0, 2).join(' & ');
 
 export const toRad = d => d * Math.PI / 180;
 export function km(a, b) {
@@ -99,8 +114,10 @@ export function km(a, b) {
   return 12742 * Math.asin(Math.sqrt(h));
 }
 
-// Raw Overpass elements -> deduplicated, scored candidates
-export function candidates(elements, centre, radiusKm, { gems = true } = {}) {
+// Raw elements -> deduplicated, scored candidates, limited to the interests the user selected
+export function candidates(elements, centre, radiusKm, { gems = true, vibes = [] } = {}) {
+  const sel = new Set(vibes.length ? vibes : ['scenic', 'nature', 'beaches', 'food', 'culture']);
+  const allowAttraction = sel.has('scenic') || sel.has('culture');
   const out = [];
   for (const e of elements || []) {
     const t = e.tags || {};
@@ -108,17 +125,22 @@ export function candidates(elements, centre, radiusKm, { gems = true } = {}) {
     if (lat == null || lon == null) continue;
     if (/^(private|no)$/.test(t.access || '') || t.disused || t.abandoned) continue;
     const k = kind(t); if (!k) continue;
+    if (k[1] === 'attraction' ? !allowAttraction : !sel.has(k[1])) continue;
     const name = t['name:en'] || t.name;
     if (!name && k[0] !== 'Lookout' && k[0] !== 'Waterfall') continue;
     const d = km(centre, { lat, lon }); if (d > radiusKm) continue;
-    const fame = (t.wikipedia ? 3 : 0) + (t.wikidata ? 2 : 0) + (t.tourism === 'attraction' ? 1 : 0) + (t.image || t.wikimedia_commons ? 1 : 0) + (t.website ? 1 : 0) + (t.heritage ? 1 : 0);
-    const hidden = fame <= 1 && k[2] >= 4;
-    let score = k[2] + fame * 1.1 + (name ? 1 : -1) + (gems && hidden ? 2.5 : 0) - d / Math.max(radiusKm, 1);
-    const label = name || `Unnamed ${k[0].toLowerCase()}`;
+    const chain = !!(t.brand || t['brand:wikidata']);
+    const fame = (t.wikipedia ? 3 : 0) + (t.wikidata && !chain ? 2 : 0) + (t.tourism === 'attraction' ? 1 : 0) + (t.image || t.wikimedia_commons ? 1 : 0) + (t.website ? 1 : 0) + (t.heritage ? 1 : 0);
+    const hidden = GEM_KINDS.has(k[0]) && fame <= 1 && k[2] >= 3 && (!!name || k[0] === 'Lookout' || k[0] === 'Waterfall');
+    const detail = (t.cuisine ? .6 : 0) + (t.opening_hours ? .4 : 0) + (t.website ? .3 : 0) + (t.description ? .5 : 0);
+    const score = k[2] + fame * 1.1 + detail + (name ? 1 : -1) + (gems && hidden ? 2.5 : 0) - (chain ? 3 : 0) - d / Math.max(radiusKm, 1);
+    const cat = k[1] === 'attraction' ? (sel.has('scenic') ? 'scenic' : 'culture') : k[1];
     out.push({
-      id: `${e.type[0]}${e.id}`, name: label.slice(0, 70), named: !!name, lat: +lat.toFixed(6), lon: +lon.toFixed(6), kind: k[0], cat: k[1],
-      best: k[3], hidden, fame, score: +score.toFixed(2), dist: +d.toFixed(2),
-      ele: t.ele ? Math.round(+t.ele) || null : null,
+      id: `${e.type[0]}${e.id}`, name: (name || `Unnamed ${k[0].toLowerCase()}`).slice(0, 70), named: !!name,
+      lat: +lat.toFixed(6), lon: +lon.toFixed(6), kind: k[0], cat, best: k[3], hidden, fame, chain,
+      score: +score.toFixed(2), dist: +d.toFixed(2), ele: t.ele ? Math.round(+t.ele) || null : null,
+      suburb: t._suburb || t['addr:suburb'] || '', cuisine: nice(t.cuisine), artist: t.artist_name || '',
+      heritage: !!t.heritage, hours: !!t.opening_hours,
       note: (t['description:en'] || t.description || '').slice(0, 160), caution: CAUTION[k[0]] || '',
       wiki: t.wikipedia || '', osm: `https://www.openstreetmap.org/${e.type}/${e.id}`,
     });
@@ -126,39 +148,75 @@ export function candidates(elements, centre, radiusKm, { gems = true } = {}) {
   out.sort((a, b) => b.score - a.score);
   const kept = [];
   for (const c of out) {
-    const same = kept.find(k => (c.named && k.name.toLowerCase() === c.name.toLowerCase()) || km(k, c) < 0.25);
+    const same = kept.find(k => (c.named && k.name.toLowerCase() === c.name.toLowerCase()) || km(k, c) < 0.12);
     if (!same) kept.push(c);
   }
   return kept;
 }
 
-// Pick a varied set: no more than `perKind` of one kind, nothing crowded on top of another stop
+// Pick a varied set: take turns across the selected interests, at most `perKind` of one kind at
+// first, nothing crowded on top of another stop; then fill any gaps with the next best.
 export function pick(cands, n = 10, perKind = 3) {
-  const res = [], per = {};
-  const gap = Math.max(0.4, Math.min(2, (cands[0]?.dist || 5) / 8));
-  for (const c of cands) {
-    if (res.length >= n) break;
-    if ((per[c.kind] || 0) >= perKind) continue;
-    if (res.some(r => km(r, c) < gap)) continue;
-    res.push(c); per[c.kind] = (per[c.kind] || 0) + 1;
+  const res = [], per = {}, byCat = {};
+  const gap = Math.max(0.15, Math.min(1.5, (cands[0]?.dist || 5) / 12));
+  for (const c of cands) (byCat[c.cat] ||= []).push(c);
+  const cats = Object.keys(byCat), ok = c => !res.includes(c) && !res.some(r => km(r, c) < gap);
+  for (const capped of [true, false]) {
+    let moved = true;
+    while (res.length < n && moved) {
+      moved = false;
+      for (const cat of cats) {
+        if (res.length >= n) break;
+        const c = byCat[cat].find(x => ok(x) && (!capped || (per[x.kind] || 0) < perKind));
+        if (c) { res.push(c); per[c.kind] = (per[c.kind] || 0) + 1; moved = true; }
+      }
+    }
   }
   return res;
 }
 
-// A plain one-line description from the map data, used when the AI is off or unavailable
+// Make sure every selected interest that has candidates appears at least once (the AI can skew)
+export function cover(chosen, cands, n = 10) {
+  const res = chosen.slice(0, n), have = new Set(res.map(c => c.cat));
+  for (const cat of new Set(cands.map(c => c.cat))) {
+    if (have.has(cat)) continue;
+    const best = cands.find(c => c.cat === cat && !res.some(r => r.id === c.id)); if (!best) continue;
+    const counts = {}; res.forEach(r => counts[r.cat] = (counts[r.cat] || 0) + 1);
+    if (res.length >= n) { const big = Object.keys(counts).sort((a, b) => counts[b] - counts[a])[0]; const i = res.map(r => r.cat).lastIndexOf(big); res.splice(i, 1); }
+    res.push({ ...best, why: best.why || blurb(best) }); have.add(cat);
+  }
+  return res;
+}
+
+// One factual line from the map data ("Italian restaurant in Surry Hills"), shown on every card
+export function facts(c) {
+  const head = c.kind === 'Restaurant' && c.cuisine ? `${c.cuisine} restaurant`
+    : c.kind === 'Café' && c.cuisine && !/coffee/i.test(c.cuisine) ? `Café, ${c.cuisine}`
+    : /Street art|Sculpture/.test(c.kind) && c.artist ? `${c.kind} by ${c.artist}`
+    : c.ele && /Lookout|Summit/.test(c.kind) ? `${c.kind} at ${c.ele} m`
+    : c.kind;
+  const extra = [c.heritage && 'heritage-listed', c.chain && 'chain'].filter(Boolean).join(', ');
+  const line = head + (c.suburb ? ` in ${c.suburb}` : '') + (extra ? ` · ${extra}` : '');
+  return line.charAt(0).toUpperCase() + line.slice(1);
+}
+
+// A plain description from the map data, used when the AI is off or unavailable
 export function blurb(c) {
   if (c.note) return c.note;
-  const e = c.ele ? ` at ${c.ele} m` : '';
   const T = {
-    Lookout: `Lookout${e} with open views. ${c.hidden ? 'Locals know it; few visitors do.' : 'A favourite for photos.'}`,
-    Waterfall: `Waterfall${e}. Best after a few days of rain.`, Summit: `Summit${e}. Worth the climb for the view.`,
-    Lighthouse: 'Lighthouse with coastal views.', Jetty: 'Walk out over the water. Great at sunset.',
-    Beach: c.hidden ? 'Quieter stretch of sand, away from the crowds.' : 'Popular beach for a swim and a stroll.',
+    Lookout: c.hidden ? 'Low-key lookout that few visitors know. Go for the light at sunset.' : 'Well-known lookout. Go at sunset for the best light.',
+    Waterfall: 'Waterfall that flows best after a few days of rain.', Summit: 'A climb that pays off with a wide view.',
+    Lighthouse: 'Lighthouse with coastal views.', Jetty: 'Walk out over the water. Good at sunset.',
+    Beach: c.hidden ? 'Quieter stretch of sand, away from the crowds.' : 'Popular beach for a swim and a walk.',
     Cliffs: 'Dramatic cliffs and coastline.', Bay: 'Sheltered bay with calm water.', Garden: 'Gardens to wander through.',
-    Reserve: 'Nature reserve with walking trails.', Park: 'Well-known park to relax in.', Marina: 'Boats, water views and a walk.',
-    'Picnic spot': 'Picnic spot with tables and shade.', Market: 'Local market with food and stalls.', 'Food court': 'Lots of cheap eats in one place.',
-    Café: 'Well-known café.', Restaurant: 'Well-known place to eat.', Museum: 'Museum worth an hour or two.', Gallery: 'Art gallery.',
-    'Street art': 'Street art. A colourful photo stop.', Sculpture: 'Public sculpture.', 'Historic site': 'Historic site with a story to it.',
+    Reserve: 'Bushland with walking trails.', Park: 'Park to slow down in.', Marina: 'Boats and water views.',
+    'Picnic spot': 'Picnic spot with space to spread out.',
+    Restaurant: c.cuisine ? `Sit-down ${c.cuisine.toLowerCase()} food.` : 'Sit-down restaurant.',
+    Café: c.cuisine && !/coffee/i.test(c.cuisine) ? `Café known for ${c.cuisine.toLowerCase()}.` : 'Coffee stop to recharge between spots.',
+    'Ice cream': 'Something cold for the walk.', 'Food court': 'Lots of quick options in one place.', Market: 'Market stalls and local food.',
+    Pub: 'Pub for a drink or a meal.', Bar: 'Bar for the evening.',
+    Museum: 'Museum worth an hour or two.', Gallery: 'Art gallery.', 'Street art': 'Street art. A colourful photo stop.', Sculpture: 'Public sculpture.',
+    'Historic site': c.heritage ? 'Heritage-listed site with a story to it.' : 'Historic site with a story to it.',
     Theatre: 'Landmark theatre.', Cave: 'Cave entrance to explore.', Attraction: 'Local attraction.',
   };
   return T[c.kind] || 'Worth a stop.';

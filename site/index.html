@@ -206,6 +206,7 @@ body.home .rh,body.edit .rh{display:grid}
 .n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 13px Sora,sans-serif;background:var(--coral);color:#fff;box-shadow:0 0 14px rgba(255,107,74,.5)}
 .gem .n{background:var(--gold);color:#2b1800;box-shadow:0 0 14px rgba(255,211,107,.5)}
 .card h3{font-size:16.5px;line-height:1.2}
+.fx{margin:3px 0 0;font-size:12.5px;color:var(--mut)}
 .tags{display:flex;flex-wrap:wrap;gap:5px}
 .t{font-size:11.5px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.07);color:var(--mut)}
 .t.g{background:rgba(255,211,107,.15);color:var(--gold)}
@@ -236,7 +237,7 @@ body.results:not(.edit) #pill.show{display:flex}
 
 <script src="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script>
 <script type="module">
-import { overpassQuery, candidates, pick, route, blurb, km } from './spots.js';
+import { overpassQuery, candidates, pick, route, blurb, km, facts, cover } from './spots.js';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -448,7 +449,7 @@ async function osm(p) {
       const txt = await r.text(); let j;
       try { j = JSON.parse(txt); } catch { log.push(`${host} ${how} not JSON`); break; }
       if (!j.elements?.length && /error/i.test(j.remark || '')) { log.push(`${host} ${how} ${j.remark.slice(0, 50)}`); break; }
-      return candidates(j.elements, p, p.r, { gems: p.gems });
+      return candidates(j.elements, p, p.r, { gems: p.gems, vibes: p.vibes }).map(c => ({ ...c, facts: facts(c) }));
     } catch (e) { log.push(`${host} ${how} ${e.name === 'AbortError' ? 'timeout' : (e.message || e.name).slice(0, 40)}`); }
     finally { clearTimeout(t); }
   }
@@ -459,7 +460,7 @@ async function curate(p, cands) {
   let chosen = pick(cands, 10).map(c => ({ ...c, why: blurb(c) })), plan = '', by = null;
   if (S.api && cands.length >= 4) {
     try {
-      const body = { place: p.name, mode: p.mode, vibes: p.vibes, extra: p.extra, cands: cands.slice(0, 30).map(({ id, name, kind, hidden, dist, ele, note }) => ({ id, name, kind, hidden, dist, ele, note })) };
+      const body = { place: p.name, mode: p.mode, vibes: p.vibes, extra: p.extra, cands: cands.slice(0, 36).map(({ id, name, kind, cat, facts, hidden, dist, note }) => ({ id, name, kind, cat, facts, hidden, dist, note })) };
       const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 25000);
       const r = await fetch('/api/curate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: ctl.signal });
       clearTimeout(t);
@@ -467,7 +468,7 @@ async function curate(p, cands) {
       if (j?.ok) {
         const byId = new Map(cands.map(c => [c.id, c]));
         const ai = j.picks.map(k => byId.get(k.id) && { ...byId.get(k.id), why: k.why || blurb(byId.get(k.id)) }).filter(Boolean);
-        if (ai.length >= 4) { chosen = ai; plan = j.plan || ''; by = j.by; }
+        if (ai.length >= 4) { chosen = cover(ai, cands); plan = j.plan || ''; by = j.by; }
       }
     } catch {}
   }
@@ -593,7 +594,7 @@ function render(data) {
     $('#full').href = `https://www.google.com/maps/dir/?api=1&origin=${S.place.lat},${S.place.lon}&destination=${last.lat},${last.lon}${wp ? '&waypoints=' + encodeURIComponent(wp) : ''}&travelmode=driving`;
   }
   $('#rail').innerHTML = sp.length ? sp.map((s, i) => `<article class="card${s.hidden ? ' gem' : ''}" data-i="${i}" tabindex="0">
-    <div class="ch"><span class="n">${i + 1}</span><h3>${esc(s.name)}</h3></div>
+    <div class="ch"><span class="n">${i + 1}</span><div><h3>${esc(s.name)}</h3>${s.facts ? `<p class="fx">${esc(s.facts)}</p>` : ''}</div></div>
     <div class="tags"><span class="t">${esc(s.kind)}</span>${s.hidden ? '<span class="t g">✦ Hidden gem</span>' : ''}<span class="t">${esc(s.best)}</span>${s.ele ? `<span class="t">${s.ele} m</span>` : ''}</div>
     <p class="why">${esc(s.why)}</p>
     ${s.caution ? `<p class="warn">${esc(s.caution)}</p>` : ''}
