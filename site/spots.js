@@ -21,6 +21,7 @@ export function overpassQuery(lat, lon, radiusKm, vibes, diets = []) {
   for (const v of sel) for (const q of VIBES[v] || []) parts.add(q);
   if (sel.includes('food')) parts.add('nwr["amenity"~"^(cafe|restaurant|ice_cream|pub|fast_food)$"]["name"]');
   if (sel.includes('food')) for (const d of diets) if (DIETS[d]) parts.add(`nwr["amenity"]["${DIETS[d].tag}"~"^(yes|only)$"]`);
+  if (sel.includes('food') && diets.includes('halal')) parts.add('nwr["amenity"~"^(restaurant|fast_food|cafe)$"]["cuisine"~"lebanese|turkish|afghan|pakistani|middle_eastern|arab|persian|kebab|shawarma|malaysian|indonesian",i]');
   const body = [...parts].map(q => q.replace(/^nwr/, 'nw') + ';').join('');
   return `[out:json][timeout:20][maxsize:67108864][bbox:${bbox}];(${body});out center tags 600;`;
 }
@@ -41,7 +42,7 @@ export function geoapifyCategories(vibes) {
 
 // Dietary filters for food. Values come from OpenStreetMap diet:* tags (yes = has options, only = fully).
 export const DIETS = {
-  halal: { tag: 'diet:halal', yes: 'Halal', only: 'Halal only', words: /\bhalal\b/i },
+  halal: { tag: 'diet:halal', yes: 'Halal', only: 'Halal only', likely: 'Likely halal – please check', words: /\bhalal\b/i },
   vegetarian: { tag: 'diet:vegetarian', yes: 'Vegetarian options', only: 'Vegetarian', words: /\bvegetarian\b|\bveg(gie)?\b/i },
   vegan: { tag: 'diet:vegan', yes: 'Vegan options', only: 'Vegan', words: /\bvegan\b/i },
   gluten_free: { tag: 'diet:gluten_free', yes: 'Gluten-free options', only: 'Gluten-free', words: /gluten[- ]free/i },
@@ -53,18 +54,29 @@ export function geoapifyRequests(vibes, diets = []) {
   const sel = vibes.length ? vibes : Object.keys(GEO_GROUPS), list = [], seen = new Set();
   const add = (cats, cond = '') => { const k = cats + '|' + cond; if (!seen.has(k)) { seen.add(k); list.push({ cats, cond }); } };
   for (const v of sel) {
-    if (v === 'food' && diets.length) { for (const d of diets) if (DIETS[d]) add('catering', d); continue; }
+    if (v === 'food' && diets.length) {
+      for (const d of diets) if (DIETS[d]) add('catering', d);
+      if (diets.includes('halal')) {   // untagged places for "Likely halal": nearby eateries, checked by cuisine afterwards
+        add('catering.restaurant'); add('catering.fast_food');
+        add('catering.restaurant.lebanese,catering.restaurant.turkish,catering.restaurant.middle_eastern,catering.restaurant.kebab,catering.fast_food.kebab');
+      }
+      continue;
+    }
     for (const g of GEO_GROUPS[v] || []) add(g);
   }
   return list;
 }
+// Cuisines and dishes that are usually halal in Australia. Used only for an unconfirmed
+// "Likely halal" label, never for a confirmed one; an explicit diet:halal=no always wins.
+export const LIKELY_HALAL = /\b(lebanese|turkish|afghan|afghani|pakistani|middle eastern|arab|arabic|persian|iranian|iraqi|syrian|egyptian|moroccan|somali|uzbek|bangladeshi|malaysian|indonesian|kebabs?|shawarma|kebap|doner|gozleme|charcoal chicken|mandi|biryani)\b/i;
 // Which diets a place meets, from its tags (vegan also counts as vegetarian)
 export function dietInfo(t) {
   const out = {}, text = [t.name, t.cuisine, t.description].join(' ');
   for (const [k, d] of Object.entries(DIETS)) {
     const v = String(t[d.tag] || '').toLowerCase();
     if (v === 'only') out[k] = 'only'; else if (v === 'yes' || v === 'limited') out[k] = 'yes';
-    else if (d.words.test(text)) out[k] = 'yes';
+    else if (v !== 'no' && d.words.test(text)) out[k] = 'yes';
+    else if (k === 'halal' && v !== 'no' && LIKELY_HALAL.test(text.replace(/_/g, ' '))) out[k] = 'likely';
   }
   if (out.vegan && !out.vegetarian) out.vegetarian = out.vegan;
   return out;
@@ -171,7 +183,7 @@ export function candidates(elements, centre, radiusKm, { gems = true, vibes = []
     const fame = (t.wikipedia ? 3 : 0) + (t.wikidata && !chain ? 2 : 0) + (t.tourism === 'attraction' ? 1 : 0) + (t.image || t.wikimedia_commons ? 1 : 0) + (t.website ? 1 : 0) + (t.heritage ? 1 : 0);
     const hidden = GEM_KINDS.has(k[0]) && fame <= 1 && k[2] >= 3 && (!!name || k[0] === 'Lookout' || k[0] === 'Waterfall');
     const detail = (t.cuisine ? .6 : 0) + (t.opening_hours ? .4 : 0) + (t.website ? .3 : 0) + (t.description ? .5 : 0);
-    const dietBonus = diets.reduce((a, x) => a + (diet[x] === 'only' ? 1.5 : 0), 0);
+    const dietBonus = diets.reduce((a, x) => a + (diet[x] === 'only' ? 3.5 : diet[x] === 'likely' ? 0 : 2), 0);
     const score = k[2] + fame * 1.1 + detail + dietBonus + (name ? 1 : -1) + (gems && hidden ? 2.5 : 0) - (chain ? 3 : 0) - d / Math.max(radiusKm, 1);
     const cat = k[1] === 'attraction' ? (sel.has('scenic') ? 'scenic' : 'culture') : k[1];
     out.push({
@@ -247,6 +259,8 @@ export function goodWhy(why, c) {
   if (w.split(' ').length < 6) return false;
   if (f.includes(w) || w.startsWith(f) || w.replace(/^(hidden |a |an |the )/, '').startsWith(norm(c.kind) + ' in')) return false;
   if (!c.hidden && /\bhidden\b/.test(w)) return false;
+  // never upgrade an unconfirmed "likely halal" to "halal"
+  if ((c.diets || []).some(d => /^Likely halal/.test(d)) && /\bhalal\b/.test(w) && !/likely|check|may be/.test(w)) return false;
   return true;
 }
 

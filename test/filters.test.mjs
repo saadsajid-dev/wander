@@ -60,7 +60,8 @@ const both = candidates(dels, c, 10, { vibes: ['food'], diets: ['halal', 'vegeta
 assert.deepEqual(both.map(x => x.name), ['Halal Bros Grill'], 'all selected diets must match');
 const mixd = candidates(dels, c, 10, { vibes: ['food', 'scenic'], diets: ['halal'] });
 assert.ok(mixd.some(x => x.name === 'Harbour Lookout 2'), 'diet filter leaves non-food alone');
-assert.deepEqual(geoapifyRequests(['food'], ['halal', 'vegan']), [{ cats: 'catering', cond: 'halal' }, { cats: 'catering', cond: 'vegan' }]);
+assert.deepEqual(geoapifyRequests(['food'], ['halal', 'vegan']).slice(0, 2), [{ cats: 'catering', cond: 'halal' }, { cats: 'catering', cond: 'vegan' }]);
+assert.equal(geoapifyRequests(['food'], ['vegan']).length, 1, 'extra eatery requests only for halal');
 assert.ok(overpassQuery(c.lat, c.lon, 5, ['food'], ['halal']).includes('diet:halal'));
 console.log('diet filters ok');
 import { dietInfo } from '../site/spots.js';
