@@ -13,13 +13,14 @@ const ALWAYS = ['nwr["tourism"="attraction"]["name"]', 'nwr["tourism"="viewpoint
 
 // A bounding box is far cheaper for Overpass than "around", and nodes/ways avoid loading huge
 // relation geometries (national parks etc.). Exact distance is checked afterwards in candidates().
-export function overpassQuery(lat, lon, radiusKm, vibes) {
+export function overpassQuery(lat, lon, radiusKm, vibes, diets = []) {
   const r = Math.min(radiusKm, 40), dLat = r / 110.57, dLon = r / (111.32 * Math.cos(lat * Math.PI / 180));
   const bbox = [lat - dLat, lon - dLon, lat + dLat, lon + dLon].map(v => v.toFixed(5)).join(',');
   const sel = vibes.length ? vibes : Object.keys(VIBES), parts = new Set();
   if (sel.includes('scenic') || sel.includes('culture')) ALWAYS.forEach(q => parts.add(q));
   for (const v of sel) for (const q of VIBES[v] || []) parts.add(q);
-  if (sel.includes('food')) parts.add('nwr["amenity"~"^(cafe|restaurant|ice_cream|pub)$"]["name"]');
+  if (sel.includes('food')) parts.add('nwr["amenity"~"^(cafe|restaurant|ice_cream|pub|fast_food)$"]["name"]');
+  if (sel.includes('food')) for (const d of diets) if (DIETS[d]) parts.add(`nwr["amenity"]["${DIETS[d].tag}"~"^(yes|only)$"]`);
   const body = [...parts].map(q => q.replace(/^nwr/, 'nw') + ';').join('');
   return `[out:json][timeout:20][maxsize:67108864][bbox:${bbox}];(${body});out center tags 600;`;
 }
@@ -37,6 +38,38 @@ export function geoapifyCategories(vibes) {
   for (const v of vibes.length ? vibes : Object.keys(GEO_GROUPS)) for (const g of GEO_GROUPS[v] || []) set.add(g);
   return [...set];
 }
+
+// Dietary filters for food. Values come from OpenStreetMap diet:* tags (yes = has options, only = fully).
+export const DIETS = {
+  halal: { tag: 'diet:halal', yes: 'Halal', only: 'Halal only', words: /\bhalal\b/i },
+  vegetarian: { tag: 'diet:vegetarian', yes: 'Vegetarian options', only: 'Vegetarian', words: /\bvegetarian\b|\bveg(gie)?\b/i },
+  vegan: { tag: 'diet:vegan', yes: 'Vegan options', only: 'Vegan', words: /\bvegan\b/i },
+  gluten_free: { tag: 'diet:gluten_free', yes: 'Gluten-free options', only: 'Gluten-free', words: /gluten[- ]free/i },
+  kosher: { tag: 'diet:kosher', yes: 'Kosher', only: 'Kosher only', words: /\bkosher\b/i },
+};
+// Geoapify requests: {cats, cond}. With diets selected, food becomes one request per diet using
+// Geoapify's own diet conditions, so the 200-result limit is spent on matching places.
+export function geoapifyRequests(vibes, diets = []) {
+  const sel = vibes.length ? vibes : Object.keys(GEO_GROUPS), list = [], seen = new Set();
+  const add = (cats, cond = '') => { const k = cats + '|' + cond; if (!seen.has(k)) { seen.add(k); list.push({ cats, cond }); } };
+  for (const v of sel) {
+    if (v === 'food' && diets.length) { for (const d of diets) if (DIETS[d]) add('catering', d); continue; }
+    for (const g of GEO_GROUPS[v] || []) add(g);
+  }
+  return list;
+}
+// Which diets a place meets, from its tags (vegan also counts as vegetarian)
+export function dietInfo(t) {
+  const out = {}, text = [t.name, t.cuisine, t.description].join(' ');
+  for (const [k, d] of Object.entries(DIETS)) {
+    const v = String(t[d.tag] || '').toLowerCase();
+    if (v === 'only') out[k] = 'only'; else if (v === 'yes' || v === 'limited') out[k] = 'yes';
+    else if (d.words.test(text)) out[k] = 'yes';
+  }
+  if (out.vegan && !out.vegetarian) out.vegetarian = out.vegan;
+  return out;
+}
+export const dietLabels = diet => Object.entries(diet || {}).map(([k, v]) => DIETS[k] && DIETS[k][v]).filter(Boolean);
 const CAT_TAGS = [
   ['catering.restaurant', { amenity: 'restaurant' }], ['catering.cafe', { amenity: 'cafe' }], ['catering.food_court', { amenity: 'food_court' }],
   ['catering.ice_cream', { amenity: 'ice_cream' }], ['commercial.marketplace', { amenity: 'marketplace' }],
@@ -70,10 +103,10 @@ export function fromGeoapify(features) {
 
 // What a place is, from its tags: [label, category, base score, best time].
 // Food comes first so a pub that also has a view is filed as food, not as a lookout.
-const FOOD = { restaurant: ['Restaurant', 4, 'Dinner'], cafe: ['Café', 4, 'Morning'], ice_cream: ['Ice cream', 3, 'Afternoon'], food_court: ['Food court', 3, 'Lunch'], marketplace: ['Market', 5, 'Morning'], pub: ['Pub', 3, 'Evening'], bar: ['Bar', 3, 'Evening'] };
+const FOOD = { fast_food: ['Takeaway', 2, 'Lunch'], restaurant: ['Restaurant', 4, 'Dinner'], cafe: ['Café', 4, 'Morning'], ice_cream: ['Ice cream', 3, 'Afternoon'], food_court: ['Food court', 3, 'Lunch'], marketplace: ['Market', 5, 'Morning'], pub: ['Pub', 3, 'Evening'], bar: ['Bar', 3, 'Evening'] };
 function kind(t) {
   if (FOOD[t.amenity]) { const f = FOOD[t.amenity]; return [f[0], 'food', f[1], f[2]]; }
-  if (['fast_food', 'nightclub', 'fuel', 'parking'].includes(t.amenity) || t.shop) return null;
+  if (['nightclub', 'fuel', 'parking'].includes(t.amenity) || t.shop) return null;
   if (t.waterway === 'waterfall') return ['Waterfall', 'nature', 7, 'After rain'];
   if (t.tourism === 'viewpoint') return ['Lookout', 'scenic', 6, 'Sunset'];
   if (t.man_made === 'lighthouse') return ['Lighthouse', 'scenic', 5, 'Golden hour'];
@@ -115,7 +148,8 @@ export function km(a, b) {
 }
 
 // Raw elements -> deduplicated, scored candidates, limited to the interests the user selected
-export function candidates(elements, centre, radiusKm, { gems = true, vibes = [] } = {}) {
+export function candidates(elements, centre, radiusKm, { gems = true, vibes = [], diets = [] } = {}) {
+  diets = diets.filter(d => DIETS[d]);
   const sel = new Set(vibes.length ? vibes : ['scenic', 'nature', 'beaches', 'food', 'culture']);
   const allowAttraction = sel.has('scenic') || sel.has('culture');
   const out = [];
@@ -129,18 +163,21 @@ export function candidates(elements, centre, radiusKm, { gems = true, vibes = []
     const name = t['name:en'] || t.name;
     if (!name && k[0] !== 'Lookout' && k[0] !== 'Waterfall') continue;
     const d = km(centre, { lat, lon }); if (d > radiusKm) continue;
+    const diet = k[1] === 'food' ? dietInfo(t) : {};
+    if (k[1] === 'food' && diets.length && !diets.every(x => diet[x])) continue;   // must meet every selected diet
     const chain = !!(t.brand || t['brand:wikidata']);
     const fame = (t.wikipedia ? 3 : 0) + (t.wikidata && !chain ? 2 : 0) + (t.tourism === 'attraction' ? 1 : 0) + (t.image || t.wikimedia_commons ? 1 : 0) + (t.website ? 1 : 0) + (t.heritage ? 1 : 0);
     const hidden = GEM_KINDS.has(k[0]) && fame <= 1 && k[2] >= 3 && (!!name || k[0] === 'Lookout' || k[0] === 'Waterfall');
     const detail = (t.cuisine ? .6 : 0) + (t.opening_hours ? .4 : 0) + (t.website ? .3 : 0) + (t.description ? .5 : 0);
-    const score = k[2] + fame * 1.1 + detail + (name ? 1 : -1) + (gems && hidden ? 2.5 : 0) - (chain ? 3 : 0) - d / Math.max(radiusKm, 1);
+    const dietBonus = diets.reduce((a, x) => a + (diet[x] === 'only' ? 1.5 : 0), 0);
+    const score = k[2] + fame * 1.1 + detail + dietBonus + (name ? 1 : -1) + (gems && hidden ? 2.5 : 0) - (chain ? 3 : 0) - d / Math.max(radiusKm, 1);
     const cat = k[1] === 'attraction' ? (sel.has('scenic') ? 'scenic' : 'culture') : k[1];
     out.push({
       id: `${e.type[0]}${e.id}`, name: (name || `Unnamed ${k[0].toLowerCase()}`).slice(0, 70), named: !!name,
       lat: +lat.toFixed(6), lon: +lon.toFixed(6), kind: k[0], cat, best: k[3], hidden, fame, chain,
       score: +score.toFixed(2), dist: +d.toFixed(2), ele: t.ele ? Math.round(+t.ele) || null : null,
       suburb: t._suburb || t['addr:suburb'] || '', cuisine: nice(t.cuisine), artist: t.artist_name || '',
-      heritage: !!t.heritage, hours: !!t.opening_hours,
+      heritage: !!t.heritage, hours: !!t.opening_hours, diet, diets: dietLabels(diet),
       note: (t['description:en'] || t.description || '').slice(0, 160), caution: CAUTION[k[0]] || '',
       wiki: t.wikipedia || '', osm: `https://www.openstreetmap.org/${e.type}/${e.id}`,
     });
@@ -229,6 +266,7 @@ export function blurb(c, wish = '') {
     'Picnic spot': ['Bring lunch and spread out here.'],
     Restaurant: [cu ? pickOne([`Sit down for ${cu} food.`, `A ${cu} meal to refuel.`, `Try the ${cu} menu here.`], c.id) : pickOne(['A sit-down meal to refuel.', 'Good for a proper meal between stops.'], c.id), cheap ? 'Check prices before you sit down.' : ''],
     Café: [cu && !/coffee/.test(cu) ? `Café known for ${cu}.` : pickOne(['Coffee stop to recharge.', 'Grab a coffee and a bite.', 'A quick caffeine break.', 'Coffee and a short sit-down.'], c.id)],
+    Takeaway: [cheap ? 'Quick, cheap food to go.' : 'Quick food to go between stops.'],
     'Ice cream': ['Something cold for the walk.'], 'Food court': [cheap ? 'Lots of cheap, quick options in one place.' : 'Lots of quick options in one place.'],
     Market: [cheap ? 'Cheap eats from the stalls.' : 'Browse the stalls and eat as you go.'], Pub: ['A drink or a pub meal.'], Bar: ['A drink to end the day.'],
     Museum: [kids ? 'Plan an hour or two; good for curious kids.' : 'Plan an hour or two inside.'], Gallery: ['Art to browse at your own pace.'],

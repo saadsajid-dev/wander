@@ -41,3 +41,25 @@ assert.equal(goodWhy('Hidden gem restaurant for dinner tonight in town', tr), fa
 assert.equal(goodWhy('Book dinner here to finish the day with Japanese food near the harbour.', tr), true);
 assert.equal(facts({ name: 'Bondi Beach', kind: 'Beach', suburb: 'Bondi Beach' }), 'Beach', 'no "Beach in Bondi Beach"');
 console.log('why checks ok');
+import { geoapifyRequests, dietLabels, overpassQuery } from '../site/spots.js';
+const dfe = [
+  f('Kebab House', c.lat + .003, c.lon, ['catering.fast_food'], { amenity: 'fast_food', 'diet:halal': 'yes' }),
+  f('Green Leaf', c.lat - .003, c.lon, ['catering.restaurant'], { amenity: 'restaurant', 'diet:vegan': 'only' }),
+  f('Halal Bros Grill', c.lat + .006, c.lon + .004, ['catering.restaurant'], { amenity: 'restaurant', 'diet:vegetarian': 'yes' }),
+  f('Steak Barn', c.lat - .006, c.lon - .004, ['catering.restaurant'], { amenity: 'restaurant' }),
+  f('Harbour Lookout 2', c.lat + .01, c.lon + .01, ['tourism.attraction.viewpoint'], { tourism: 'viewpoint' }),
+];
+const dels = fromGeoapify(dfe);
+const hal = candidates(dels, c, 10, { vibes: ['food'], diets: ['halal'] });
+assert.deepEqual(hal.map(x => x.name).sort(), ['Halal Bros Grill', 'Kebab House'], 'halal only (tag or name)');
+assert.ok(hal.find(x => x.name === 'Kebab House').diets.includes('Halal'));
+const veg = candidates(dels, c, 10, { vibes: ['food'], diets: ['vegetarian'] });
+assert.deepEqual(veg.map(x => x.name).sort(), ['Green Leaf', 'Halal Bros Grill'], 'vegan counts as vegetarian');
+assert.ok(veg.find(x => x.name === 'Green Leaf').diets.includes('Vegan'));
+const both = candidates(dels, c, 10, { vibes: ['food'], diets: ['halal', 'vegetarian'] });
+assert.deepEqual(both.map(x => x.name), ['Halal Bros Grill'], 'all selected diets must match');
+const mixd = candidates(dels, c, 10, { vibes: ['food', 'scenic'], diets: ['halal'] });
+assert.ok(mixd.some(x => x.name === 'Harbour Lookout 2'), 'diet filter leaves non-food alone');
+assert.deepEqual(geoapifyRequests(['food'], ['halal', 'vegan']), [{ cats: 'catering', cond: 'halal' }, { cats: 'catering', cond: 'vegan' }]);
+assert.ok(overpassQuery(c.lat, c.lon, 5, ['food'], ['halal']).includes('diet:halal'));
+console.log('diet filters ok');

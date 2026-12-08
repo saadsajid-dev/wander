@@ -67,6 +67,11 @@ input[type=range]{width:100%;accent-color:var(--coral);height:30px;margin:0}
 .chip{height:36px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);font-size:13.5px;color:var(--mut);display:inline-flex;align-items:center;gap:6px}
 .chip[aria-pressed=true]{color:var(--ink);border-color:rgba(255,107,74,.7);background:rgba(255,107,74,.16)}
 .chip.gem[aria-pressed=true]{border-color:rgba(255,211,107,.75);background:rgba(255,211,107,.14)}
+#diets{margin-top:8px;align-items:center}
+#diets[hidden]{display:none!important}
+.dl{font-size:12.5px;color:var(--mut);flex:none;margin-right:2px}
+.chip.diet[aria-pressed=true]{color:#eafff3;border-color:rgba(111,211,160,.8);background:rgba(111,211,160,.16)}
+.chip.diet[aria-pressed=true]::before{content:"✓";font-size:12px}
 #extra{width:100%;margin-top:12px;height:44px;border-radius:14px;border:1px solid var(--line);background:rgba(0,0,0,.22);padding:0 14px;font-size:16px;outline:none}
 #go{margin-top:16px;width:100%;height:54px;border:0;border-radius:17px;font:600 16px Sora,sans-serif;color:#fff;background:linear-gradient(100deg,var(--coral),#ff8a55 55%,var(--peach));box-shadow:0 12px 32px rgba(255,107,74,.38);display:flex;align-items:center;justify-content:center;gap:9px;position:relative;overflow:hidden}
 #go::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-100%);animation:shine 3.2s ease-in-out infinite}
@@ -132,6 +137,14 @@ body.edit #closeEdit{display:grid;place-items:center}
    <button type="button" class="chip" data-v="culture" aria-pressed="false">Culture</button>
    <button type="button" class="chip gem" id="gems" aria-pressed="true">✦ Hidden gems</button>
    <button type="button" class="chip" id="moreBtn" aria-expanded="false">✎ Add a wish</button>
+  </div>
+  <div class="chips" id="diets" hidden aria-label="Dietary filters for food">
+   <span class="dl">Food must be</span>
+   <button type="button" class="chip diet" data-d="halal" aria-pressed="false">Halal</button>
+   <button type="button" class="chip diet" data-d="vegetarian" aria-pressed="false">Vegetarian</button>
+   <button type="button" class="chip diet" data-d="vegan" aria-pressed="false">Vegan</button>
+   <button type="button" class="chip diet" data-d="gluten_free" aria-pressed="false">Gluten-free</button>
+   <button type="button" class="chip diet" data-d="kosher" aria-pressed="false">Kosher</button>
   </div>
   <input id="extra" placeholder="Anything else? e.g. sunset tonight, good for photos" aria-label="Extra wishes">
   <button id="go" type="submit"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.3 6.7L21 11l-6.7 2.3L12 20l-2.3-6.7L3 11l6.7-2.3z" fill="currentColor"/></svg>Scout spots</button>
@@ -210,6 +223,8 @@ body.home .rh,body.edit .rh{display:grid}
 .tags{display:flex;flex-wrap:wrap;gap:5px}
 .t{font-size:11.5px;padding:3px 9px;border-radius:999px;background:rgba(255,255,255,.07);color:var(--mut)}
 .t.g{background:rgba(255,211,107,.15);color:var(--gold)}
+.t.dg{background:rgba(111,211,160,.16);color:#8fe3b8;font-weight:600}
+.mk .tag em{display:block;font-style:normal;font-size:11px;font-weight:600;color:#8fe3b8}
 .why{margin:0;font-size:13.5px;line-height:1.45}
 .warn{margin:0;font-size:12px;color:#ffd0a8;padding:6px 9px;border-radius:10px;background:rgba(255,160,80,.1)}
 .meta{font-size:12px;color:var(--dim);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-variant-numeric:tabular-nums;margin-top:auto}
@@ -324,7 +339,10 @@ const fmtC = p => `${Math.abs(p.lat).toFixed(5)}° ${p.lat < 0 ? 'S' : 'N'}, ${M
 const fmtMin = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ' ' + (m % 60) + ' min' : ''}`;
 $('#r').oninput = e => $('#rv').textContent = e.target.value + ' km';
 $('#mode').onclick = e => { const b = e.target.closest('button'); if (b) $$('#mode button').forEach(x => x.setAttribute('aria-pressed', x === b)); };
-$('#vibes').onclick = e => { const b = e.target.closest('.chip'); if (b) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); };
+const foodOn = () => $('#vibes [data-v=food]').getAttribute('aria-pressed') === 'true';
+const syncDiets = () => { $('#diets').hidden = !foodOn(); if (S.place) requestAnimationFrame(() => fitCircle(400)); };
+$('#vibes').onclick = e => { const b = e.target.closest('.chip'); if (!b || b.id === 'moreBtn') return; b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); if (b.dataset.v === 'food') syncDiets(); };
+$('#diets').onclick = e => { const b = e.target.closest('.chip'); if (b) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); };
 const err = s => $('#err').textContent = s || '';
 
 async function api(path) {
@@ -438,7 +456,7 @@ $('#locate').onclick = () => {
 /* ---------------- scouting ---------------- */
 // Map data comes straight from OpenStreetMap on the visitor's own connection
 async function osm(p) {
-  const q = overpassQuery(p.lat, p.lon, p.r, p.vibes), log = [];
+  const q = overpassQuery(p.lat, p.lon, p.r, p.vibes, p.diets), log = [];
   const eps = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
   for (const ep of eps) for (const how of ['POST', 'GET']) {
     const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 22000), host = new URL(ep).host.replace(/^(overpass\.|maps\.)/, '');
@@ -449,7 +467,7 @@ async function osm(p) {
       const txt = await r.text(); let j;
       try { j = JSON.parse(txt); } catch { log.push(`${host} ${how} not JSON`); break; }
       if (!j.elements?.length && /error/i.test(j.remark || '')) { log.push(`${host} ${how} ${j.remark.slice(0, 50)}`); break; }
-      return candidates(j.elements, p, p.r, { gems: p.gems, vibes: p.vibes }).map(c => ({ ...c, facts: facts(c) }));
+      return candidates(j.elements, p, p.r, { gems: p.gems, vibes: p.vibes, diets: p.diets }).map(c => ({ ...c, facts: facts(c) }));
     } catch (e) { log.push(`${host} ${how} ${e.name === 'AbortError' ? 'timeout' : (e.message || e.name).slice(0, 40)}`); }
     finally { clearTimeout(t); }
   }
@@ -461,7 +479,7 @@ async function curate(p, cands) {
   let whys = {}, plan = '', by = null;
   if (S.api && ordered.length) {
     try {
-      const body = { place: p.name, mode: p.mode, vibes: p.vibes, extra: p.extra, spots: ordered.map(({ id, name, kind, cat, facts, hidden, fame, note, suburb }) => ({ id, name, kind, cat, facts, hidden, fame, note, suburb })) };
+      const body = { place: p.name, mode: p.mode, vibes: p.vibes, diets: p.diets, extra: p.extra, spots: ordered.map(({ id, name, kind, cat, facts, diets, hidden, fame, note, suburb }) => ({ id, name, kind, cat, facts, diets, hidden, fame, note, suburb })) };
       const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 30000);
       const r = await fetch('/api/curate', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: ctl.signal });
       clearTimeout(t);
@@ -482,6 +500,7 @@ $('#f').addEventListener('submit', async e => {
   } catch (x) { go.disabled = false; return err(x.user || 'Place search isn’t responding. Try again.'); }
   go.disabled = false;
   const p = { ...S.place, r: +$('#r').value, mode: $('#mode [aria-pressed=true]').dataset.m, vibes: $$('#vibes .chip:not(.gem)[aria-pressed=true]').map(b => b.dataset.v), gems: $('#gems').getAttribute('aria-pressed') === 'true', extra: $('#extra').value.trim() };
+  p.diets = p.vibes.includes('food') ? $$('#diets [aria-pressed=true]').map(b => b.dataset.d) : [];
   save(p); run(p);
 });
 
@@ -496,7 +515,7 @@ async function run(p) {
   let si = 0; say(steps[0]); const tick = setInterval(() => say(steps[Math.min(++si, steps.length - 1)]), 2600);
   let data;
   try {
-    const qs = new URLSearchParams({ lat: p.lat.toFixed(5), lon: p.lon.toFixed(5), r: p.r, mode: p.mode, v: p.vibes.join(','), gems: p.gems ? 1 : 0, x: p.extra, place: p.name });
+    const qs = new URLSearchParams({ lat: p.lat.toFixed(5), lon: p.lon.toFixed(5), r: p.r, mode: p.mode, v: p.vibes.join(','), d: p.diets.join(','), gems: p.gems ? 1 : 0, x: p.extra, place: p.name });
     let diag = '';
     try { data = await api('/api/scout?' + qs); } catch (x) { diag = x.user || x.message; }
     if (!data) {
@@ -545,7 +564,7 @@ function drawRoute() {
   if (!S.markers.length) S.spots.forEach((s, i) => {
     const el = document.createElement('div');
     el.className = 'mk' + (s.hidden ? ' gem' : ''); el.style.setProperty('--c', s.hidden ? '#ffd36b' : '#ff6b4a');
-    el.innerHTML = `<div class="base"></div><div class="beam"></div><div class="orb">${i + 1}</div><div class="tag glass">${esc(s.name)}<small>${fmtC(s)}</small></div>`;
+    el.innerHTML = `<div class="base"></div><div class="beam"></div><div class="orb">${i + 1}</div><div class="tag glass">${esc(s.name)}${(s.diets || []).length ? `<em>${esc(s.diets.join(' · '))}</em>` : ''}<small>${fmtC(s)}</small></div>`;
     el.addEventListener('click', ev => { ev.stopPropagation(); select(i, true, true); });
     S.markers.push(new maplibregl.Marker({ element: el, anchor: 'bottom' }).setLngLat([s.lon, s.lat]).addTo(map));
   });
@@ -581,10 +600,13 @@ const gmapsDir = (a, b) => `https://www.google.com/maps/dir/?api=1&origin=${a.la
 const gmapsAt = s => `https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lon}`;
 function render(data) {
   const sp = S.spots, gems = sp.filter(s => s.hidden).length, mins = sp.reduce((a, s) => a + s.legMin, 0), kms = sp.reduce((a, s) => a + s.legKm, 0);
+  const dn = { halal: 'halal', vegetarian: 'vegetarian', vegan: 'vegan', gluten_free: 'gluten-free', kosher: 'kosher' };
+  const dietTxt = (S.place?.diets || []).map(d => dn[d]).join(' + ');
   $('#sTitle').textContent = sp.length ? `${sp.length} stops · ${gems} hidden gem${gems === 1 ? '' : 's'}` : 'Nothing found nearby';
   $('#sSub').innerHTML = sp.length
     ? (data.plan ? `<span class="ai">✦ AI plan</span> ${esc(data.plan)}` : `About ${fmtMin(mins)} ${S.mode === 'drive' ? 'of driving' : 'on public transport'}, ${Math.round(kms)} km in total, plus time at each stop.`)
-    : 'Try a bigger radius, or switch on more interests.';
+    : dietTxt ? `No places tagged ${dietTxt} in this radius. Diet info comes from OpenStreetMap and is often missing, so try a bigger radius.` : 'Try a bigger radius, or switch on more interests.';
+  if (sp.length && dietTxt) $('#sSub').insertAdjacentHTML('afterbegin', `<span class="t dg">Food: ${esc(dietTxt)} only</span> `);
   $('#full').classList.toggle('hidden', !sp.length || S.mode === 'transit');
   if (sp.length && S.mode !== 'transit') {
     const last = sp[sp.length - 1], wp = sp.slice(0, -1).slice(0, 8).map(s => `${s.lat},${s.lon}`).join('|');
@@ -592,7 +614,7 @@ function render(data) {
   }
   $('#rail').innerHTML = sp.length ? sp.map((s, i) => `<article class="card${s.hidden ? ' gem' : ''}" data-i="${i}" tabindex="0">
     <div class="ch"><span class="n">${i + 1}</span><div><h3>${esc(s.name)}</h3>${s.facts ? `<p class="fx">${esc(s.facts)}</p>` : ''}</div></div>
-    <div class="tags"><span class="t">${esc(s.kind)}</span>${s.hidden ? '<span class="t g">✦ Hidden gem</span>' : ''}<span class="t">${esc(s.best)}</span>${s.ele ? `<span class="t">${s.ele} m</span>` : ''}</div>
+    <div class="tags">${(s.diets || []).map(d => `<span class="t dg">${esc(d)}</span>`).join('')}<span class="t">${esc(s.kind)}</span>${s.hidden ? '<span class="t g">✦ Hidden gem</span>' : ''}<span class="t">${esc(s.best)}</span>${s.ele ? `<span class="t">${s.ele} m</span>` : ''}</div>
     <p class="why">${esc(s.why)}</p>
     ${s.caution ? `<p class="warn">${esc(s.caution)}</p>` : ''}
     <div class="meta"><span>${fmtC(s)}</span><span>~${fmtMin(s.legMin)} · ${s.legKm} km</span></div>
@@ -634,7 +656,7 @@ addEventListener('keydown', e => {
 });
 
 /* ---------------- remember inputs ---------------- */
-function save(p) { try { localStorage.setItem('wander', JSON.stringify({ r: p.r, mode: p.mode, vibes: p.vibes, gems: p.gems })); } catch {} }
+function save(p) { try { localStorage.setItem('wander', JSON.stringify({ r: p.r, mode: p.mode, vibes: p.vibes, gems: p.gems, diets: p.diets })); } catch {} }
 try {
   const s = JSON.parse(localStorage.getItem('wander') || 'null');
   if (s) {
@@ -642,6 +664,8 @@ try {
     $$('#mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === s.mode));
     $$('#vibes .chip:not(.gem)').forEach(b => b.setAttribute('aria-pressed', (s.vibes || []).includes(b.dataset.v)));
     $('#gems').setAttribute('aria-pressed', s.gems !== false);
+    $$('#diets .chip').forEach(b => b.setAttribute('aria-pressed', (s.diets || []).includes(b.dataset.d)));
+    syncDiets();
   }
 } catch {}
 </script>
