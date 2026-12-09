@@ -80,9 +80,9 @@ function paint(g, plan, spots, stamped, photos, shot) {
   // ---- vertical budget: the timeline and stamps take what they need, the map gets the rest (never too small)
   const footY = H - 196, hasStamps = stamped.length > 0, stampH = hasStamps ? 300 : 0, n = spots.length;
   const mapY = y + 46, room = footY - stampH - mapY - 60 - 40;   // map + gap + timeline
-  let tall = n <= 4, show = Math.min(n, tall ? 4 : 6), rowH = tall ? 132 : 94;
+  // one row per stop: time on the left, then the name with its tag and kind underneath
+  const tall = false; let show = Math.min(n, 6); const rowH = n <= 4 ? 104 : 94;
   const tlNeed = () => show * rowH + (n > show ? 44 : 0);
-  if (tall && room - tlNeed() < 460) { tall = false; rowH = 94; }
   while (show > 3 && room - tlNeed() < 340) show--;
   const mapH = Math.min(660, room - tlNeed()), tlY = mapY + mapH + 60;
   // ---- the map card
