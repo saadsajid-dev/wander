@@ -27,7 +27,7 @@ export const angleDiff = (a, b) => { const d = Math.abs(a - b) % 360; return d >
 
 /* ---------------- weather (Open-Meteo, free, no key) ---------------- */
 export async function getWeather(lat, lon) {
-  const u = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}&hourly=precipitation_probability,weather_code,temperature_2m&daily=sunrise,sunset,precipitation_sum&past_days=3&forecast_days=3&timezone=auto`;
+  const u = `https://api.open-meteo.com/v1/forecast?latitude=${lat.toFixed(3)}&longitude=${lon.toFixed(3)}&hourly=precipitation_probability,weather_code,temperature_2m,cloud_cover&daily=sunrise,sunset,precipitation_sum&past_days=3&forecast_days=3&timezone=auto`;
   const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 6000);
   try { const r = await fetch(u, { signal: ctl.signal }); return r.ok ? parseWeather(await r.json()) : null; }
   catch { return null; } finally { clearTimeout(t); }
@@ -35,7 +35,7 @@ export async function getWeather(lat, lon) {
 export function parseWeather(j) {
   const off = (j.utc_offset_seconds || 0) * 1000, at = s => Date.parse(s + (s.length === 16 ? ':00Z' : 'Z')) - off;
   const h = j.hourly || {}, d = j.daily || {};
-  const hours = (h.time || []).map((t, i) => ({ t: at(t), p: h.precipitation_probability?.[i] ?? 0, code: h.weather_code?.[i] ?? 0, temp: h.temperature_2m?.[i] }));
+  const hours = (h.time || []).map((t, i) => ({ t: at(t), p: h.precipitation_probability?.[i] ?? 0, code: h.weather_code?.[i] ?? 0, temp: h.temperature_2m?.[i], cloud: h.cloud_cover?.[i] }));
   const days = (d.time || []).map((t, i) => ({ date: t, sunrise: at(d.sunrise[i]), sunset: at(d.sunset[i]), rain: d.precipitation_sum?.[i] ?? 0 }));
   return { hours, days };
 }
@@ -104,9 +104,23 @@ export const stayCap = (budget, n) => budget >= 480 ? Infinity : Math.max(15, Ma
 // open when you'd be there? false = closed (skip it); null = hours unknown
 // outdoors only in daylight: not before about 6 am, not after dusk
 const dark = (c, arrive, sunset) => OUTDOOR_CATS.has(c.cat) && (clockMin(arrive) < 360 || (sunset && arrive > sunset + 20 * MIN));
-const fits = (c, arrive, stay, sunset = null) => dark(c, arrive, sunset) ? false : likelyOpenFor(c, arrive, Math.min(stay, 45));
+// what people who went said about this place around this day and time (beats listed or usual hours)
+function reported(c, t) {
+  if (!c.rep?.length) return null;
+  const d = new Date(t), dow = d.getDay(), m = clockMin(t), near = c.rep.filter(([w, mm]) => w === dow && Math.abs(mm - m) <= 90);
+  if (!near.length) return null;
+  const yes = near.filter(r => r[2]).length;
+  return yes * 2 > near.length ? true : yes * 2 < near.length ? false : null;
+}
+const fits = (c, arrive, stay, sunset = null) => dark(c, arrive, sunset) ? false : reported(c, arrive) ?? likelyOpenFor(c, arrive, Math.min(stay, 45));
+// your taste, learned from Loved it / Fine / Skip: { kind: {Lookout: 2}, cat: {food: -1} }
+export function tasteBonus(c, prefs) {
+  if (!prefs) return 0;
+  const k = prefs.kind?.[c.kind] || 0, g = prefs.cat?.[c.cat] || 0;
+  return Math.max(-3, Math.min(3, k * 1.2 + g * .6));
+}
 const mark = tl => tl.map(s => likelyOpenFor(s, s.arrive, Math.min(s.stay || 30, 45)) === false ? { ...s, closed: true } : s);
-export function buildDay({ start, pool, mode = 'drive', t0 = Date.now(), budget = 120, sunset = null, endAtSunset = false, fixed = null, shuffle = false, done = null }) {
+export function buildDay({ start, pool, mode = 'drive', t0 = Date.now(), budget = 120, sunset = null, endAtSunset = false, fixed = null, shuffle = false, done = null, prefs = null }) {
   const sunsetOK = !!(endAtSunset && sunset && sunset > t0 + 15 * MIN);
   if (fixed) {
     const last = fixed[fixed.length - 1], anchor = sunsetOK && last && SUNSET_KINDS.has(last.kind) ? last.id : null;
@@ -115,7 +129,7 @@ export function buildDay({ start, pool, mode = 'drive', t0 = Date.now(), budget 
   if (!pool.length) return { tl: [], t0 };
   const isDone = c => !!done && done.has(placeKey(c));
   const jitter = new Map(pool.map(c => [c.id, shuffle ? Math.random() * 4 : 0]));
-  const val = c => (c.score ?? 5) + jitter.get(c.id) - (isDone(c) ? 2.5 : 0) - (c.cat === 'food' && openAt(c.oh, t0) === null ? 1.2 : 0);   // places you've been still show up, just less often
+  const val = c => (c.score ?? 5) + tasteBonus(c, prefs) + jitter.get(c.id) - (isDone(c) ? 2.5 : 0) - (c.cat === 'food' && openAt(c.oh, t0) === null ? 1.2 : 0);   // places you've been still show up, just less often
   const catsAll = new Set(pool.map(c => c.cat));
   const n = budget >= 60 ? Math.max(maxStops(budget), Math.min(catsAll.size, 5)) : maxStops(budget);
   const cap = stayCap(budget, n);
@@ -213,3 +227,6 @@ export function decodePlan(str) {
   try { return JSON.parse(decodeURIComponent(escape(atob(str.replace(/-/g, '+').replace(/_/g, '/'))))); } catch { return null; }
 }
 export { km };
+
+// cloud cover (%) nearest to a time, for photo tips
+export function cloudAt(wx, t) { if (!wx?.hours?.length) return null; let b = wx.hours[0]; for (const h of wx.hours) if (Math.abs(h.t - t) < Math.abs(b.t - t)) b = h; return Math.abs(b.t - t) < 2 * 3600000 ? b.cloud ?? null : null; }

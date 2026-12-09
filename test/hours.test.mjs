@@ -42,4 +42,11 @@ assert.ok(eve.tl.length >= 1 && eve.tl.every(s => ['karachi', 'oscars'].includes
 // listed hours win over the usual ones (a late-night café)
 const late = buildDay({ start, pool: [mk('latecafe', 'Café', .003, .002, 'food', 9, 'Mo-Su 18:00-02:00')], t0: L('09', '23:00'), budget: 30, sunset: L('09', '19:58') });
 assert.equal(late.tl[0]?.id, 'latecafe');
+// people who went said it was closed at that time: skip it, even if the usual hours say open
+const reportedShut = mk('karachi', 'Restaurant', .004, .004, 'food', 15); reportedShut.rep = [[3, 1200, 0], [3, 1230, 0]];
+const r1 = buildDay({ start, pool: [reportedShut, mk('oscars', 'Takeaway', .002, .001, 'food', 8)], t0: L('09', '20:00'), budget: 30, sunset: L('09', '19:58') });
+assert.equal(r1.tl[0].id, 'oscars', 'reported closed on Wednesdays ~8 pm: skipped');
+// taste: lookouts loved, so a lookout beats an equal park
+const tp = buildDay({ start, pool: [mk('park', 'Park', .01, .01, 'nature', 9), mk('look', 'Lookout', .01, -.01, 'scenic', 9)], t0: L('09', '15:00'), budget: 30, sunset: L('09', '19:58'), prefs: { kind: { Lookout: 2 }, cat: {} } });
+assert.equal(tp.tl[0].id, 'look', 'learned taste wins a tie');
 console.log('hours ok');

@@ -7,6 +7,7 @@ const json = (data, status = 200, maxAge = 0) => new Response(JSON.stringify(dat
   status, headers: { 'content-type': 'application/json', 'cache-control': maxAge ? `public, max-age=${maxAge}` : 'no-store', 'access-control-allow-origin': '*' },
 });
 
+const str = (v, n) => String(v ?? '').slice(0, n);
 async function timed(url, init = {}, ms = 25000) {
   const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), ms);
   try { return await fetch(url, { ...init, signal: ctl.signal }); } finally { clearTimeout(t); }
@@ -137,7 +138,16 @@ async function scout(url, env) {
   const top = route(centre, pool.slice(0, 12), mode);
   let ai = null;
   try { ai = top.length ? await curate(env, { place, mode, vibes, extra, diets, spots: top }) : null; } catch (e) { ai = null; }
-  const out = pool.map(c => ({ ...c, why: ai?.whys[c.id] || blurb(c, extra) }));
+  let reps = {};
+  try {
+    const d = await db(env);
+    if (d && pool.length) {
+      const ids = pool.map(c => c.id), since = Date.now() - 180 * 864e5;
+      const rows = (await d.prepare(`SELECT place, dow, minute, open FROM open_reports WHERE created > ? AND place IN (${ids.map(() => '?').join(',')}) ORDER BY created DESC LIMIT 400`).bind(since, ...ids).all()).results || [];
+      for (const r of rows) (reps[r.place] ||= []).length < 12 && reps[r.place].push([r.dow, r.minute, r.open]);
+    }
+  } catch {}
+  const out = pool.map(c => ({ ...c, why: ai?.whys[c.id] || blurb(c, extra), ...(reps[c.id] ? { rep: reps[c.id] } : {}) }));
   return json({ ok: true, diets, access, found: cands.length, ai: ai?.by || null, pool: out }, 200, 1800);
 }
 
@@ -155,6 +165,10 @@ async function db(env) {
       env.DB.prepare('CREATE TABLE IF NOT EXISTS gems (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, type TEXT NOT NULL, lat REAL NOT NULL, lon REAL NOT NULL, link TEXT, note TEXT, author TEXT, ip TEXT, votes INTEGER DEFAULT 0, reports INTEGER DEFAULT 0, created INTEGER NOT NULL)'),
       env.DB.prepare('CREATE TABLE IF NOT EXISTS votes (gem INTEGER NOT NULL, who TEXT NOT NULL, kind TEXT NOT NULL, PRIMARY KEY (gem, who, kind))'),
       env.DB.prepare('CREATE INDEX IF NOT EXISTS gems_geo ON gems (lat, lon)'),
+      env.DB.prepare('CREATE TABLE IF NOT EXISTS open_reports (place TEXT NOT NULL, dow INTEGER NOT NULL, minute INTEGER NOT NULL, open INTEGER NOT NULL, who TEXT, created INTEGER NOT NULL)'),
+      env.DB.prepare('CREATE INDEX IF NOT EXISTS open_place ON open_reports (place)'),
+      env.DB.prepare('CREATE TABLE IF NOT EXISTS plans (id TEXT PRIMARY KEY, plan TEXT NOT NULL, created INTEGER NOT NULL)'),
+      env.DB.prepare('CREATE TABLE IF NOT EXISTS plan_votes (plan TEXT NOT NULL, stop TEXT NOT NULL, who TEXT NOT NULL, PRIMARY KEY (plan, stop, who))'),
     ]);
     schemaReady = true;
   }
@@ -212,6 +226,101 @@ async function gemsApi(request, env, url) {
 }
 
 /* ---------------- describe your day -> filters ---------------- */
+/* ---------------- photos for stop cards: Wikipedia → Wikimedia Commons nearby → Mapillary (if a token is set) ---------------- */
+const strip = h => String(h || '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
+const JUNK = /\b(map|logo|sign|signage|plan|diagram|icon|coat of arms|flag|locator|chart|scan|document|panorama stitch)\b|\.(svg|pdf|tif|gif|webm|ogv)$/i;
+async function photo(url, env) {
+  const q = k => url.searchParams.get(k) || '';
+  const lat = +q('lat'), lon = +q('lon'), name = q('name').slice(0, 80), wiki = q('wiki').slice(0, 120);
+  if (!isFinite(lat) || !isFinite(lon)) return json({ ok: false }, 400);
+  const H = { headers: { 'user-agent': UA } };
+  // 1. the place's own Wikipedia article image
+  if (wiki) try {
+    const [lang, title] = /^[a-z]{2,3}:/.test(wiki) ? [wiki.slice(0, wiki.indexOf(':')), wiki.slice(wiki.indexOf(':') + 1)] : ['en', wiki];
+    const r = await timed(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, '_'))}`, H, 6000);
+    const j = r.ok ? await r.json() : null, src = j?.thumbnail?.source;
+    if (src) return json({ ok: true, url: src.replace(/\/\d+px-/, '/640px-'), credit: 'Wikipedia', link: j.content_urls?.mobile?.page || '' }, 200, 604800);
+  } catch {}
+  // 2. Wikimedia Commons photos taken right there, preferring ones whose title names the place
+  try {
+    const g = await timed(`https://commons.wikimedia.org/w/api.php?action=query&format=json&list=geosearch&gsnamespace=6&gsradius=300&gslimit=30&gscoord=${lat}|${lon}`, H, 6000);
+    const list = ((await g.json()).query?.geosearch || []).filter(x => !JUNK.test(x.title));
+    const words = name.toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 3 && !/^(park|reserve|lookout|beach|street|road|cafe|restaurant)$/.test(w));
+    const named = list.find(x => words.some(w => x.title.toLowerCase().includes(w)));
+    const pickOne = named || list.find(x => x.dist <= 60);
+    if (pickOne) {
+      const ii = await timed(`https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url|extmetadata|mime&iiurlwidth=640&titles=${encodeURIComponent(pickOne.title)}`, H, 6000);
+      const pg = Object.values((await ii.json()).query?.pages || {})[0]?.imageinfo?.[0];
+      if (pg && /jpeg|png|webp/.test(pg.mime || '')) {
+        const m = pg.extmetadata || {};
+        return json({ ok: true, url: pg.thumburl || pg.url, credit: [strip(m.Artist?.value), strip(m.LicenseShortName?.value)].filter(Boolean).join(' · ') || 'Wikimedia Commons', link: pg.descriptionurl || '' }, 200, 604800);
+      }
+    }
+  } catch {}
+  // 3. street-level photo from Mapillary (needs a free MAPILLARY_TOKEN secret)
+  if (env.MAPILLARY_TOKEN) try {
+    const r = await timed(`https://graph.mapillary.com/images?access_token=${env.MAPILLARY_TOKEN}&fields=id,thumb_1024_url,creator&lat=${lat}&lng=${lon}&radius=50&limit=1`, {}, 6000);
+    const im = r.ok ? (await r.json()).data?.[0] : null;
+    if (im?.thumb_1024_url) return json({ ok: true, url: im.thumb_1024_url, credit: `${im.creator?.username ? im.creator.username + ' · ' : ''}Mapillary`, link: `https://www.mapillary.com/app/?pKey=${im.id}` }, 200, 604800);
+  } catch {}
+  return json({ ok: false }, 200, 604800);
+}
+
+/* ---------------- "was it open?" reports from people who went ---------------- */
+async function openApi(request, env) {
+  const d = await db(env); if (!d) return json({ ok: false }, 503);
+  let b; try { b = await request.json(); } catch { return json({ ok: false }, 400); }
+  const place = str(b.place, 40), dow = +b.dow, minute = +b.minute;
+  if (!place || !(dow >= 0 && dow <= 6) || !(minute >= 0 && minute < 1440)) return json({ ok: false }, 400);
+  const who = request.headers.get('cf-connecting-ip') || 'anon';
+  const recent = await d.prepare('SELECT COUNT(*) AS n FROM open_reports WHERE who = ? AND created > ?').bind(who, Date.now() - 3600000).first();
+  if ((recent?.n || 0) >= 30) return json({ ok: false, error: 'Too many reports.' }, 429);
+  await d.prepare('INSERT INTO open_reports (place, dow, minute, open, who, created) VALUES (?, ?, ?, ?, ?, ?)').bind(place, dow, minute, b.open ? 1 : 0, who, Date.now()).run();
+  return json({ ok: true });
+}
+
+/* ---------------- plan with friends: a shared plan link where friends vote on stops ---------------- */
+async function plansApi(request, env, url) {
+  const d = await db(env); if (!d) return json({ ok: false, error: 'Sharing isn’t set up.' }, 503);
+  const parts = url.pathname.split('/').filter(Boolean);   // api, plans, id?, vote?
+  const who = (request.headers.get('cf-connecting-ip') || 'anon') + '|' + (request.headers.get('user-agent') || '').slice(0, 40);
+  const votes = async id => Object.fromEntries(((await d.prepare('SELECT stop, COUNT(*) AS n FROM plan_votes WHERE plan = ? GROUP BY stop').bind(id).all()).results || []).map(r => [r.stop, r.n]));
+  if (parts.length === 2 && request.method === 'POST') {
+    let b; try { b = await request.json(); } catch { return json({ ok: false }, 400); }
+    const plan = String(b.plan || ''); if (!plan || plan.length > 60000) return json({ ok: false }, 400);
+    const id = [...crypto.getRandomValues(new Uint8Array(6))].map(x => 'abcdefghjkmnpqrstuvwxyz23456789'[x % 31]).join('');
+    await d.prepare('INSERT INTO plans (id, plan, created) VALUES (?, ?, ?)').bind(id, plan, Date.now()).run();
+    return json({ ok: true, id });
+  }
+  const id = str(parts[2], 12); if (!id) return json({ ok: false }, 400);
+  if (parts[3] === 'vote' && request.method === 'POST') {
+    let b; try { b = await request.json(); } catch { return json({ ok: false }, 400); }
+    const stop = str(b.stop, 60); if (!stop) return json({ ok: false }, 400);
+    if (b.undo) await d.prepare('DELETE FROM plan_votes WHERE plan = ? AND stop = ? AND who = ?').bind(id, stop, who).run();
+    else await d.prepare('INSERT OR IGNORE INTO plan_votes (plan, stop, who) VALUES (?, ?, ?)').bind(id, stop, who).run();
+    return json({ ok: true, votes: await votes(id) });
+  }
+  const row = await d.prepare('SELECT plan FROM plans WHERE id = ?').bind(id).first();
+  if (!row) return json({ ok: false, error: 'That plan link has expired.' }, 404);
+  return json({ ok: true, plan: row.plan, votes: await votes(id) });
+}
+
+/* ---------------- a short written memory of a finished trip ---------------- */
+async function recap(request, env) {
+  let b; try { b = await request.json(); } catch { return json({ ok: false }, 400); }
+  const stops = (Array.isArray(b.stops) ? b.stops : []).slice(0, 10).map(s => ({ name: str(s.name, 60), kind: str(s.kind, 30), time: str(s.time, 12) }));
+  if (!stops.length) return json({ ok: false }, 400);
+  const place = str(b.place, 60), weather = str(b.weather, 40), sunset = str(b.sunset, 12), when = str(b.when, 40);
+  const fallback = `${when ? when + ': ' : ''}${stops.map(s => s.name).join(', then ')}${sunset ? `, with sunset at ${sunset}` : ''}.`;
+  if (!env.AI) return json({ ok: true, text: fallback });
+  const sys = 'Write a warm, specific two-sentence memory of a day out, like a journal line, from the facts given. Second person ("you"). Mention the places in order. Never invent food, views, people, feelings or events that are not given. No hashtags, no emoji, no exclamation marks. Under 45 words.';
+  try {
+    const r = await Promise.race([env.AI.run('@cf/meta/llama-3.3-70b-instruct-fp8-fast', { messages: [{ role: 'system', content: sys }, { role: 'user', content: JSON.stringify({ area: place, when, weather, sunset, stops }) }], max_tokens: 120, temperature: 0.6 }), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 9000))]);
+    const text = String(r?.response || '').replace(/^["\s]+|["\s]+$/g, '').slice(0, 320);
+    return json({ ok: true, text: text || fallback });
+  } catch { return json({ ok: true, text: fallback }); }
+}
+
 async function intent(request, env) {
   let b; try { b = await request.json(); } catch { return json({ ok: false }, 400); }
   const text = String(b.text || '').slice(0, 200).trim();
@@ -254,7 +363,11 @@ export default {
       if (url.pathname === '/api/curate' && request.method === 'POST') return await curateApi(request, env);
       if (url.pathname.startsWith('/api/gems')) return await gemsApi(request, env, url);
       if (url.pathname === '/api/intent' && request.method === 'POST') return await intent(request, env);
-      if (url.pathname === '/api/status') return json({ ok: true, places: env.GEOAPIFY_KEY ? 'geoapify' : 'overpass (unreliable)', ai: env.ANTHROPIC_API_KEY ? 'claude' : env.AI ? 'workers-ai' : 'off', gems: !!env.DB });
+      if (url.pathname === '/api/photo') return await cached(request, ctx, 604800, () => photo(url, env));
+      if (url.pathname === '/api/open' && request.method === 'POST') return await openApi(request, env);
+      if (url.pathname.startsWith('/api/plans')) return await plansApi(request, env, url);
+      if (url.pathname === '/api/recap' && request.method === 'POST') return await recap(request, env);
+      if (url.pathname === '/api/status') return json({ ok: true, places: env.GEOAPIFY_KEY ? 'geoapify' : 'overpass (unreliable)', ai: env.ANTHROPIC_API_KEY ? 'claude' : env.AI ? 'workers-ai' : 'off', gems: !!env.DB, photos: env.MAPILLARY_TOKEN ? 'wikimedia+mapillary' : 'wikimedia' });
       if (url.pathname.startsWith('/api/')) return json({ ok: false, error: 'not found' }, 404);
     } catch (e) { return json({ ok: false, error: 'Something went wrong.', detail: String(e?.message || e) }, 500); }
     return env.ASSETS.fetch(request);
