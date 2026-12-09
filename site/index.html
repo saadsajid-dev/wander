@@ -37,6 +37,9 @@ button{cursor:pointer;border:0;background:none;padding:0}
 .maplibregl-ctrl-attrib{background:rgba(11,12,14,.6)!important;color:var(--dim)!important;font-size:11px}
 .maplibregl-ctrl-attrib a{color:var(--mut)!important}
 .maplibregl-ctrl-attrib-button{filter:invert(1)}
+.maplibregl-ctrl-bottom-left{bottom:auto!important;top:calc(78px + var(--safe-t));left:8px}
+.maplibregl-ctrl-attrib.maplibregl-compact{min-height:24px;opacity:.55}
+.maplibregl-ctrl-attrib.maplibregl-compact-show{opacity:1}
 .maplibregl-ctrl-bottom-right{bottom:auto;top:calc(70px + var(--safe-t))}
 .hidden{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -765,7 +768,7 @@ const S = { place: null, spots: [], pool: [], skipped: new Set(), sel: -1, mode:
 /* ---------------- map ---------------- */
 const STYLES = ['https://tiles.openfreemap.org/styles/dark', 'https://tiles.openfreemap.org/styles/positron', 'https://tiles.openfreemap.org/styles/liberty'];
 let styleIdx = 0, ready = false;
-const map = new maplibregl.Map({ container: 'map', style: STYLES[0], center: [134, -26], zoom: 1.7, pitch: 0, attributionControl: { compact: true }, maxPitch: 75, preserveDrawingBuffer: true, canvasContextAttributes: { antialias: true, preserveDrawingBuffer: true } });
+const map = new maplibregl.Map({ container: 'map', style: STYLES[0], center: [134, -26], zoom: 1.7, pitch: 0, attributionControl: false, maxPitch: 75, preserveDrawingBuffer: true, canvasContextAttributes: { antialias: true, preserveDrawingBuffer: true } });
 map.on('error', e => { if (!ready && styleIdx < STYLES.length - 1) { styleIdx++; map.setStyle(STYLES[styleIdx]); } });
 // tint the map with the real sky: golden hour, blue hour, night, rain
 const sky = Object.assign(document.createElement('div'), { id: 'sky' }); map.getCanvas().after(sky);
@@ -786,6 +789,10 @@ function skyPhase() {
   skyTag.textContent = ph === 'golden' ? '☀ Golden hour now' : ph === 'blue' ? '◐ Blue hour now' : '';
 }
 setInterval(skyPhase, 60000);
+// map credit: required by the map data's licence, so it stays one tap away behind a small ⓘ, closed by default
+map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
+const closeCredit = () => document.querySelectorAll('.maplibregl-ctrl-attrib').forEach(el => { el.classList.remove('maplibregl-compact-show'); el.removeAttribute('open'); });
+map.on('load', closeCredit); map.on('styledata', closeCredit); setTimeout(closeCredit, 1200);
 map.on('style.load', () => {
   ready = true;
   proj(!S.place && !HOME);
