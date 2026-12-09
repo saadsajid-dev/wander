@@ -178,7 +178,7 @@ export function buildDay({ start, pool, mode = 'drive', t0 = Date.now(), budget 
         if (g === 'food' && mixed) {
           const m = meal(arrive), isSnack = SNACK.has(c.kind), cm = clockMin(arrive);
           if (arrive - lastFood < 100 * MIN) continue;                                         // space meals out
-          const ok = (m && !meals.has(m) && !isSnack) || (isSnack && !snack && cm >= 870 && cm < 1050 && seq.length > 0) || (!food && seq.length > 0 && slots - seq.length <= Math.ceil(slots / 2));
+          const ok = (m && !meals.has(m) && (!isSnack || m === 'breakfast')) || (isSnack && !snack && cm >= 870 && cm < 1050 && seq.length > 0) || (!food && seq.length > 0 && slots - seq.length <= Math.ceil(slots / 2));
           if (!ok && !must && !(opener && !seq.length)) continue;
           if (seq.length === 0 && slots > 2 && !m) continue;                                   // don't open a long day with food
           v += m && !meals.has(m) ? 4 : 1.5;

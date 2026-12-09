@@ -669,6 +669,7 @@ body.adding #results,body.adding #top{opacity:0!important;pointer-events:none!im
    <b class="tb-n" id="tbName"></b>
    <div class="rbtns"><button class="cta" id="tbGo"></button><button class="vbtn ok" id="tbDone">✓ Done</button></div>
   </div>
+  <button class="cta hidden" id="tryLater"></button>
   <div class="rbtns" id="rBtns"><button class="cta" id="startNav"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l7.5 18-7.5-4-7.5 4z" fill="currentColor" transform="rotate(45 12 12)"/></svg><span>Start trip</span></button><button class="vbtn" id="vidBtn" aria-label="Make a 3D video of your day"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg>3D video</button></div>
  </div>
  <ul id="list" class="grid"></ul>
@@ -1079,7 +1080,7 @@ function onPlace(place, label) {
 $('#changePlace').onclick = () => { setState('home'); $('#q').focus(); };
 
 /* ---------------- one search box: a place, or a description of the day ---------------- */
-const DESC = /\b(sunset|sunrise|food|eat|halal|vegan|vegetarian|coffee|chill|walk|hike|beach|swim|view|lookout|hours?|tonight|tomorrow|morning|afternoon|evening|kids|dog|cheap|free|hidden|quiet|date|photos?)\b/i;
+const DESC = /\b(breakfast|brunch|lunch|dinner|supper|dessert|sunset|sunrise|food|eat|halal|vegan|vegetarian|coffee|chill|walk|hike|beach|swim|view|lookout|hours?|tonight|tomorrow|morning|afternoon|evening|kids|dog|cheap|free|hidden|quiet|date|photos?)\b/i;
 const looksLikeDay = q => q.split(/\s+/).length >= 3 || DESC.test(q);
 let sT, sIdx = -1;
 function hl(text, q) { const i = text.toLowerCase().indexOf(q.toLowerCase()); return i < 0 ? esc(text) : esc(text.slice(0, i)) + '<b>' + esc(text.slice(i, i + q.length)) + '</b>' + esc(text.slice(i + q.length)); }
@@ -1112,6 +1113,19 @@ $('#q').addEventListener('keydown', async e => {
 });
 document.addEventListener('click', e => { if (!e.target.closest('#search,#sugg')) $('#sugg').classList.add('hidden'); });
 // describe your day -> filters (and a place, if one is mentioned)
+const WHEN_WORDS = [[/\bbreakfast\b/i, '08:00', 660, 'breakfast'], [/\bbrunch\b/i, '10:00', 780, 'brunch'], [/\blunch\b/i, '12:00', 870, 'lunch'], [/\b(dinner|supper)\b/i, '18:30', 1290, 'dinner'],
+  [/\bsunrise\b/i, '05:45', 420, 'sunrise'], [/\bmorning\b/i, '09:00', 690, 'the morning'], [/\bafternoon\b/i, '14:00', 1020, 'the afternoon'], [/\b(evening|tonight)\b/i, '18:00', 1320, 'the evening']];
+function whenFromText(text, j) {
+  const w = WHEN_WORDS.find(([re]) => re.test(text)), n = new Date(), now = n.getHours() * 60 + n.getMinutes();
+  if (w) {
+    const [, at, latest, label] = w, [h, m] = at.split(':').map(Number), t = h * 60 + m;
+    if (!j?.start) F.start = at;
+    if (F.day === 0 && !j?.day && now > latest) { F.day = 1; return `It’s late for ${label} today, so this is for tomorrow at ${fmtT(new Date().setHours(h, m, 0, 0))}`; }
+    if (F.day === 0 && now >= t && now <= latest && !j?.start) F.start = null;   // it's on now: start now
+  }
+  if (F.day === 1 && !F.start) F.start = '09:00';   // "tomorrow" with no time: a morning start, not this minute tomorrow
+  return '';
+}
 async function describe(text) {
   $('#sugg').classList.add('hidden'); $('#q').blur(); toast('Reading your day…');
   let j = null;
@@ -1121,13 +1135,15 @@ async function describe(text) {
     if (j.diets.length) { F.diets = j.diets; if (!F.vibes.includes('food')) F.vibes = F.vibes.concat('food'); }
     if (j.access.length) F.access = j.access;
     if (j.gems) F.gems = true;
-    if (j.day) F.day = j.day === 'tomorrow' ? 1 : 0;
+    F.day = j.day === 'tomorrow' ? 1 : 0; F.start = null;
     if (j.start) { const [h, m] = j.start.split(':'); F.start = `${pad(+h)}:${m}`; }
     if (j.hours) F.mins = MINS.reduce((a, b) => Math.abs(b - j.hours * 60) <= Math.abs(a - j.hours * 60) ? b : a);
     if (/sunset|golden hour/i.test(text)) F.sunset = true;
     if (j.radius) F.r = j.radius;
   }
+  const note = whenFromText(text, j);
   F.extra = text; syncControls(); saveF();
+  if (note) setTimeout(() => toast(note), 1600);
   if (j?.place) { try { const res = await geocode(j.place); if (res.length) return onPlace(res[0]), toast('Your day is set up. Check it, then plan.'); } catch {} }
   if (S.place) { setState('plan'); syncControls(); fitCircle(); return toast('Your day is set up. Check it, then plan.'); }
   if (HOME) { onPlace({ ...HOME }); return toast('Your day is set up. Check it, then plan.'); }
@@ -1796,6 +1812,7 @@ async function saveTripMemory() {
 }
 function endTrip() { S.trip = null; saveTrip(); render(); }
 $('#startNav').onclick = e => startTrip(e.currentTarget);
+$('#tryLater').onclick = () => { const h = new Date(S.t0).getHours(), tmw = h >= 17 || h < 5; F.day = tmw ? (sameDay(S.t0) ? 1 : F.day + 1) : F.day; F.start = tmw ? '09:00' : '11:00'; syncControls(); go(false); };
 $('#tbGo').onclick = () => { if (tripIdx() < 0) { endTrip(); return openExplored(); } tripGo(); };
 $('#tbDone').onclick = () => tripDone();
 $('#tbEnd').onclick = () => { const was = S.trip; endTrip(); toast('Trip ended', () => { S.trip = was; saveTrip(); render(); }); };
@@ -1875,6 +1892,8 @@ function render() {
   $('#rSub').innerHTML = sp.length ? [S.t0 && end && esc(`${sameDay(S.t0) ? '' : new Date(S.t0).toLocaleDateString(undefined, { weekday: 'short' }) + ' '}${fmtT(S.t0)} – ${fmtT(end)}`), w?.sunset && `<b>sunset ${esc(fmtT(w.sunset))}</b>`, w && esc(w.text + (w.temp != null ? ` ${w.temp}°` : ''))].filter(Boolean).join(' · ')
     : esc(S.nothingOpen ? `Places nearby are closed at ${fmtT(S.t0)}, and it’s dark for outdoor spots. Try a later start.` : (S.place?.diets || []).length || (S.place?.access || []).length ? 'Few places list this info. Try a bigger area.' : 'Try a bigger area or more interests.');
   $('#startNav').lastChild.textContent = sp.length === 1 ? 'Go there' : 'Start trip';
+  const later = !sp.length && S.nothingOpen; $('#tryLater').classList.toggle('hidden', !later);
+  if (later) { const h = new Date(S.t0).getHours(), tmw = h >= 17 || h < 5; $('#tryLater').textContent = tmw ? 'Plan for tomorrow at 9 am' : 'Plan from 11 am instead'; }
   $('#mGem').classList.toggle('hidden', !S.gemsOn);
   drawTrip(); drawList();
 }
