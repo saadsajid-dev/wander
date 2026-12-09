@@ -82,7 +82,7 @@ export function timeline(start, seq, mode, t0, anchorId = null, sunset = null, m
 }
 
 // Build the day the way a person would spend it:
-// - how long you have decides how many stops (15–30 min: the one best place within reach)
+// - how long you have decides how many stops (15–30 min: the one best place within reach), unless you pick a number
 // - variety: never two of the same kind of place in a row, at most one of each kind
 // - food at meal times, between other stops, never two eateries back to back
 // - with "end at sunset", the outing finishes at the best golden-hour spot, timed for the light
@@ -120,7 +120,20 @@ export function tasteBonus(c, prefs) {
   return Math.max(-3, Math.min(3, k * 1.2 + g * .6));
 }
 const mark = tl => tl.map(s => likelyOpenFor(s, s.arrive, Math.min(s.stay || 30, 45)) === false ? { ...s, closed: true } : s);
-export function buildDay({ start, pool, mode = 'drive', t0 = Date.now(), budget = 120, sunset = null, endAtSunset = false, fixed = null, shuffle = false, done = null, prefs = null }) {
+// `stops`: how many places you asked for (null = let the time decide). With a set number, the time stretches to fit them,
+// and any spare time is spent at the places rather than adding more
+export function buildDay({ start, pool, mode = 'drive', t0 = Date.now(), budget = 120, sunset = null, endAtSunset = false, fixed = null, shuffle = false, done = null, prefs = null, stops = null }) {
+  if (stops) { const r = buildDay({ start, pool, mode, t0, budget: Math.max(budget, stops * 55), sunset, endAtSunset, fixed, shuffle, done, prefs, n0: stops }); return stretch(r, budget); }
+  return dayFor(...arguments);
+}
+// spread spare time over the stops (2 hours at one lookout means 2 hours there, not 40 minutes and home)
+function stretch(r, budget) {
+  const tl = r.tl; if (!tl.length || r.anchor) return r;
+  const spare = r.t0 + budget * MIN - tl[tl.length - 1].leave; if (spare < 10 * MIN) return r;
+  const per = Math.floor(spare / tl.length / MIN / 5) * 5 * MIN; let shift = 0;
+  return { ...r, tl: tl.map(s => { const arrive = s.arrive + shift, stay = s.stay + per / MIN; shift += per; return { ...s, arrive, stay, leave: arrive + stay * MIN }; }) };
+}
+function dayFor({ start, pool, mode = 'drive', t0 = Date.now(), budget = 120, sunset = null, endAtSunset = false, fixed = null, shuffle = false, done = null, prefs = null, n0 = null }) {
   const sunsetOK = !!(endAtSunset && sunset && sunset > t0 + 15 * MIN);
   if (fixed) {
     const last = fixed[fixed.length - 1], anchor = sunsetOK && last && SUNSET_KINDS.has(last.kind) ? last.id : null;
@@ -131,13 +144,13 @@ export function buildDay({ start, pool, mode = 'drive', t0 = Date.now(), budget 
   const jitter = new Map(pool.map(c => [c.id, shuffle ? Math.random() * 4 : 0]));
   const val = c => (c.score ?? 5) + tasteBonus(c, prefs) + jitter.get(c.id) - (isDone(c) ? 2.5 : 0) - (c.cat === 'food' && openAt(c.oh, t0) === null ? 1.2 : 0);   // places you've been still show up, just less often
   const catsAll = new Set(pool.map(c => c.cat));
-  const n = budget >= 60 ? Math.max(maxStops(budget), Math.min(catsAll.size, 5)) : maxStops(budget);
+  const n = n0 || (budget >= 60 ? Math.max(maxStops(budget), Math.min(catsAll.size, 5)) : maxStops(budget));
   const cap = stayCap(budget, n);
 
   // short outing: the single best place within reach
   if (n === 1) {
     const views = pool.filter(c => SUNSET_KINDS.has(c.kind)), list = sunsetOK && views.length ? views : pool;
-    const reach = Math.max(15, budget * .9);
+    const reach = n0 ? Math.max(15, Math.min(45, budget * .3)) : Math.max(15, budget * .9);   // one place for a long while: somewhere worth it, not a long drive
     let best = null, bv = -1e9;
     for (const c of list) { const m = legMin(start, c, mode); if (m > reach || fits(c, t0 + m * MIN, Math.min(dwell(c), budget), sunset) === false) continue; const v = val(c) - m * .25; if (v > bv) { bv = v; best = c; } }
     if (!best) best = list.filter(c => fits(c, t0 + legMin(start, c, mode) * MIN, 30, sunset) !== false).sort((a, b) => km(start, a) - km(start, b))[0];
@@ -201,7 +214,7 @@ export function buildDay({ start, pool, mode = 'drive', t0 = Date.now(), budget 
   }
   const { seq, used, uncovered } = bestRun; let { cur, t } = bestRun;
   // an interest that still has no stop (nothing fitted the time): add its best place anyway
-  for (const cat of uncovered) {
+  for (const cat of n0 ? [] : uncovered) {
     if (sunset && OUTDOOR_CATS.has(cat) && t > sunset + 10 * MIN) continue;               // not outdoors after dark, even to cover an interest
     const c = pool.filter(x => x.cat === cat && !used.has(x.id) && fits(x, t + 15 * MIN, 30, sunset) !== false).sort((a, b) => (val(b) - km(cur, b) * .5) - (val(a) - km(cur, a) * .5))[0];
     if (!c) continue;

@@ -136,9 +136,7 @@ body.home.ph-golden .skytag,body.home.ph-blue .skytag{opacity:1}
 /* skeleton cards while searching */
 .sk{min-height:150px;border-radius:18px;background:linear-gradient(100deg,var(--fill) 30%,rgba(255,255,255,.12) 50%,var(--fill) 70%);background-size:300% 100%;animation:shimmer 1.3s linear infinite}
 @keyframes shimmer{from{background-position:100% 0}to{background-position:-100% 0}}
-body.loading #results{transform:none;opacity:1;pointer-events:none;height:44vh!important}
 body.loading #rBtns,body.loading #tripBar,body.loading #share,body.loading #moreBtn{visibility:hidden}
-body.loading #status{bottom:auto;top:calc(80px + var(--safe-t))}
 /* passport */
 .stamps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 10px}
 .stampc{position:relative;aspect-ratio:1;border-radius:50%;border:3px double var(--c);color:var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px;overflow:hidden;cursor:pointer;background:color-mix(in srgb,var(--c) 9%,transparent);transform:rotate(var(--rot));transition:transform .2s}
@@ -189,6 +187,7 @@ body.rating #rate{transform:none;opacity:1;pointer-events:auto}
 .rateopts button[aria-pressed=true]{background:var(--ink);color:#111}
 .photoBtn{display:flex;align-items:center;justify-content:center;height:48px;border-radius:16px;background:var(--fill);font-weight:600;margin-bottom:10px;cursor:pointer}
 .photoBtn.got{background:rgba(52,211,153,.16);color:var(--ok)}
+.photoRow{display:flex;gap:8px;margin-bottom:10px}.photoRow .photoBtn{flex:1;margin:0}.photoRow .mini{height:48px;border-radius:16px;padding:0 16px}
 /* stamp animation */
 #stamp{position:fixed;inset:0;z-index:12;display:grid;place-items:center;pointer-events:none;opacity:0}
 #stamp.go{animation:stampFade 1.5s ease forwards}
@@ -200,7 +199,7 @@ body.rating #rate{transform:none;opacity:1;pointer-events:auto}
 @keyframes stampHit{0%{transform:rotate(-30deg) scale(2.4);opacity:0}60%{transform:rotate(-10deg) scale(.94);opacity:1}100%{transform:rotate(-12deg) scale(1)}}
 @keyframes stampFade{0%{opacity:1}75%{opacity:1}100%{opacity:0}}
 /* visited-place badge, popped from a map dot */
-.hpin.done,.dmk{position:relative;cursor:pointer}
+.hpin.done,.dmk{cursor:pointer}
 .hpin.done::after,.dmk::after{content:"";position:absolute;inset:-12px;border-radius:50%}
 #bpop{position:fixed;inset:0;z-index:13;display:grid;place-items:center;align-content:center;gap:18px;padding:24px;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--c) 22%,rgba(8,9,12,.55)),rgba(8,9,12,.86) 70%);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .35s}
 #bpop.on{opacity:1;pointer-events:auto}
@@ -462,6 +461,10 @@ body.editing #plan,body.editing #start{opacity:0;pointer-events:none}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;padding:3px;border-radius:13px;background:var(--fill)}
 .seg button{height:38px;border-radius:10px;font-size:14px;font-weight:500;color:var(--mut);transition:background .2s,color .2s}
 .seg button[aria-pressed=true]{background:#f5f6f8;color:#111;font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.stopsrow{display:flex;align-items:center;gap:12px;margin:0 0 12px}
+.stopsrow>span{flex:none;font-size:14px;font-weight:600;color:var(--mut)}
+.stopsrow .seg{flex:1}
+.stopsrow .seg button{height:34px;font-size:13.5px;padding:0}
 .timein{width:100%;height:46px;border-radius:13px;border:0;background:var(--fill);padding:0 14px;font-size:16px;font-weight:600;color-scheme:dark;outline:none}
 input[type=range]{width:100%;accent-color:var(--acc);height:30px;margin:0}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -652,6 +655,7 @@ body.adding #results,body.adding #top{opacity:0!important;pointer-events:none!im
  <div class="step" data-s="time">
   <h2 class="q">How long have you got?</h2>
   <p class="qs" id="timeSub">We’ll suggest just enough to fill it</p>
+  <div class="stopsrow"><span>Stops</span><div class="seg" id="nStops"><button data-n="0" aria-pressed="true">Auto</button><button data-n="1" aria-pressed="false">1</button><button data-n="2" aria-pressed="false">2</button><button data-n="3" aria-pressed="false">3</button><button data-n="4" aria-pressed="false">4</button><button data-n="5" aria-pressed="false">5</button><button data-n="6" aria-pressed="false">6+</button></div></div>
   <div class="opts" id="mins"><button class="opt" data-min="30"><b>Quick</b><small>One great spot, under 30 min</small></button><button class="opt" data-min="120"><b>A couple of hours</b><small>2 or 3 places</small></button><button class="opt" data-min="240"><b>Half day</b><small>4 or 5 places, with a meal</small></button><button class="opt" data-min="480"><b>Full day</b><small>Up to 8 places, meals included</small></button></div>
  </div>
  <div class="step" data-s="into">
@@ -736,7 +740,7 @@ body.adding #results,body.adding #top{opacity:0!important;pointer-events:none!im
  <h2 class="q" id="rateName">How was it?</h2>
  <div class="rateopts" id="rateOpts"><button data-r="love"><span>❤️</span>Loved it</button><button data-r="ok"><span>🙂</span>It was fine</button><button data-r="skip"><span>👎</span>Not again</button></div>
  <div id="rateOpen" class="hidden"><p class="lab"><span>Was it open?</span></p><div class="dietgrid"><button data-o="1">Yes, open</button><button data-o="0">It was closed</button></div></div>
- <label class="photoBtn" id="ratePhotoL"><input type="file" accept="image/*" id="ratePhoto" hidden><span id="ratePhotoT">📷 Add your photo</span></label>
+ <div class="photoRow"><label class="photoBtn" id="ratePhotoL"><input type="file" accept="image/*" id="ratePhoto" hidden><span id="ratePhotoT">📷 Add your photo</span></label><button class="mini hidden" id="ratePhotoX">Remove</button></div>
  <button class="cta" id="rateDone">Done</button>
 </section>
 <div id="bpop" role="dialog" aria-modal="true" aria-label="Your badge"><div class="bp-wrap"><div class="bp-orb"></div><div class="bp-halo"></div><div class="bp-halo b"></div><div class="bp-wave"></div><div class="bp-stamp" id="bpStamp"></div></div><p class="bp-meta" id="bpMeta"></p><div class="bp-acts"><button class="mini go" id="bpAgain">Go again</button><button class="mini" id="bpClose">Close</button></div></div>
@@ -984,9 +988,9 @@ async function reverse(lat, lon) { try { return (await api(`/api/geo?lat=${lat}&
 
 /* ---------------- the plan's settings (smart defaults, remembered) ---------------- */
 function defaultStart() { const d = new Date(Date.now() + 15 * 60000); d.setMinutes(Math.ceil(d.getMinutes() / 15) * 15, 0, 0); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; }
-const F = { r: 10, mode: 'drive', vibes: ['scenic', 'nature'], diets: [], access: [], gems: true, day: 0, start: null, mins: 120, sunset: false, extra: '' };
-try { const s = JSON.parse(localStorage.getItem('wander') || 'null'); if (s) Object.assign(F, { r: s.r || 10, mode: s.mode || 'drive', vibes: s.vibes?.length ? s.vibes : F.vibes, diets: s.diets || [], access: s.access || [], gems: s.gems !== false, mins: s.m || 120, sunset: !!s.sun }); } catch {}
-function saveF() { try { localStorage.setItem('wander', JSON.stringify({ r: F.r, mode: F.mode, vibes: F.vibes, gems: F.gems, diets: F.diets, access: F.access, m: F.mins, sun: F.sunset })); } catch {} }
+const F = { stops: 0, r: 10, mode: 'drive', vibes: ['scenic', 'nature'], diets: [], access: [], gems: true, day: 0, start: null, mins: 120, sunset: false, extra: '' };
+try { const s = JSON.parse(localStorage.getItem('wander') || 'null'); if (s) Object.assign(F, { r: s.r || 10, mode: s.mode || 'drive', vibes: s.vibes?.length ? s.vibes : F.vibes, diets: s.diets || [], access: s.access || [], gems: s.gems !== false, mins: s.m || 120, sunset: !!s.sun, stops: s.n || 0 }); } catch {}
+function saveF() { try { localStorage.setItem('wander', JSON.stringify({ r: F.r, mode: F.mode, vibes: F.vibes, gems: F.gems, diets: F.diets, access: F.access, m: F.mins, sun: F.sunset, n: F.stops })); } catch {} }
 const DN = { halal: 'Halal', vegetarian: 'Vegetarian', vegan: 'Vegan', gluten_free: 'Gluten-free', kosher: 'Kosher' }, AN = { wheelchair: 'Wheelchair', dogs: 'Dogs OK', free: 'Free' };
 const VN = { scenic: 'Scenery', nature: 'Nature', beaches: 'Beaches', food: 'Food', culture: 'Culture' };
 const MINS = [15, 30, 60, 120, 240, 480];
@@ -1008,6 +1012,11 @@ function syncControls() {
   $$('#day button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.day === F.day));
   $('#startT').value = F.start || defaultStart();
   $$('#mins .opt').forEach(b => b.setAttribute('aria-pressed', +b.dataset.min === F.mins));
+  $$('#nStops button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.n === (F.stops || 0))));
+  // with a set number of stops, the time cards say how long you'll have at them instead of how many places
+  const N = F.stops, auto = { 30: 'One great spot, under 30 min', 120: '2 or 3 places', 240: '4 or 5 places, with a meal', 480: 'Up to 8 places, meals included' };
+  $$('#mins .opt small').forEach(sm => { const m = +sm.parentNode.dataset.min; sm.textContent = !N ? auto[m] : N === 1 ? (m <= 30 ? 'A quick look, about 20 min' : m >= 480 ? 'Most of the day there' : `About ${fmtMin(m - 20)} there`) : `${N}${N === 6 ? '+' : ''} places, about ${fmtMin(Math.max(15, Math.round((Math.max(m, N * 55) / N - 15) / 5) * 5))} each`; });
+  $('#timeSub').textContent = N === 1 ? 'Just one place. Pick how long you’ll spend there' : N ? `${N}${N === 6 ? '+' : ''} places, with your time shared between them` : 'We’ll suggest just enough to fill it';
   $$('#mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === F.mode));
   $('#r').value = F.r; $('#rv').textContent = F.r + ' km';
   $$('#vibes [data-v]').forEach(b => b.setAttribute('aria-pressed', F.vibes.includes(b.dataset.v)));
@@ -1019,6 +1028,7 @@ function syncControls() {
 }
 const seg = (id, fn) => $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; fn(b); syncControls(); });
 seg('#day', b => { F.day = +b.dataset.day; if (!F.start && F.day) F.start = '09:00'; });
+$('#nStops').onclick = e => { const b = e.target.closest('[data-n]'); if (!b) return; F.stops = +b.dataset.n; saveF(); syncControls(); };
 $('#mins').onclick = e => { const b = e.target.closest('[data-min]'); if (!b) return; F.mins = +b.dataset.min; saveF(); syncControls(); setTimeout(nextStep, 160); };
 /* ---------------- step by step: how long → what you're into → food needs → finish at sunset ---------------- */
 let step = 'time';
@@ -1178,6 +1188,12 @@ document.addEventListener('click', e => { if (!e.target.closest('#search,#sugg')
 // describe your day -> filters (and a place, if one is mentioned)
 const WHEN_WORDS = [[/\bbreakfast\b/i, '08:00', 660, 'breakfast'], [/\bbrunch\b/i, '10:00', 780, 'brunch'], [/\blunch\b/i, '12:00', 870, 'lunch'], [/\b(dinner|supper)\b/i, '18:30', 1290, 'dinner'],
   [/\bsunrise\b/i, '05:45', 420, 'sunrise'], [/\bmorning\b/i, '09:00', 690, 'the morning'], [/\bafternoon\b/i, '14:00', 1020, 'the afternoon'], [/\b(evening|tonight)\b/i, '18:00', 1320, 'the evening']];
+const NUMW = { one: 1, a: 1, single: 1, two: 2, couple: 2, three: 3, four: 4, five: 5, six: 6 };
+function stopsFromText(t) {
+  const m = /\b(?:just\s+)?(\d|one|a single|a|single|two|a couple of|three|four|five|six)\s+(?:places?|spots?|stops?)\b/i.exec(t); if (!m) return 0;
+  const w = m[1].toLowerCase().replace('a single', 'single').replace('a couple of', 'couple'), n = /\d/.test(w) ? +w : NUMW[w] || 0;
+  return Math.min(6, Math.max(0, n));
+}
 function whenFromText(text, j) {
   const w = WHEN_WORDS.find(([re]) => re.test(text)), n = new Date(), now = n.getHours() * 60 + n.getMinutes();
   if (w) {
@@ -1200,6 +1216,7 @@ async function describe(text) {
     if (j.gems) F.gems = true;
     F.day = j.day === 'tomorrow' ? 1 : 0; F.start = null;
     if (j.start) { const [h, m] = j.start.split(':'); F.start = `${pad(+h)}:${m}`; }
+    F.stops = stopsFromText(text);
     if (j.hours) F.mins = MINS.reduce((a, b) => Math.abs(b - j.hours * 60) <= Math.abs(a - j.hours * 60) ? b : a);
     if (/sunset|golden hour/i.test(text)) F.sunset = true;
     if (j.radius) F.r = j.radius;
@@ -1437,7 +1454,7 @@ function go(shuffle = false) {
   if (!S.place) { setState('home'); return toast('Where are you starting?'); }
   if (!F.vibes.length) return toast('Pick at least one interest');
   saveF(); localStorage.setItem('wander-seen', '1');
-  const p = { ...S.place, r: F.r, mode: F.mode, vibes: F.vibes, gems: F.gems, extra: F.extra, diets: F.vibes.includes('food') ? F.diets : [], access: F.access, t0: startTime(), budget: F.mins, endAtSunset: F.sunset };
+  const p = { ...S.place, r: F.r, mode: F.mode, vibes: F.vibes, gems: F.gems, extra: F.extra, diets: F.vibes.includes('food') ? F.diets : [], access: F.access, t0: startTime(), budget: F.mins, stops: F.stops || null, endAtSunset: F.sunset };
   run(p, shuffle);
 }
 S.runId = 0;
@@ -1483,10 +1500,10 @@ async function run(p, shuffle) {
     const what = missing.map(v => v === 'food' && p.diets.length ? `${p.diets.map(d => DN[d]).join(' / ').toLowerCase()} food` : (VN[v] === 'Scenery' ? 'scenic spots' : VN[v].toLowerCase() + ' spots')).join(' or ');
     setTimeout(() => toast(`No ${what} found within ${p.r} km. Try a bigger area.`), 900);
   }
-  S.t0 = p.t0; S.budget = p.budget; S.wx = p.wx; S.sunset = p.wx?.sunset ?? null;
+  S.t0 = p.t0; S.budget = p.budget; S.stops = p.stops; S.wx = p.wx; S.sunset = p.wx?.sunset ?? null;
   S.endAtSunset = !!p.endAtSunset;
   if (S.endAtSunset && !(S.sunset > Date.now() + 15 * 60000)) { S.endAtSunset = false; toast('The sun has already set, so this plan doesn’t end at sunset'); }
-  const day = buildDay({ start: S.place, pool: S.pool, mode: S.mode, t0: S.t0, budget: S.budget, sunset: S.sunset, endAtSunset: S.endAtSunset, shuffle, done: doneKeys(), prefs: taste() });
+  const day = buildDay({ start: S.place, pool: S.pool, mode: S.mode, t0: S.t0, budget: S.budget, stops: S.stops, sunset: S.sunset, endAtSunset: S.endAtSunset, shuffle, done: doneKeys(), prefs: taste() });
   S.t0 = day.t0; S.nothingOpen = !!day.nothingOpen;
   setPlan(day.tl);
   setState('results'); err('');
@@ -1501,7 +1518,7 @@ function setPlan(tl) {
   });
 }
 function replan(list) {
-  const day = buildDay({ start: S.place, pool: S.pool, mode: S.mode, t0: S.t0, budget: S.budget, sunset: S.sunset, endAtSunset: S.endAtSunset, fixed: list });
+  const day = buildDay({ start: S.place, pool: S.pool, mode: S.mode, t0: S.t0, budget: S.budget, stops: S.stops, sunset: S.sunset, endAtSunset: S.endAtSunset, fixed: list });
   setPlan(day.tl); S.sel = -1; clearMarkers(); render(); drawRoute();
 }
 const baseOf = s => S.pool.find(c => c.id === s.id) || s;
@@ -1572,7 +1589,8 @@ function askRating(s) {
   $$('#rateOpts button').forEach(b => b.setAttribute('aria-pressed', String(d?.r === b.dataset.r)));
   $('#rateOpen').classList.toggle('hidden', !['food', 'culture'].includes(s.cat) || !s.id || /^again-/.test(s.id));
   $$('#rateOpen button').forEach(b => b.setAttribute('aria-pressed', 'false'));
-  $('#ratePhotoL').classList.remove('got'); $('#ratePhotoT').textContent = '📷 Add your photo';
+  $('#ratePhotoL').classList.remove('got'); $('#ratePhotoT').textContent = '📷 Add your photo'; $('#ratePhotoX').classList.add('hidden');
+  myPhoto(rating.k).then(b => { if (b && rating) { $('#ratePhotoL').classList.add('got'); $('#ratePhotoT').textContent = '✓ Your photo · change'; $('#ratePhotoX').classList.remove('hidden'); } });
   stampAnim(s);
   setTimeout(() => { document.body.classList.add('rating'); guardHistory(); }, 900);
 }
@@ -1594,9 +1612,10 @@ $('#ratePhoto').onchange = async e => {
   const f = e.target.files?.[0]; if (!f || !rating) return;
   const blob = await shrink(f); await saveMyPhoto(rating.k, blob);
   PH.set(rating.k, { url: URL.createObjectURL(blob), credit: 'Your photo', mine: true });
-  $('#ratePhotoL').classList.add('got'); $('#ratePhotoT').textContent = '✓ Photo added';
+  $('#ratePhotoL').classList.add('got'); $('#ratePhotoT').textContent = '✓ Photo added · change'; $('#ratePhotoX').classList.remove('hidden');
   drawList(); e.target.value = '';
 };
+$('#ratePhotoX').onclick = async () => { if (!rating) return; await delMyPhoto(rating.k); $('#ratePhotoL').classList.remove('got'); $('#ratePhotoT').textContent = '📷 Add your photo'; $('#ratePhotoX').classList.add('hidden'); drawList(); drawExplored(); };
 $('#rateDone').onclick = () => { closeRating(); };
 function toggleDone(i) {
   const s = S.spots[i];
@@ -1635,7 +1654,8 @@ function drawExplored() {
   $('#reelBtn').classList.toggle('hidden', !videoSupported() || list.filter(d => d.at > Date.now() - 31 * 864e5).length < 2);
   const sel = S.exSel, RT = { love: '❤️', ok: '🙂', skip: '👎' };
   const cards = list.map((d, k) => `<li class="stampc${sel === k ? ' on' : ''}" data-k="${k}" style="--c:${CATC[d.cat] || '#34d399'};--rot:${STAMP_ROT(k)}deg" role="button" tabindex="0" aria-label="${esc(d.name)}, ${d.n || 1} time${(d.n || 1) > 1 ? 's' : ''}"><div class="ph" data-ph="${k}" data-from="done"></div>${(d.n || 1) > 1 ? `<span class="xn">${d.n}×</span>` : ''}${kic(d.cat, 22)}<b>${esc(d.name)}</b><small>${d.at ? esc(new Date(d.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })) : ''}</small>${d.r ? `<span class="rt">${RT[d.r]}</span>` : ''}</li>`);
-  if (list[sel]) { const d = list[sel]; cards.splice(Math.min(list.length, sel - (sel % 3) + 3), 0, `<li class="detail" data-k="${sel}"><h4>${esc(d.name)}</h4><p class="meta">Been here ${d.n || 1}×${d.at ? ` · last on ${esc(new Date(d.at).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }))}` : ''}</p><div class="acts"><button class="mini go" data-x="again">Go again</button><button class="mini" data-x="map">${IC.pin}Show on map</button><span class="sp"></span><button class="mini" data-x="forget">${IC.x}Forget</button></div></li>`); }
+  if (list[sel]) { const d = list[sel]; cards.splice(Math.min(list.length, sel - (sel % 3) + 3), 0, `<li class="detail" data-k="${sel}"><h4>${esc(d.name)}</h4><p class="meta">Been here ${d.n || 1}×${d.at ? ` · last on ${esc(new Date(d.at).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }))}` : ''}</p><div class="acts"><button class="mini go" data-x="again">Go again</button><button class="mini" data-x="map">${IC.pin}Map</button><button class="mini" data-x="photo" data-pk="${esc(d.k)}">📷 Add photo</button><span class="sp"></span><button class="mini" data-x="forget">${IC.x}Forget</button></div></li>`); }
+  setTimeout(() => { const b = $('#exList [data-x=photo]'); if (b) myPhoto(b.dataset.pk).then(x => { if (x && b.isConnected) { b.textContent = 'Remove photo'; b.dataset.has = '1'; } }); });
   $('#exList').innerHTML = cards.join('') || '<li class="hint" style="grid-column:1/-1">Tap ✓ Done at a stop and it gets stamped here. Every visit counts.</li>';
   hydratePhotos($('#exList'));
   // only stories of places still in your passport (older data could still hold forgotten ones)
@@ -1663,6 +1683,7 @@ $('#exList').onclick = e => {
   const x = e.target.closest('[data-x]'), el = e.target.closest('[data-k]'); if (!el) return;
   const k = +el.dataset.k, d = doneList()[k];
   if (x?.dataset.x === 'again') return goAgain(d);
+  if (x?.dataset.x === 'photo') return x.dataset.has ? removeMyPhoto(d.k, d.name) : pickMyPhoto(d.k);
   if (x?.dataset.x === 'map') return map.flyTo({ center: [d.lon, d.lat], zoom: 15, pitch: 50, duration: reduce ? 0 : 1200 });
   if (x?.dataset.x === 'forget') { const list = doneList(); list.splice(k, 1); saveDone(list); const was = forgetInTrips(d); S.exSel = -1; drawExplored(); return toast(`Forgot ${d.name}`, () => { const l = doneList(); l.splice(k, 0, d); saveDone(l); saveTrips(was); drawExplored(); }); }
   if (el.classList.contains('detail')) return;
@@ -2007,6 +2028,17 @@ const PH = new Map();   // key -> {url, credit, link} | null
 let idb = null;
 function photoDb() { return idb ||= new Promise(res => { try { const r = indexedDB.open('wander', 1); r.onupgradeneeded = () => r.result.createObjectStore('photos'); r.onsuccess = () => res(r.result); r.onerror = () => res(null); } catch { res(null); } }); }
 async function myPhoto(k) { const d = await photoDb(); if (!d) return null; return new Promise(res => { try { const q = d.transaction('photos').objectStore('photos').get(k); q.onsuccess = () => res(q.result || null); q.onerror = () => res(null); } catch { res(null); } }); }
+async function delMyPhoto(k) { const d = await photoDb(); if (d) await new Promise(res => { try { const tx = d.transaction('photos', 'readwrite'); tx.objectStore('photos').delete(k); tx.oncomplete = res; tx.onerror = res; } catch { res(); } }); PH.delete(k); }
+// add or remove your own photo for a place, from wherever its photo shows
+async function removeMyPhoto(k, name) {
+  const blob = await myPhoto(k); await delMyPhoto(k); drawList(); drawExplored();
+  toast(`Removed your photo of ${name}`, blob ? async () => { await saveMyPhoto(k, blob); PH.delete(k); drawList(); drawExplored(); } : null);
+}
+async function pickMyPhoto(k) {
+  const inp = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*' });
+  inp.onchange = async () => { const f = inp.files?.[0]; if (!f) return; const blob = await shrink(f); await saveMyPhoto(k, blob); PH.set(k, { url: URL.createObjectURL(blob), credit: 'Your photo', mine: true }); drawList(); drawExplored(); toast('Photo added'); };
+  inp.click();
+}
 async function saveMyPhoto(k, blob) { const d = await photoDb(); if (!d) return; await new Promise(res => { try { const tx = d.transaction('photos', 'readwrite'); tx.objectStore('photos').put(blob, k); tx.oncomplete = res; tx.onerror = res; } catch { res(); } }); }
 async function shrink(file, max = 900) {
   const img = await createImageBitmap(file).catch(() => null); if (!img) return file;
@@ -2109,7 +2141,7 @@ function drawList() {
   $('#list').innerHTML = cards.join('') + hint;
   hydratePhotos($('#list')); fillDetailPhoto();
 }
-async function fillDetailPhoto() { const el = $('#list .detail .phc'); if (!el) return; const v = await photoFor(S.spots[+el.dataset.i]); if (v && el.isConnected) el.innerHTML = `Photo: ${v.link ? `<a href="${esc(v.link)}" target="_blank" rel="noopener">${esc(v.credit)}</a>` : esc(v.credit)}`; }
+async function fillDetailPhoto() { const el = $('#list .detail .phc'); if (!el) return; const v = await photoFor(S.spots[+el.dataset.i]); if (v && el.isConnected) el.innerHTML = `Photo: ${v.link ? `<a href="${esc(v.link)}" target="_blank" rel="noopener">${esc(v.credit)}</a>` : esc(v.credit)}${v.mine ? ' · <button class="link" data-act="rmphoto">Remove</button>' : ''}`; }
 function select(i, scroll, fly) {
   S.sel = i;
   S.markers.forEach((m, k) => m.getElement().classList.toggle('on', k === i));
@@ -2127,6 +2159,7 @@ $('#list').addEventListener('click', e => {
   if (act === 'swap') return swap(i);
   if (act === 'skip') return skip(i);
   if (act === 'been') return toggleDone(i);
+  if (act === 'rmphoto') return removeMyPhoto(placeKey(S.spots[i]), S.spots[i].name);
   if (act === 'vote') return vote(i, e.target.closest('.vote'));
   if (act === 'fvote') return friendVote(i);
   if (act === 'clip') { const ex = el.querySelector('.clip'); if (ex) return ex.remove(); el.querySelector('.acts').insertAdjacentHTML('beforebegin', clipFrame(clip(S.spots[i].community.link))); return; }
