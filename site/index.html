@@ -120,7 +120,7 @@ body.gem #gemView{transform:none;opacity:1;pointer-events:auto}
 #custom{margin-top:8px}
 .srow{display:flex;align-items:center}
 .srow .sr{flex:1;min-width:0;padding-left:2px}
-.drag{flex:none;width:26px;height:44px;display:grid;place-items:center;color:var(--dim);cursor:grab;touch-action:none}
+.grip{flex:none;width:26px;height:44px;display:grid;place-items:center;color:var(--dim);cursor:grab;touch-action:none}
 .xbtn{flex:none;width:34px;height:34px;margin-right:4px;border-radius:50%;display:grid;place-items:center;color:var(--dim)}
 .xbtn:active{background:var(--fill2)}
 .stop.dragging{position:relative;z-index:3;background:var(--fill2);box-shadow:0 10px 30px rgba(0,0,0,.45);transition:none}
@@ -611,7 +611,7 @@ const F = { r: 10, mode: 'drive', vibes: ['scenic', 'nature'], diets: [], access
 try { const s = JSON.parse(localStorage.getItem('wander') || 'null'); if (s) Object.assign(F, { r: s.r || 10, mode: s.mode || 'drive', vibes: s.vibes?.length ? s.vibes : F.vibes, diets: s.diets || [], access: s.access || [], gems: s.gems !== false, mins: s.m || 120, sunset: !!s.sun }); } catch {}
 function saveF() { try { localStorage.setItem('wander', JSON.stringify({ r: F.r, mode: F.mode, vibes: F.vibes, gems: F.gems, diets: F.diets, access: F.access, m: F.mins, sun: F.sunset })); } catch {} }
 const DN = { halal: 'Halal', vegetarian: 'Vegetarian', vegan: 'Vegan', gluten_free: 'Gluten-free', kosher: 'Kosher' }, AN = { wheelchair: 'Wheelchair', dogs: 'Dogs OK', free: 'Free' };
-const VN = { scenic: 'Scenic', nature: 'Nature', beaches: 'Beaches', food: 'Food', culture: 'Culture' };
+const VN = { scenic: 'Scenery', nature: 'Nature', beaches: 'Beaches', food: 'Food', culture: 'Culture' };
 const MINS = [15, 30, 60, 120, 240, 480];
 const timeLabel = m => m >= 480 ? 'full day' : m >= 240 ? 'half day' : m >= 60 ? `${m / 60} h` : `${m} min`;
 function startTime() {
@@ -954,6 +954,11 @@ async function run(p, shuffle) {
   clearInterval(tick); scan(false);
   S.pool = data.pool || data.spots || []; S.skipped = new Set();
   if (S.must) { mustStop(S.must); S.must = null; }
+  const missing = p.vibes.filter(v => !S.pool.some(c => c.cat === v));
+  if (missing.length && S.pool.length) {
+    const what = missing.map(v => v === 'food' && p.diets.length ? `${p.diets.map(d => DN[d]).join(' / ').toLowerCase()} food` : (VN[v] === 'Scenery' ? 'scenic spots' : VN[v].toLowerCase() + ' spots')).join(' or ');
+    setTimeout(() => toast(`No ${what} found within ${p.r} km. Try a bigger area.`), 900);
+  }
   S.t0 = p.t0; S.budget = p.budget; S.wx = p.wx; S.sunset = p.wx?.sunset ?? null;
   S.endAtSunset = !!p.endAtSunset;
   if (S.endAtSunset && !(S.sunset > Date.now() + 15 * 60000)) { S.endAtSunset = false; toast('The sun has already set, so this plan doesn’t end at sunset'); }
@@ -995,7 +1000,7 @@ function reorder(from, to) {
 }
 // drag a stop by its handle; the others slide out of the way
 $('#list').addEventListener('pointerdown', e => {
-  const h = e.target.closest('.drag'); if (!h) return;
+  const h = e.target.closest('.grip'); if (!h) return;
   e.preventDefault(); e.stopPropagation();
   const li = h.closest('.stop'), list = $('#list'), items = [...list.querySelectorAll('.stop')], from = items.indexOf(li);
   const r0 = li.getBoundingClientRect(), y0 = e.clientY, mids = items.map(x => { const r = x.getBoundingClientRect(); return r.top + r.height / 2; });
@@ -1200,7 +1205,7 @@ function render() {
     const meta = [s.legMin != null && `${fmtMin(s.legMin)} ${S.mode === 'drive' ? 'drive' : 'trip'}`, s.stay && `${fmtMin(s.stay)} here`, s.wait ? `<b>${fmtMin(s.wait)} free before sunset</b>` : ''].filter(Boolean).join(' · ');
     const been = isDone(s);
     return `<li class="stop" data-i="${i}">
-     <div class="srow">${sp.length > 1 ? `<span class="drag" aria-label="Drag to reorder" title="Drag to reorder">${IC.grip}</span>` : '<span style="width:8px"></span>'}
+     <div class="srow">${sp.length > 1 ? `<span class="grip" aria-label="Drag to reorder" title="Drag to reorder">${IC.grip}</span>` : '<span style="width:8px"></span>'}
      <button class="sr" data-act="open"><span class="n${been ? ' done' : s.hidden ? ' g' : ''}">${been ? '✓' : i + 1}</span><span class="nm"><b>${esc(s.name)}</b><small>${first ? `<span class="t ${first[0]}">${esc(first[1])}</span>` : ''}${been ? '<span class="t been">Been here</span>' : ''}<span>${esc(s.facts || s.kind)}</span></small></span>${s.arrive ? `<span class="tm">${esc(fmtT(s.arrive))}</span>` : ''}</button>
      ${sp.length > 1 ? `<button class="xbtn" data-act="skip" aria-label="Remove ${esc(s.name)}">${IC.x}</button>` : ''}</div>
      <div class="more">
@@ -1226,7 +1231,7 @@ function select(i, scroll, fly) {
   sunRay(S.spots[i]); declutter();
 }
 $('#list').addEventListener('click', e => {
-  const li = e.target.closest('.stop'); if (!li || e.target.closest('a,.drag')) return;
+  const li = e.target.closest('.stop'); if (!li || e.target.closest('a,.grip')) return;
   const i = +li.dataset.i, act = e.target.closest('[data-act]')?.dataset.act;
   if (act === 'swap') return swap(i);
   if (act === 'skip') return skip(i);

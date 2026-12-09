@@ -53,7 +53,8 @@ assert.notEqual(tl[0].cat, 'food', 'a long day does not open with food at 10 am'
 assert.ok(tl.every((s, i) => !i || s.arrive >= tl[i - 1].leave), 'times increase');
 
 // 2 h with end at sunset: sunset spot last, the rest fits before it
-const gold = buildDay({ start, pool, t0: L('15:00'), budget: 120, sunset, endAtSunset: true });
+const gold = buildDay({ start, pool: pool.filter(c => ['scenic', 'food'].includes(c.cat)), t0: L('15:00'), budget: 120, sunset, endAtSunset: true });
+assert.ok(gold.tl.some(s => s.cat === 'food'), 'food covered before the sunset spot');
 const last = gold.tl[gold.tl.length - 1];
 assert.ok(last.sunsetStop && last.arrive >= sunset - 30 * 60000 && last.arrive <= sunset - 20 * 60000, 'ends at a sunset spot ~25 min before');
 assert.ok(gold.tl.length <= 3 && gold.t0 >= L('17:50'), 'a 2 h outing that ends at sunset starts about 2 h before it');
@@ -68,6 +69,14 @@ assert.equal(again.tl[0].id, 'look', 'a done place can still be suggested');
 const fixed = buildDay({ start, pool, t0: L('10:00'), budget: 240, sunset, fixed: [pool[11], pool[7], pool[4]] });
 assert.deepEqual(fixed.tl.map(s => s.id), ['museum', 'rest', 'park'], 'fixed order kept');
 assert.equal(dwell({ kind: 'Museum' }), 75);
+// every chosen interest gets a stop: food + culture, 2 h from 5:30 pm, museums score higher than food
+const fc = [mk('museum', 'Museum', -.01, .01, 'culture', 12), mk('hist', 'Historic site', -.012, .005, 'culture', 11), mk('sculp', 'Sculpture', -.005, -.01, 'culture', 10), mk('gal', 'Gallery', .004, .01, 'culture', 9.5), mk('rest', 'Restaurant', .006, .004, 'food', 6), mk('take', 'Takeaway', -.004, .006, 'food', 5)];
+const fcDay = buildDay({ start, pool: fc, t0: L('17:30'), budget: 120, sunset });
+assert.ok(fcDay.tl.some(s => s.cat === 'food') && fcDay.tl.some(s => s.cat === 'culture'), 'food and culture both covered: ' + fcDay.tl.map(s => s.id));
+assert.ok(fcDay.tl[fcDay.tl.length - 1].leave <= L('19:30') + 20 * 60000, 'and it still fits in about 2 h');
+// three interests in 1 h: one stop each
+const three = buildDay({ start, pool, t0: L('12:00'), budget: 60, sunset });
+assert.equal(new Set(three.tl.map(s => s.cat)).size >= 4, true, 'each interest covered in a short trip: ' + three.tl.map(s => s.cat));
 
 // links round-trip, including non-ASCII names
 const enc = encodePlan({ place: { name: 'Café Ōtautahi', lat: 1, lon: 2 }, spots: tl });

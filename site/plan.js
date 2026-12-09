@@ -70,12 +70,12 @@ export const dwell = c => DWELL[c.kind] || 30;
 export const SUNSET_KINDS = new Set(['Lookout', 'Jetty', 'Beach', 'Cliffs', 'Summit', 'Bay', 'Lighthouse']);
 
 // Arrival and leave times along an ordered route
-export function timeline(start, seq, mode, t0, anchorId = null, sunset = null) {
+export function timeline(start, seq, mode, t0, anchorId = null, sunset = null, maxStay = Infinity) {
   const L = legs(start, seq, mode); let t = t0;
   return L.map(s => {
     let arrive = t + s.legMin * 60000, wait = 0;
     if (s.id === anchorId && sunset) { const target = sunset - 25 * 60000; if (arrive < target) { wait = Math.round((target - arrive) / 60000); arrive = target; } }
-    const stay = dwell(s), leave = arrive + stay * 60000; t = leave;
+    const stay = Math.min(dwell(s), Math.max(15, maxStay)), leave = arrive + stay * 60000; t = leave;
     return { ...s, arrive, leave, stay, wait, sunsetStop: s.id === anchorId };
   });
 }
@@ -98,17 +98,21 @@ const clockMin = t => { const d = new Date(t); return d.getHours() * 60 + d.getM
 export const meal = t => { const m = clockMin(t); return m >= 420 && m < 600 ? 'breakfast' : m >= 690 && m < 870 ? 'lunch' : m >= 1050 && m < 1260 ? 'dinner' : null; };
 const MIN = 60000;
 
+// in a short outing, don't spend most of it in one place (a museum's usual 75 min in a 2 h trip)
+export const stayCap = (budget, n) => budget >= 480 ? Infinity : Math.max(15, Math.round(budget / Math.max(1, n) * 1.15));
 export function buildDay({ start, pool, mode = 'drive', t0 = Date.now(), budget = 120, sunset = null, endAtSunset = false, fixed = null, shuffle = false, done = null }) {
   const sunsetOK = !!(endAtSunset && sunset && sunset > t0 + 15 * MIN);
   if (fixed) {
     const last = fixed[fixed.length - 1], anchor = sunsetOK && last && SUNSET_KINDS.has(last.kind) ? last.id : null;
-    return { tl: timeline(start, fixed, mode, t0, anchor, sunset), t0 };
+    return { tl: timeline(start, fixed, mode, t0, anchor, sunset, stayCap(budget, fixed.length)), t0 };
   }
   if (!pool.length) return { tl: [], t0 };
   const isDone = c => !!done && done.has(placeKey(c));
   const jitter = new Map(pool.map(c => [c.id, shuffle ? Math.random() * 4 : 0]));
   const val = c => (c.score ?? 5) + jitter.get(c.id) - (isDone(c) ? 2.5 : 0);   // places you've been still show up, just less often
-  const n = maxStops(budget);
+  const catsAll = new Set(pool.map(c => c.cat));
+  const n = budget >= 60 ? Math.max(maxStops(budget), Math.min(catsAll.size, 5)) : maxStops(budget);
+  const cap = stayCap(budget, n);
 
   // short outing: the single best place within reach
   if (n === 1) {
@@ -130,26 +134,28 @@ export function buildDay({ start, pool, mode = 'drive', t0 = Date.now(), budget 
     for (const c of pool) if (SUNSET_KINDS.has(c.kind)) { const v = val(c) - legMin(start, c, mode) * .1; if (v > bv) { bv = v; anchor = c; } }
     if (anchor) { end = sunset + 15 * MIN; s0 = Math.max(t0, end - budget * MIN); }
   }
-  const cats = new Set(pool.map(c => c.cat)), mixed = cats.size > 1, slots = n - (anchor ? 1 : 0);
+  const cats = catsAll, mixed = cats.size > 1, slots = n - (anchor ? 1 : 0);
+  const uncovered = new Set(cats); if (anchor) uncovered.delete(anchor.cat);
   const seq = [], used = new Set(anchor ? [anchor.id] : []), kinds = {}, groups = {}, meals = new Set();
   let cur = start, t = s0, food = 0, snack = 0, lastFood = -1e15;
   const kindCap = mixed ? 1 : 2, groupCap = mixed ? (slots >= 6 ? 2 : 1) : 99;
   while (seq.length < slots) {
     let best = null, bv = -1e9;
+    const must = slots - seq.length <= uncovered.size;                                        // the remaining slots are needed for interests not yet covered
     for (const c of pool) {
-      if (used.has(c.id)) continue;
-      const lm = legMin(cur, c, mode), arrive = t + lm * MIN, leave = arrive + dwell(c) * MIN, g = group(c), last = seq[seq.length - 1];
+      if (used.has(c.id) || (must && !uncovered.has(c.cat))) continue;
+      const lm = legMin(cur, c, mode), arrive = t + lm * MIN, leave = arrive + Math.min(dwell(c), cap) * MIN, g = group(c), last = seq[seq.length - 1];
       if (anchor ? leave + legMin(c, anchor, mode) * MIN > sunset - 15 * MIN : leave > end + 10 * MIN) continue;
       if (sunset && OUTDOOR_CATS.has(c.cat) && arrive > sunset + 20 * MIN) continue;          // nothing outdoors after dark
       if ((kinds[c.kind] || 0) >= kindCap || (g !== 'food' && (groups[g] || 0) >= groupCap)) continue;
-      let v = val(c) - lm * .2;
-      if (last && group(last) === g) { if (mixed) continue; v -= 3; }                        // variety
+      let v = val(c) - lm * .2 + (uncovered.has(c.cat) ? 3 : 0);
+      if (last && group(last) === g) { if (mixed && !must) continue; v -= 3; }               // variety
       if (anchor && seq.length === slots - 1 && g === group(anchor)) v -= 5;                   // don't end on two lookouts
       if (g === 'food' && mixed) {
         const m = meal(arrive), isSnack = SNACK.has(c.kind), cm = clockMin(arrive);
         if (arrive - lastFood < 100 * MIN) continue;                                           // space meals out
         const ok = (m && !meals.has(m) && !isSnack) || (isSnack && !snack && cm >= 870 && cm < 1050 && seq.length > 0) || (!food && seq.length > 0 && slots - seq.length <= Math.ceil(slots / 2));
-        if (!ok) continue;
+        if (!ok && !must) continue;
         if (seq.length === 0 && slots > 2 && !m) continue;                                     // don't open a long day with food
         v += m && !meals.has(m) ? 4 : 1.5;
       }
@@ -159,11 +165,23 @@ export function buildDay({ start, pool, mode = 'drive', t0 = Date.now(), budget 
     const { c } = best; seq.push(c); used.add(c.id); kinds[c.kind] = (kinds[c.kind] || 0) + 1; groups[group(c)] = (groups[group(c)] || 0) + 1;
     if (c.cat === 'food') lastFood = best.leave;
     if (c.cat === 'food') { food++; if (SNACK.has(c.kind)) snack++; else { const m = meal(best.arrive); if (m) meals.add(m); } }
-    cur = c; t = best.leave;
+    cur = c; t = best.leave; uncovered.delete(c.cat);
+  }
+  // an interest that still has no stop (nothing fitted the time): add its best place anyway
+  for (const cat of uncovered) {
+    if (sunset && OUTDOOR_CATS.has(cat) && t > sunset + 10 * MIN) continue;               // not outdoors after dark, even to cover an interest
+    const c = pool.filter(x => x.cat === cat && !used.has(x.id)).sort((a, b) => (val(b) - km(cur, b) * .5) - (val(a) - km(cur, a) * .5))[0];
+    if (!c) continue;
+    const at = c.cat === 'food' && seq.length > 1 ? Math.ceil(seq.length / 2) : seq.length;
+    seq.splice(at, 0, c); used.add(c.id);
   }
   if (anchor) seq.push(anchor);
   if (!seq.length) seq.push(pool.slice().sort((a, b) => val(b) - val(a))[0]);
-  return { tl: timeline(start, seq, mode, s0, anchor?.id ?? null, sunset), t0: s0, anchor };
+  let tl = timeline(start, seq, mode, s0, anchor?.id ?? null, sunset, stayCap(budget, seq.length));
+  // extra stops for uncovered interests can push the sunset spot late: start earlier if there's time
+  const late = anchor ? tl[tl.length - 1].arrive - (sunset - 25 * MIN) : 0;
+  if (late > 0 && s0 > t0) { s0 = Math.max(t0, s0 - late); tl = timeline(start, seq, mode, s0, anchor.id, sunset, stayCap(budget, seq.length)); }
+  return { tl, t0: s0, anchor };
 }
 
 /* ---------------- plan links ---------------- */
