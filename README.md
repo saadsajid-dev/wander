@@ -16,7 +16,7 @@ Every coordinate comes straight from OpenStreetMap, so pins and links land on th
 
 ## How the app flows
 
-1. **Start**: a map, one search bar and four quick starts (the first changes with the time of day). Type a place, or describe your day ("sunset and halal food in Doonside") and the AI sets everything up.
+1. **Start**: tonight's sunset (or tomorrow's sunrise) near you, with the time, weather and a line on the map showing where the sun goes down; one tap plans your golden hour. Below it, six moods (Golden hour, Hidden, Eat, Rainy day, Outdoors, Surprise me) that each plan a whole day in one tap, and **Gems near you**: community spots pinned from TikTok and Instagram clips, which play inside the app. You can also type a place, or describe your day ("sunset and halal food in Doonside").
 2. **Plan**: four rows with smart defaults (When, Getting there, Into, More filters). Tap a row to change it in a focused panel; diets live inside Food. The search area shows on the map with a drag handle.
 3. **Results**: a sheet you drag between peek, half and full. Peek shows the summary and **Start in Google Maps**; half and full show a timeline. Tap a stop for details, Swap, Remove and Directions. Share and the ••• menu (Preview in 3D, Save, Add a hidden gem, Change the plan, New search) sit in the header.
 

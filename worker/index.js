@@ -165,7 +165,17 @@ async function communityElements(env, lat, lon, r) {
   const dLat = r / 110.57, dLon = r / (111.32 * Math.cos(lat * Math.PI / 180));
   const { results } = await d.prepare('SELECT id, name, type, lat, lon, link, note, votes FROM gems WHERE reports < 3 AND lat BETWEEN ? AND ? AND lon BETWEEN ? AND ? ORDER BY votes DESC LIMIT 60')
     .bind(lat - dLat, lat + dLat, lon - dLon, lon + dLon).all();
-  return results.map(g => ({ type: 'node', id: 'c' + g.id, lat: g.lat, lon: g.lon, tags: { ...(GEM_TYPES[g.type] || GEM_TYPES.other), name: g.name, description: g.note || '', _community: g.id, _votes: g.votes, _link: g.link || '' } }));
+  return results.map(g => ({ type: 'node', id: 'c' + g.id, lat: g.lat, lon: g.lon, tags: { ...(GEM_TYPES[g.type] || GEM_TYPES.other), name: g.name, description: g.note || '', _community: g.id, _votes: g.votes, _link: g.link || '', _type: g.type } }));
+}
+// TikTok share links (vm.tiktok.com/…) can't be embedded: follow the redirect once and keep the full video link
+async function canonicalLink(link) {
+  if (!/^https:\/\/((vm|vt)\.tiktok\.com\/|(www\.)?tiktok\.com\/t\/)/i.test(link)) return link;
+  try {
+    const r = await fetch(link, { redirect: 'manual', headers: { 'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)' } });
+    const loc = r.headers.get('location') || '';
+    if (/^https:\/\/(www\.|m\.)?tiktok\.com\/@[^/]+\/(video|photo)\/\d+/i.test(loc)) return loc.split('?')[0];
+  } catch {}
+  return link;
 }
 const who = (request, uid) => String(uid || '').slice(0, 40) || (request.headers.get('cf-connecting-ip') || 'anon');
 async function gemsApi(request, env, url) {
@@ -175,7 +185,7 @@ async function gemsApi(request, env, url) {
     const lat = +url.searchParams.get('lat'), lon = +url.searchParams.get('lon'), r = Math.min(40, +url.searchParams.get('r') || 10);
     if (!isFinite(lat) || !isFinite(lon)) return json({ ok: false, error: 'Missing location.' }, 400);
     const els = await communityElements(env, lat, lon, r);
-    return json({ ok: true, gems: els.map(e => ({ id: e.tags._community, name: e.tags.name, lat: e.lat, lon: e.lon, votes: e.tags._votes, link: e.tags._link })) });
+    return json({ ok: true, gems: els.map(e => ({ id: e.tags._community, name: e.tags.name, lat: e.lat, lon: e.lon, votes: e.tags._votes, link: e.tags._link, type: e.tags._type, note: e.tags.description || '' })) });
   }
   let b; try { b = await request.json(); } catch { return json({ ok: false, error: 'Bad request.' }, 400); }
   const ip = request.headers.get('cf-connecting-ip') || 'anon';
@@ -193,10 +203,11 @@ async function gemsApi(request, env, url) {
   if (name.length < 3) return json({ ok: false, error: 'Give the spot a name.' }, 400);
   if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return json({ ok: false, error: 'Missing location.' }, 400);
   if (link && !LINK_OK.test(link)) return json({ ok: false, error: 'Links must be TikTok, Instagram, YouTube, Facebook or Google Maps.' }, 400);
+  const full = link ? await canonicalLink(link) : '';
   const recent = await d.prepare('SELECT COUNT(*) AS n FROM gems WHERE ip = ? AND created > ?').bind(ip, Date.now() - 3600000).first();
   if ((recent?.n || 0) >= 5) return json({ ok: false, error: 'That’s a lot of spots for one hour. Try again later.' }, 429);
   const res = await d.prepare('INSERT INTO gems (name, type, lat, lon, link, note, author, ip, created) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
-    .bind(name, type, lat, lon, link || null, note || null, who(request, b.uid), ip, Date.now()).run();
+    .bind(name, type, lat, lon, full || null, note || null, who(request, b.uid), ip, Date.now()).run();
   return json({ ok: true, id: res.meta.last_row_id });
 }
 
