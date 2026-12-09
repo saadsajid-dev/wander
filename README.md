@@ -66,3 +66,17 @@ The site also works as plain static files (for example on GitHub Pages), with th
 ## Credits
 
 Map tiles by OpenFreeMap, © OpenMapTiles, data © OpenStreetMap contributors.
+
+
+## What's new
+
+- **Photos on every stop**: the place's Wikipedia image or a nearby Wikimedia Commons photo, Mapillary street-level photos if a `MAPILLARY_TOKEN` secret is set (free at mapillary.com/dashboard/developers), or your own photo once you've been.
+- **Today's side quest**: one place a day picked from your taste, open now and new to you, with a weekly streak.
+- **Loved it / Fine / Not again** after each Done: suggestions learn your taste. **Was it open?** reports (stored in D1) correct hours for everyone.
+- **Passport**: stamps for every place (2×, 3×…), a fog-of-war map that lifts around places you've been, % of your area explored, AI-written trip memories, and a monthly reel.
+- **Photo tips** at outdoor stops: which way to face, golden and blue hour, cloud cover.
+- **Plan with friends**: a shared link where friends vote ▲ on stops (D1).
+- **Living map**: tinted by the real sky (golden hour, blue hour, night, rain).
+- Installable (Add to Home Screen) and opens offline with your last plan.
+
+New D1 tables (`open_reports`, `plans`, `plan_votes`) are created automatically.
