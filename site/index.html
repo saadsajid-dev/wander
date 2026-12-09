@@ -90,6 +90,39 @@ body.loading #search,body.results #search,body.adding #search{opacity:0;pointer-
 #search.picking{box-shadow:0 0 0 2px var(--acc)}
 #sugg .ai b{color:var(--ink)}
 
+/* ---------- home: the map, a greeting, today's side quest and a floating dock ---------- */
+#start{position:fixed;inset:0;z-index:5;pointer-events:none;opacity:0;transition:opacity .35s}
+body.home #start{opacity:1}
+body.home #start .hhead2,body.home #start .hdock,body.home #start #hQuestBox>*{pointer-events:auto}
+.hscrim{position:absolute;left:0;right:0;pointer-events:none}
+.hscrim.top{top:0;height:calc(190px + var(--safe-t));background:linear-gradient(rgba(9,10,13,.78),rgba(9,10,13,0))}
+.hscrim.bot{bottom:0;height:calc(260px + var(--safe-b));background:linear-gradient(rgba(9,10,13,0),rgba(9,10,13,.72))}
+.hhead2{position:absolute;top:calc(76px + var(--safe-t));left:20px;right:20px;text-shadow:0 1px 10px rgba(0,0,0,.65)}
+.hhead2 .brand{font-size:24px}
+.hsub{margin:6px 0 0;font-size:14px;color:#d6d9de}
+.hsub b{color:#fff;font-weight:600}
+.hsub .link{font-size:14px;padding:0 2px;text-shadow:none}
+.hhead2 .hintline{margin-top:10px}
+body.home .hhead2,body.home .hdock,body.home #hQuestBox>*{animation:rise .55s var(--spring) both}
+body.home .hdock{animation-delay:.08s}body.home #hQuestBox>*{animation-delay:.16s}
+.hdock{position:absolute;left:12px;right:12px;bottom:calc(14px + var(--safe-b));height:78px;border-radius:30px;display:grid;grid-template-columns:repeat(5,1fr);align-items:end;padding:0 4px 9px;max-width:520px;margin:0 auto}
+.dk{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;color:#c9ccd2;padding:0;background:none}
+.dk .ic{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.07);color:var(--c,#fff);transition:transform .15s,background .2s}
+.dk:active .ic{transform:scale(.9)}
+.dk .cnt{position:absolute;top:-4px;left:calc(50% + 10px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--c,var(--acc));color:#111;font-size:10.5px;font-weight:800;display:grid;place-items:center}
+.dk.go{color:#fff}
+.dk.go .orb{width:68px;height:68px;margin-top:-40px;border-radius:50%;position:relative;box-shadow:0 0 0 5px #0d0e12,0 0 28px rgba(255,140,60,.55);background:#0d0e12}
+.dk.go .orb canvas{width:100%;height:100%;display:block;border-radius:50%}
+.dk.go:active .orb{transform:scale(.94)}
+.hquest{position:absolute;left:12px;right:12px;bottom:calc(124px + var(--safe-b));max-width:520px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:9px 40px 9px 9px;border-radius:22px;text-align:left;color:var(--ink)}
+.hquest .ph{flex:none;width:60px;height:60px;border-radius:15px;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 70%,#fff 0%),#2a1c22 75%) center/cover}
+.hquest .qt{min-width:0;flex:1}
+.hquest .hqk{display:block;font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.hquest.did .hqk{color:var(--ok)}
+.hquest b{display:block;font-family:var(--disp);font-size:17px;font-weight:700;margin:2px 0 1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hquest small{display:block;font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hquest .qx{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:var(--mut);background:rgba(255,255,255,.06);font-size:15px}
+@media(min-width:900px){.hdock,.hquest{left:24px;right:auto;width:420px;margin:0}.hhead2{left:28px}}
 /* ---------- bottom sheets ---------- */
 .sheet{position:fixed;z-index:5;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;border-radius:26px 26px 0 0;padding:6px 16px calc(16px + var(--safe-b));transition:transform .55s var(--spring),opacity .3s;transform:translateY(calc(100% + 20px));opacity:0;pointer-events:none}
 .grab{display:block;width:calc(100% + 32px);height:26px;margin:-6px -16px 0;position:relative;cursor:grab;touch-action:none}
@@ -100,7 +133,7 @@ body.loading #search,body.results #search,body.adding #search{opacity:0;pointer-
 .grab::before{content:"";position:absolute;left:50%;top:10px;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:rgba(255,255,255,.28);transition:background .2s,width .25s var(--spring),margin .25s var(--spring)}
 .sheet.sdrag .grab::before,.grab:hover::before{background:rgba(255,255,255,.5)}
 .sheet.peek .grab::before{width:46px;margin-left:-23px}
-body.home #start,body.plan #plan,body.results #results{transform:none;opacity:1;pointer-events:auto}
+body.plan #plan,body.results #results{transform:none;opacity:1;pointer-events:auto}
 @media(min-width:900px){
  #search,#sugg{left:24px;right:auto;width:400px;margin:0}
  .sheet{left:24px;right:auto;bottom:24px;width:400px;margin:0;border-radius:26px;padding-bottom:16px}
@@ -641,14 +674,15 @@ body.adding #results,body.adding #top{opacity:0!important;pointer-events:none!im
 <div id="sugg" class="glass hidden" role="listbox"></div>
 
 <!-- 1 · start -->
-<section id="start" class="sheet glass" aria-label="Start">
- <div class="grab" aria-hidden="true"></div>
- <div class="hhead"><button class="brand" id="brandBtn" aria-label="Replay the Wander intro">wander<i></i></button></div>
- <p class="hk" id="hGreet">Hello</p>
- <h2 class="q">Where to today?</h2>
- <p class="hnear hidden" id="tnNear">Near <b id="tnPlace"></b> · <button class="link" id="tnChange">Change</button></p>
- <div class="htiles" id="hTiles"></div>
- <p class="hintline hidden" id="needPlace"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Now pick where you’re starting, above</p>
+<section id="start" aria-label="Home">
+ <div class="hscrim top" aria-hidden="true"></div><div class="hscrim bot" aria-hidden="true"></div>
+ <div class="hhead2">
+  <button class="brand" id="brandBtn" aria-label="Replay the Wander intro">wander<i></i></button>
+  <p class="hsub"><span id="hGreet">Hello</span><span class="hidden" id="tnNear"> · near <b id="tnPlace"></b> · <button class="link" id="tnChange">Change</button></span></p>
+  <p class="hintline hidden" id="needPlace"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Now pick where you’re starting, above</p>
+ </div>
+ <div id="hQuestBox"></div>
+ <nav class="hdock glass" id="hTiles" aria-label="Explore"></nav>
 </section>
 
 <section id="gemView" class="sheet glass" aria-label="Hidden gem">
@@ -978,7 +1012,7 @@ function toast(msg, undo) {
   if (undo) { const u = Object.assign(document.createElement('button'), { className: 'undo', textContent: 'Undo' }); u.onclick = () => { t.classList.remove('show'); undo(); }; t.append(u); }
   t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), undo ? 4500 : 2600);
 }
-function setState(st) { resetSheets(); const keep = ['editing', 'clear', 'rating', 'intro'].filter(c => document.body.classList.contains(c) && st !== 'results').concat([...document.body.classList].filter(c => c.startsWith('ph-'))); document.body.className = st; keep.forEach(c => document.body.classList.add(c)); guardHistory(); }
+function setState(st) { resetSheets(); const keep = ['editing', 'clear', 'rating', 'intro'].filter(c => document.body.classList.contains(c) && st !== 'results').concat([...document.body.classList].filter(c => c.startsWith('ph-'))); document.body.className = st; keep.forEach(c => document.body.classList.add(c)); guardHistory(); if (st === 'home') setTimeout(dockOrb, 0); }
 // the phone's Back gesture (and Escape) steps back one screen, like the on-screen back buttons; from home it leaves as normal
 function guardHistory() { if (!document.body.classList.contains('home') && !history.state?.w) try { history.pushState({ w: 1 }, '', location.href); } catch {} }
 function goBack() {
@@ -1418,25 +1452,35 @@ function startQuest() {
   loadPlan({ place: { name: HOME.name, lat: HOME.lat, lon: HOME.lon }, r: F.r, mode: F.mode, diets: [], access: [], t0: Date.now(), sunset: null, wx: null, spots: day.tl });
   setTimeout(() => startTrip($('#startNav')), 900);
 }
+// the Explore button is the app's own sunset ring, gently alive while you're on the home screen
+let dockRing = null, dockRAF = 0;
+function dockOrb() {
+  const cv = $('#orbDock'); if (!cv) return;
+  dockRing ||= ringSetup('a1', 136);
+  const g = cv.getContext('2d');
+  const paint = now => { if (!cv.isConnected) { dockRAF = 0; return; } ringFrame(dockRing, now); g.clearRect(0, 0, 136, 136); ringComposite(g, 68, 68, 150, dockRing); dockRAF = reduce || !document.body.classList.contains('home') ? 0 : requestAnimationFrame(paint); };
+  cancelAnimationFrame(dockRAF); paint(performance.now());
+}
 function drawTonight() {
   const L = LIGHT.at === HOME ? LIGHT : {}, now = Date.now(), h = new Date().getHours(), x = tally();
   $('#hGreet').textContent = h < 5 ? 'Up late?' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
   $('#tnNear').classList.toggle('hidden', !HOME); if (HOME) $('#tnPlace').textContent = HOME.name;
   const sunUp = L.t && L.kind === 'sunset' && L.t > now + 10 * 60000;
-  const t = (k, c, icon, title, sub, extra = '') => `<button class="htile${k === 'explore' ? ' wide' : ''}" data-k="${k}" style="--c:${c}"><span class="hi"><svg width="${k === 'explore' ? 22 : 18}" height="${k === 'explore' ? 22 : 18}" viewBox="0 0 24 24" aria-hidden="true">${icon}</svg></span>${k === 'explore' ? `<span><b>${title}</b><small>${sub}</small></span>` : `<b>${title}</b><small id="ht-${k}">${sub}</small>`}${extra}</button>`;
-  const tiles = [t('explore', 'var(--acc)', HI.go, 'Start exploring', HOME ? `Around ${esc(HOME.name)}: pick your time and interests` : 'Around you: pick your time and interests')];
-  const st = streak();
-  if (questFresh()) { const q = QUEST.spot, did = doneList().some(d => d.k === placeKey(q) && d.at > new Date().setHours(0, 0, 0, 0)); tiles.push(`<button class="htile quest${did ? ' did' : ''}" data-k="quest" style="--c:${CATC[q.cat] || 'var(--acc)'}"><span class="ph" data-qph></span><span class="qk">${did ? '✓ Side quest done' : 'Today’s side quest'}${st ? ` · 🔥 ${st} wk` : ''}</span><b>${esc(q.name)}</b><small>${esc(q.kind)} · ${QUEST.min ? fmtMin(QUEST.min) + ' away' : 'nearby'}${did ? ' · new one tomorrow' : ''}</small></button>`); }
-  else if (HOME) { loadQuest(); }
-  if (sunUp) tiles.push(t('sunset', '#ffc53d', HI.sun, `Sunset ${esc(fmtT(L.t))}`, `in ${fmtIn(L.t - now)} · find a spot facing it`));
-  tiles.push(t('been', '#34d399', HI.been, 'Been there', x.n ? `${x.n} place${x.n === 1 ? '' : 's'} · ${x.visits} visit${x.visits === 1 ? '' : 's'}` : 'Places you tick off show up here', x.n ? `<span class="cnt">${x.n}</span>` : ''));
-  if (S.gemsOn && FEED.length) tiles.push(t('gems', '#c084fc', HI.gem, 'Hidden gems', `${FEED.length} near you, from TikTok and Instagram`, `<span class="cnt">${FEED.length}</span>`));
-  const saved = savedList().length; if (saved) tiles.push(t('saved', '#60a5fa', HI.saved, 'Saved days', `${saved} saved plan${saved === 1 ? '' : 's'}`));
-  tiles.push(t('surprise', '#a3a8b1', HI.dice, 'Surprise me', '2 hours, a mix of everything'));
-  $('#hTiles').innerHTML = tiles.join('');
-  sunHint(); questPhoto();
+  // the dock: Been there and Gems on the left, Explore raised in the middle, Sunset and Surprise on the right
+  const dk = (k, c, icon, label, cnt = '') => `<button class="dk" data-k="${k}" style="--c:${c}" aria-label="${esc(label)}"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">${icon}</svg></span>${cnt ? `<span class="cnt">${cnt}</span>` : ''}<span>${esc(label)}</span></button>`;
+  const gemsN = S.gemsOn ? FEED.length : 0;
+  $('#hTiles').innerHTML = dk('been', '#34d399', HI.been, 'Been there', x.n || '') + dk('gems', '#c084fc', HI.gem, 'Gems', gemsN || '')
+    + `<button class="dk go" data-k="explore" aria-label="Start exploring${HOME ? ' around ' + esc(HOME.name) : ''}"><span class="orb"><canvas id="orbDock" width="136" height="136"></canvas></span><span>Explore</span></button>`
+    + dk('sunset', '#ffc53d', HI.sun, 'Sunset', sunUp ? fmtT(L.t).replace(/\s?(am|pm)$/i, '') : '') + dk('surprise', '#a3a8b1', HI.dice, 'Surprise');
+  dockOrb();
+  // today's side quest floats above the dock, and can be put away for the day
+  const st = streak(), hidQ = (() => { try { return localStorage.getItem('wander-quest-hide') === new Date().toDateString(); } catch { return false; } })();
+  if (questFresh() && !hidQ) { const q = QUEST.spot, did = doneList().some(d => d.k === placeKey(q) && d.at > new Date().setHours(0, 0, 0, 0)); $('#hQuestBox').innerHTML = `<button class="hquest glass${did ? ' did' : ''}" data-k="quest" style="--c:${CATC[q.cat] || 'var(--acc)'}"><span class="ph" data-qph></span><span class="qt"><span class="hqk">${did ? '✓ Side quest done' : 'Today’s side quest'}${st ? ` · 🔥 ${st} wk` : ''}</span><b>${esc(q.name)}</b><small>${esc(q.kind)} · ${QUEST.min ? fmtMin(QUEST.min) + ' away' : 'nearby'}${did ? ' · new one tomorrow' : ''}</small></span><span class="qx" data-qx role="button" aria-label="Hide today’s side quest">×</span></button>`; }
+  else { $('#hQuestBox').innerHTML = ''; if (HOME && !questFresh()) loadQuest(); }
+  questPhoto();
 }
-async function questPhoto() { const el = $('[data-qph]'); if (!el || !QUEST) return; const v = await photoFor(QUEST.spot); if (v && el.isConnected) { el.style.backgroundImage = `url("${v.url}")`; el.closest('.htile').classList.add('has-ph'); } }
+async function questPhoto() { const el = $('[data-qph]'); if (!el || !QUEST) return; const v = await photoFor(QUEST.spot); if (v && el.isConnected) { el.style.backgroundImage = `url("${v.url}")`; el.closest('.htile,.hquest')?.classList.add('has-ph'); } }
+$('#hQuestBox').onclick = e => { if (e.target.closest('[data-qx]')) { e.stopPropagation(); try { localStorage.setItem('wander-quest-hide', new Date().toDateString()); } catch {} $('#hQuestBox').innerHTML = ''; return toast('Side quest hidden for today', () => { try { localStorage.removeItem('wander-quest-hide'); } catch {} drawTonight(); }); } $('#hTiles').onclick(e); };
 $('#hTiles').onclick = e => {
   const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k;
   if (k === 'quest') return b.classList.contains('did') ? openExplored() : startQuest();
@@ -1463,7 +1507,7 @@ function homeSun() {
   src.setData({ type: 'Feature', geometry: { type: 'LineString', coordinates: [[HOME.lon, HOME.lat], end] } });
   sunMk = new maplibregl.Marker({ element: sunEl(`${LIGHT.kind === 'sunset' ? 'Sunset' : 'Sunrise'} ${fmtT(LIGHT.t)}`) }).setLngLat(end).addTo(map);
 }
-function homePad() { return innerWidth >= 900 ? { left: 450, top: 40, right: 40, bottom: 40 } : { top: 70, left: 20, right: 20, bottom: Math.min(innerHeight * .62, ($('#start').offsetHeight || 420) + 10) }; }
+function homePad() { return innerWidth >= 900 ? { left: 450, top: 120, right: 40, bottom: 40 } : { top: 150, left: 20, right: 20, bottom: $('#hQuestBox').childElementCount ? 210 : 120 }; }
 // tap a visited dot on the map: its passport badge drops in
 function showBadge(key) {
   const list = doneList(), k = list.findIndex(d => d.k === key), d = list[k]; if (!d) return;
@@ -1938,7 +1982,7 @@ function setDetent(d, refit = true) {
 // Every bottom sheet's handle really drags. The sheet follows the finger; you can also pull from anywhere on it
 // once its content is scrolled to the top. Home, the planner and "add a gem" tuck down to a peek so the map is free
 // (tap the handle or pull up to bring them back); the other sheets close on a pull down, like the Back button.
-const PEEKS = { start: '#start .q', plan: '#plan .whead', add: '#add h3' };
+const PEEKS = { plan: '#plan .whead', add: '#add h3' };
 let sheetMoved = 0;
 function peekY(sh) { const el = sh.querySelector(PEEKS[sh.id]); const vis = el ? el.offsetTop + el.offsetHeight + 14 : 96; return Math.max(0, sh.offsetHeight - vis); }
 function setPeek(sh, on) { sh.classList.toggle('peek', on); sh.style.transform = on ? `translateY(${peekY(sh)}px)` : ''; }
