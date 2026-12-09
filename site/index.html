@@ -104,6 +104,48 @@ body.gem #gemView{transform:none;opacity:1;pointer-events:auto}
 #gemView .why{margin:4px 2px 0}
 .gvMeta{margin:0 2px;color:var(--mut);font-size:14px}
 .hero{padding:4px 2px 14px}
+#plan .row1{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -16px;padding:0 16px 2px}
+#plan .row1::-webkit-scrollbar{display:none}
+#plan .row1 .chip{flex:none;white-space:nowrap}
+#plan .lab{margin:4px 2px 8px}
+#plan #dietBox{margin-top:10px}
+#plan #dietBox .lab{margin-top:0}
+.sw{border-radius:16px;background:var(--fill);margin-top:14px}
+.sw .ic{background:rgba(255,197,61,.16)!important;color:var(--gold)!important}
+.switch{flex:none;width:44px;height:26px;border-radius:999px;background:var(--fill2);position:relative;transition:background .2s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:transform .2s var(--ease)}
+.sw[aria-checked=true] .switch{background:var(--gold)}
+.sw[aria-checked=true] .switch::after{transform:translateX(18px)}
+.sw:disabled{opacity:.55}
+#custom{margin-top:8px}
+.srow{display:flex;align-items:center}
+.srow .sr{flex:1;min-width:0;padding-left:2px}
+.drag{flex:none;width:26px;height:44px;display:grid;place-items:center;color:var(--dim);cursor:grab;touch-action:none}
+.xbtn{flex:none;width:34px;height:34px;margin-right:4px;border-radius:50%;display:grid;place-items:center;color:var(--dim)}
+.xbtn:active{background:var(--fill2)}
+.stop.dragging{position:relative;z-index:3;background:var(--fill2);box-shadow:0 10px 30px rgba(0,0,0,.45);transition:none}
+#list.sorting .stop:not(.dragging){transition:transform .18s var(--ease)}
+.n.done{background:var(--ok);color:#06281b}
+.t.been{background:transparent;color:var(--ok);padding-left:0}
+.mini{white-space:nowrap}
+.mini.been{background:rgba(52,211,153,.15);color:var(--ok)}
+.mini.been.on{background:var(--ok);color:#06281b}
+#exploredRow{border-radius:16px;background:var(--fill);margin-bottom:16px}
+#exploredRow .ic{background:rgba(52,211,153,.16);color:var(--ok)}
+#explored{z-index:7;max-height:86vh;overflow-y:auto}
+body.explored #explored{transform:none;opacity:1;pointer-events:auto}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 16px}
+.stat{padding:12px;border-radius:16px;background:var(--fill)}
+.stat b{display:block;font-size:26px;font-weight:700;letter-spacing:-.02em}
+.stat small{color:var(--mut);font-size:12.5px}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.badge{font-size:12.5px;font-weight:600;padding:6px 10px;border-radius:999px;background:rgba(255,197,61,.16);color:var(--gold)}
+.badge.next{background:var(--fill);color:var(--mut)}
+.done-list{list-style:none;margin:0;padding:0}
+.done-list li{display:flex;align-items:center;gap:10px;padding:10px 4px;border-top:1px solid var(--line)}
+.done-list li b{flex:1;min-width:0;font-weight:600;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.done-list li small{color:var(--mut);font-size:12.5px;flex:none}
+.dmk{width:12px;height:12px;border-radius:50%;background:var(--ok);border:2px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.4)}
 .hero h1{font-size:28px;font-weight:700}
 .hero h1 em{font-style:normal;color:var(--acc)}
 .hero p{margin:6px 0 0;color:var(--mut)}
@@ -275,6 +317,7 @@ body.adding #results,body.adding #top{opacity:0!important;pointer-events:none!im
 #gErr{margin:8px 2px 0;font-size:13px;color:#ff9b8a}#gErr:empty{display:none}
 #toast{position:fixed;z-index:10;left:50%;top:calc(72px + var(--safe-t));transform:translate(-50%,-160%);padding:10px 16px;border-radius:999px;font-size:14px;font-weight:500;transition:transform .35s var(--ease);max-width:calc(100% - 32px);text-align:center}
 #toast.show{transform:translate(-50%,0)}
+#toast .undo{margin-left:12px;font-weight:700;color:var(--acc);font-size:14px}
 #toast:not(.show){opacity:0;pointer-events:none;visibility:hidden}
 </style>
 </head>
@@ -296,11 +339,10 @@ body.adding #results,body.adding #top{opacity:0!important;pointer-events:none!im
   <p class="tn-k" id="tnK">Sunset tonight</p>
   <h1 class="tn-t sm" id="tnT">Catch the best light near you</h1>
   <p class="tn-s" id="tnS">Wander builds your day so it ends at a lookout right on sunset.</p>
-  <button class="cta" id="tnGo">Plan tonight’s sunset</button>
+  <button class="cta" id="tnGo">Find my sunset spot</button>
   <p class="tn-near hidden" id="tnNear">Near <b id="tnPlace"></b> · <button class="link" id="tnChange">Change</button></p>
  </div>
- <p class="sec">Or pick a mood</p>
- <div class="moods" id="moods"></div>
+ <button class="prow hidden" id="exploredRow"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>Explored</b><span id="exTxt"></span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
  <div id="gemsWrap" class="hidden"><p class="sec">Gems near you <small>· pinned from TikTok and Instagram</small></p><div class="gemfeed" id="gemFeed"></div></div>
  <p class="hintline hidden" id="needPlace"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Now pick where you’re starting, above</p>
 </section>
@@ -314,19 +356,36 @@ body.adding #results,body.adding #top{opacity:0!important;pointer-events:none!im
  <div class="rbtns"><a class="vbtn" id="gvDir" target="_blank" rel="noopener">Directions</a><button class="cta" id="gvPlan">Plan a day with it</button></div>
 </section>
 
+<section id="explored" class="sheet glass" aria-label="Places you’ve explored">
+ <div class="grab" aria-hidden="true"></div>
+ <div class="ptitle"><h2>Explored</h2><button class="ibtn" id="exClose" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
+ <div class="stats" id="exStats"></div>
+ <div class="badges" id="exBadges"></div>
+ <ul class="done-list" id="exList"></ul>
+</section>
+
 <!-- 2 · plan -->
 <section id="plan" class="sheet glass" aria-label="Plan your day">
  <div class="grab" aria-hidden="true"></div>
  <div class="ptitle"><h2 id="pName">—</h2><button class="link" id="changePlace">Change</button></div>
- <div class="mchips" id="pMoods"></div>
- <button class="prow" id="custom"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><b>Your own mix</b><span id="sAll"></span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
+ <p class="lab"><span>How long have you got?</span></p>
+ <div class="chips row1" id="mins"><button class="chip" data-min="15">15 min</button><button class="chip" data-min="30">30 min</button><button class="chip" data-min="60">1 h</button><button class="chip" data-min="120">2 h</button><button class="chip" data-min="240">Half day</button><button class="chip" data-min="480">Full day</button></div>
+ <p class="lab" style="margin-top:14px"><span>What are you into?</span></p>
+ <div class="chips row1" id="vibes">
+   <button class="chip" data-v="scenic" aria-pressed="true">Scenery</button><button class="chip" data-v="nature" aria-pressed="true">Nature</button><button class="chip" data-v="beaches" aria-pressed="false">Beaches</button><button class="chip" data-v="food" aria-pressed="false">Food</button><button class="chip" data-v="culture" aria-pressed="false">Culture</button>
+  </div>
+  <div id="dietBox" class="hidden">
+   <p class="lab"><span>Food must be</span></p>
+   <div class="chips row1" id="diets"><button class="chip diet" data-d="halal" aria-pressed="false">Halal</button><button class="chip diet" data-d="vegetarian" aria-pressed="false">Vegetarian</button><button class="chip diet" data-d="vegan" aria-pressed="false">Vegan</button><button class="chip diet" data-d="gluten_free" aria-pressed="false">Gluten-free</button><button class="chip diet" data-d="kosher" aria-pressed="false">Kosher</button></div>
+  </div>
+ <button class="prow sw" id="sunRow" role="switch" aria-checked="false"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18h16M7 14a5 5 0 0110 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 3v5M9 6l3 3 3-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>End at sunset</b><span id="sunTxt"></span><i class="switch"></i></button>
+ <button class="prow" id="custom"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><b>More options</b><span id="sAll"></span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
  <div class="rows">
   <button class="prow" data-ed="when"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><b>When</b><span id="sWhen"></span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
   <button class="prow" data-ed="where"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16l1.5-5.5A2 2 0 018.4 9h7.2a2 2 0 011.9 1.5L19 16v3h-2v-1.5H7V19H5z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg></span><b>Getting there</b><span id="sWhere"></span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
-  <button class="prow" data-ed="into"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.1 6.2L20.5 11l-6.4 1.8L12 19l-2.1-6.2L3.5 11l6.4-1.8z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/></svg></span><b>Into</b><span id="sInto"></span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
   <button class="prow" data-ed="more"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="2"/></svg></span><b>More filters</b><span id="sMore"></span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
  </div>
- <button class="cta" id="go">Plan my day</button>
+ <button class="cta" id="go">Find places</button>
  <p id="err" role="alert"></p>
 </section>
 
@@ -339,8 +398,6 @@ body.adding #results,body.adding #top{opacity:0!important;pointer-events:none!im
   <div class="seg" id="day"><button data-day="0" aria-pressed="true">Today</button><button data-day="1" aria-pressed="false">Tomorrow</button></div>
   <p class="lab"><span>Start at</span><button class="link" id="nowBtn" style="padding:0">Now</button></p>
   <input type="time" id="start" class="timein" aria-label="Start time">
-  <p class="lab"><span>How long</span></p>
-  <div class="seg" id="hours"><button data-h="2" aria-pressed="false">2 h</button><button data-h="4" aria-pressed="true">4 h</button><button data-h="6" aria-pressed="false">6 h</button><button data-h="10" aria-pressed="false">All day</button></div>
  </div>
  <div class="ed" data-ed="where">
   <h3>Getting there</h3>
@@ -348,16 +405,6 @@ body.adding #results,body.adding #top{opacity:0!important;pointer-events:none!im
   <p class="lab"><span>Search within</span><b id="rv">10 km</b></p>
   <input type="range" id="r" min="1" max="40" value="10" aria-label="Radius in kilometres">
   <p class="note">You can also drag the handle on the map.</p>
- </div>
- <div class="ed" data-ed="into">
-  <h3>What are you into?</h3>
-  <div class="chips" id="vibes">
-   <button class="chip" data-v="scenic" aria-pressed="true">Scenic</button><button class="chip" data-v="nature" aria-pressed="true">Nature</button><button class="chip" data-v="beaches" aria-pressed="false">Beaches</button><button class="chip" data-v="food" aria-pressed="false">Food</button><button class="chip" data-v="culture" aria-pressed="false">Culture</button>
-  </div>
-  <div id="dietBox" class="hidden">
-   <p class="lab"><span>Food must be</span></p>
-   <div class="chips" id="diets"><button class="chip diet" data-d="halal" aria-pressed="false">Halal</button><button class="chip diet" data-d="vegetarian" aria-pressed="false">Vegetarian</button><button class="chip diet" data-d="vegan" aria-pressed="false">Vegan</button><button class="chip diet" data-d="gluten_free" aria-pressed="false">Gluten-free</button><button class="chip diet" data-d="kosher" aria-pressed="false">Kosher</button></div>
-  </div>
  </div>
  <div class="ed" data-ed="more">
   <h3>More filters</h3>
@@ -409,6 +456,7 @@ body.adding #results,body.adding #top{opacity:0!important;pointer-events:none!im
  <button data-m="save"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Save this day</button>
  <button data-m="gem" class="hidden" id="mGem"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Add a hidden gem</button>
  <button data-m="edit"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Change the plan</button>
+ <button data-m="explored"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Places you’ve explored</button>
  <button data-m="new"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>New search</button>
 </div>
 
@@ -432,7 +480,7 @@ body.adding #results,body.adding #top{opacity:0!important;pointer-events:none!im
 <script src="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script>
 <script type="module">
 import { overpassQuery, candidates, pick, route, blurb, km, facts } from './spots.js';
-import { getWeather, weatherFor, buildDay, sunAzimuth, parseDirection, angleDiff, SUNSET_KINDS, encodePlan, decodePlan } from './plan.js';
+import { placeKey, getWeather, weatherFor, buildDay, sunAzimuth, parseDirection, angleDiff, SUNSET_KINDS, encodePlan, decodePlan } from './plan.js';
 import { storyImage } from './share.js';
 import { recordTour, videoSupported } from './video.js';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
@@ -531,7 +579,11 @@ const fmtT = t => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: 
 const pad = n => String(n).padStart(2, '0');
 const err = s => $('#err').textContent = s || '';
 let toastT;
-function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2600); }
+function toast(msg, undo) {
+  const t = $('#toast'); t.textContent = msg;
+  if (undo) { const u = Object.assign(document.createElement('button'), { className: 'undo', textContent: 'Undo' }); u.onclick = () => { t.classList.remove('show'); undo(); }; t.append(u); }
+  t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), undo ? 4500 : 2600);
+}
 function setState(st) { const keep = ['editing', 'clear'].filter(c => document.body.classList.contains(c) && st !== 'results'); document.body.className = st; keep.forEach(c => document.body.classList.add(c)); }
 
 /* ---------------- server ---------------- */
@@ -555,32 +607,33 @@ async function reverse(lat, lon) { try { return (await api(`/api/geo?lat=${lat}&
 
 /* ---------------- the plan's settings (smart defaults, remembered) ---------------- */
 function defaultStart() { const d = new Date(Date.now() + 15 * 60000); d.setMinutes(Math.ceil(d.getMinutes() / 15) * 15, 0, 0); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; }
-const F = { r: 10, mode: 'drive', vibes: ['scenic', 'nature'], diets: [], access: [], gems: true, day: 0, start: null, hours: 4, extra: '' };
-try { const s = JSON.parse(localStorage.getItem('wander') || 'null'); if (s) Object.assign(F, { r: s.r || 10, mode: s.mode || 'drive', vibes: s.vibes?.length ? s.vibes : F.vibes, diets: s.diets || [], access: s.access || [], gems: s.gems !== false, hours: s.h || 4 }); } catch {}
-function saveF() { try { localStorage.setItem('wander', JSON.stringify({ r: F.r, mode: F.mode, vibes: F.vibes, gems: F.gems, diets: F.diets, access: F.access, h: F.hours })); } catch {} }
+const F = { r: 10, mode: 'drive', vibes: ['scenic', 'nature'], diets: [], access: [], gems: true, day: 0, start: null, mins: 120, sunset: false, extra: '' };
+try { const s = JSON.parse(localStorage.getItem('wander') || 'null'); if (s) Object.assign(F, { r: s.r || 10, mode: s.mode || 'drive', vibes: s.vibes?.length ? s.vibes : F.vibes, diets: s.diets || [], access: s.access || [], gems: s.gems !== false, mins: s.m || 120, sunset: !!s.sun }); } catch {}
+function saveF() { try { localStorage.setItem('wander', JSON.stringify({ r: F.r, mode: F.mode, vibes: F.vibes, gems: F.gems, diets: F.diets, access: F.access, m: F.mins, sun: F.sunset })); } catch {} }
 const DN = { halal: 'Halal', vegetarian: 'Vegetarian', vegan: 'Vegan', gluten_free: 'Gluten-free', kosher: 'Kosher' }, AN = { wheelchair: 'Wheelchair', dogs: 'Dogs OK', free: 'Free' };
 const VN = { scenic: 'Scenic', nature: 'Nature', beaches: 'Beaches', food: 'Food', culture: 'Culture' };
-const hoursLabel = h => h >= 10 ? 'all day' : `${h} h`;
+const MINS = [15, 30, 60, 120, 240, 480];
+const timeLabel = m => m >= 480 ? 'full day' : m >= 240 ? 'half day' : m >= 60 ? `${m / 60} h` : `${m} min`;
 function startTime() {
   const [h, m] = (F.start || defaultStart()).split(':').map(Number), d = new Date();
   d.setDate(d.getDate() + F.day); d.setHours(h, m, 0, 0);
   return Math.max(d.getTime(), Date.now());
 }
 function summarise() {
-  const when = `${F.day ? 'Tomorrow' : 'Today'}, ${F.start ? fmtT(startTime()) : 'now'} · ${hoursLabel(F.hours)}`;
+  const when = `${F.day ? 'Tomorrow' : 'Today'}, ${F.start ? fmtT(startTime()) : 'now'}`;
   $('#sWhen').textContent = when;
   $('#sWhere').textContent = `${F.mode === 'drive' ? 'Drive' : 'Transit'} · ${F.r} km`;
-  const food = F.vibes.includes('food') && F.diets.length ? ` (${F.diets.map(d => DN[d].toLowerCase()).join(', ')})` : '';
-  $('#sInto').textContent = F.vibes.length ? F.vibes.map(v => VN[v]).join(', ').replace('Food', 'Food' + food) : 'Anything';
-  const more = [F.gems && 'Hidden gems', ...F.access.map(a => AN[a])].filter(Boolean);
+    const more = [F.gems && 'Hidden gems', ...F.access.map(a => AN[a])].filter(Boolean);
   $('#sMore').textContent = more.length ? more.join(', ') : 'None';
-  $('#sAll').textContent = `${$('#sInto').textContent} · ${hoursLabel(F.hours)} · ${F.r} km`;
+  $('#sAll').textContent = `${F.day ? 'Tomorrow' : F.start ? fmtT(startTime()) : 'Now'} · ${F.mode === 'drive' ? 'Drive' : 'Transit'} ${F.r} km`;
+  $('#go').textContent = F.mins <= 30 ? 'Find a spot' : 'Find places';
+  drawSunRow();
 }
 // keep the editor controls in step with F
 function syncControls() {
   $$('#day button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.day === F.day));
   $('#start').value = F.start || defaultStart();
-  $$('#hours button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.h === F.hours));
+  $$('#mins .chip').forEach(b => b.setAttribute('aria-pressed', +b.dataset.min === F.mins));
   $$('#mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === F.mode));
   $('#r').value = F.r; $('#rv').textContent = F.r + ' km';
   $$('#vibes .chip').forEach(b => b.setAttribute('aria-pressed', F.vibes.includes(b.dataset.v)));
@@ -592,7 +645,14 @@ function syncControls() {
 }
 const seg = (id, fn) => $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; fn(b); syncControls(); });
 seg('#day', b => { F.day = +b.dataset.day; if (!F.start && F.day) F.start = '09:00'; });
-seg('#hours', b => F.hours = +b.dataset.h);
+$('#mins').onclick = e => { const b = e.target.closest('[data-min]'); if (!b) return; F.mins = +b.dataset.min; saveF(); syncControls(); };
+$('#sunRow').onclick = () => { if ($('#sunRow').disabled) return; F.sunset = !F.sunset; saveF(); syncControls(); };
+function drawSunRow() {
+  const L = LIGHT.at === HOME && HOME && S.place && HOME.lat === S.place.lat ? LIGHT : null, row = $('#sunRow');
+  const gone = L && L.kind === 'sunrise' && !F.day;
+  row.disabled = !!gone; row.setAttribute('aria-checked', String(F.sunset && !gone));
+  $('#sunTxt').textContent = gone ? 'Sun’s down' : L?.t ? fmtT(L.t) : '';
+}
 seg('#mode', b => F.mode = b.dataset.m);
 $('#start').addEventListener('change', e => { F.start = e.target.value || null; summarise(); });
 $('#nowBtn').onclick = () => { F.day = 0; F.start = null; syncControls(); };
@@ -612,7 +672,7 @@ function openEditor(kind) {
   if (kind === 'where') requestAnimationFrame(() => fitCircle(500, { bottom: $('#editor').offsetHeight + 20 }));
 }
 function closeEditor() { document.body.classList.remove('editing', 'clear'); saveF(); summarise(); if (S.place && document.body.classList.contains('plan')) fitCircle(500); }
-$$('.prow').forEach(b => b.onclick = () => openEditor(b.dataset.ed));
+$$('.prow[data-ed]').forEach(b => b.onclick = () => openEditor(b.dataset.ed));
 $('#edDone').onclick = closeEditor; $('#scrim').onclick = closeEditor;
 
 /* ---------------- place + radius preview ---------------- */
@@ -656,7 +716,7 @@ function fitCircle(dur = 900, opt = {}) {
 function onPlace(place, label) {
   S.place = { ...place, label: label ?? place.name };
   $('#q').value = ''; $('#q').blur(); $('#sugg').classList.add('hidden'); err('');
-  spinning = false; map.stop(); proj(false); setHome(S.place); $('#plan').classList.remove('open'); gemMk?.remove(); sunMk?.remove(); sunMk = null; map.getSource('sun')?.setData(E);
+  spinning = false; map.stop(); proj(false); setHome(S.place); loadLight().then(drawSunRow); $('#plan').classList.remove('open'); gemMk?.remove(); sunMk?.remove(); sunMk = null; map.getSource('sun')?.setData(E);
   $('#pName').textContent = S.place.name.split(',')[0];
   setState('plan'); syncControls(); setStart(S.place); showRadius();
   requestAnimationFrame(() => fitCircle(1800));
@@ -709,7 +769,8 @@ async function describe(text) {
     if (j.gems) F.gems = true;
     if (j.day) F.day = j.day === 'tomorrow' ? 1 : 0;
     if (j.start) { const [h, m] = j.start.split(':'); F.start = `${pad(+h)}:${m}`; }
-    if (j.hours) F.hours = [2, 4, 6, 10].reduce((a, b) => Math.abs(b - j.hours) <= Math.abs(a - j.hours) ? b : a);
+    if (j.hours) F.mins = MINS.reduce((a, b) => Math.abs(b - j.hours * 60) <= Math.abs(a - j.hours * 60) ? b : a);
+    if (/sunset|golden hour/i.test(text)) F.sunset = true;
     if (j.radius) F.r = j.radius;
   }
   F.extra = text; syncControls(); saveF();
@@ -751,20 +812,20 @@ async function loadLight() {
   const now = Date.now(), set = wx.days.map(d => d.sunset).find(t => t > now + 20 * 60000), rise = wx.days.map(d => d.sunrise).find(t => t > now);
   const night = rise && (!set || rise < set), t = night ? rise : set; if (!t) return;
   Object.assign(LIGHT, { t, kind: night ? 'sunrise' : 'sunset', az: sunAzimuth(new Date(t), h.lat, h.lon), wx: weatherFor(wx, t - 30 * 60000, 60), at: h });
-  drawTonight(); homeSun();
+  drawTonight(); homeSun(); drawSunRow();
 }
 function drawTonight() {
   const L = LIGHT.at === HOME ? LIGHT : {}, now = Date.now();
   $('#tnNear').classList.toggle('hidden', !HOME); if (HOME) $('#tnPlace').textContent = HOME.name;
   if (!L.t) {
     $('#tnK').textContent = 'Sunset tonight'; $('#tnT').classList.add('sm'); $('#tnT').textContent = 'Catch the best light near you';
-    $('#tnS').textContent = 'Wander builds your day so it ends at a lookout right on sunset.'; $('#tnGo').textContent = HOME ? 'Plan my golden hour' : 'Plan tonight’s sunset'; return;
+    $('#tnS').textContent = 'Wander builds your day so it ends at a lookout right on sunset.'; $('#tnGo').textContent = 'Find my sunset spot'; return;
   }
   const set = L.kind === 'sunset';
   $('#tnK').textContent = set ? (sameDay(L.t) ? 'Sunset tonight' : 'Next sunset') : `Sunrise ${sameDay(L.t) ? 'this morning' : 'tomorrow'}`;
   $('#tnT').classList.remove('sm'); $('#tnT').textContent = fmtT(L.t);
   $('#tnS').textContent = [`in ${fmtIn(L.t - now)}`, L.wx && L.wx.text + (L.wx.temp != null ? ` ${L.wx.temp}°` : ''), `${set ? 'sets' : 'rises'} in the ${compass(L.az)}`].filter(Boolean).join(' · ');
-  $('#tnGo').textContent = set ? 'Plan my golden hour' : 'Plan a sunrise morning';
+  $('#tnGo').textContent = set ? 'Find my sunset spot' : 'Find a sunrise spot';
 }
 setInterval(() => { if (document.body.classList.contains('home')) { if (LIGHT.t && LIGHT.t < Date.now()) loadLight(); else drawTonight(); } }, 60000);
 // on the home map: a line from where you are towards the setting (or rising) sun
@@ -783,47 +844,12 @@ function showHome(first = false) {
   first || reduce ? map.jumpTo(cam) : map.flyTo({ ...cam, duration: 1600, essential: true });
 }
 
-const MI = {
-  sunset: '<path d="M4 18h16M7 14a5 5 0 0110 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 3v5M9 6l3 3 3-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
-  spark: '<path d="M12 3l2.1 6.2L20.5 11l-6.4 1.8L12 19l-2.1-6.2L3.5 11l6.4-1.8z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
-  food: '<path d="M7 3v8a2 2 0 002 2v8M5 3v5M9 3v5M17 21V3c-2 0-3 3-3 7s1 4 3 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
-  rain: '<path d="M7 15a4 4 0 01-.5-8 5.5 5.5 0 0110.6 1.5A3.5 3.5 0 0117 15z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 18l-1 2.5M13 18l-1 2.5M17 18l-1 2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>',
-  tree: '<path d="M12 3l6 8h-3l4 6H5l4-6H6z M12 17v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
-  dice: '<rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="9" r="1.4" fill="currentColor"/><circle cx="15" cy="15" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><circle cx="15" cy="9" r="1.4" fill="currentColor"/><circle cx="9" cy="15" r="1.4" fill="currentColor"/>',
-};
-const MOODS = [
-  { k: 'golden', t: 'Golden hour', c: '#ffc53d', i: 'sunset' }, { k: 'hidden', t: 'Hidden', c: '#ffc53d', i: 'spark' }, { k: 'eat', t: 'Eat', c: '#ff6a3d', i: 'food' },
-  { k: 'rain', t: 'Rainy day', c: '#60a5fa', i: 'rain' }, { k: 'outdoors', t: 'Outdoors', c: '#34d399', i: 'tree' }, { k: 'surprise', t: 'Surprise me', c: '#c4c4c4', i: 'dice' },
-];
-function drawMoods() {
-  const ic = m => `<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">${MI[m.i]}</svg>`;
-  $('#moods').innerHTML = MOODS.map(m => `<button class="mood" data-k="${m.k}"><span class="ic" style="background:color-mix(in srgb,${m.c} 18%,transparent);color:${m.c}">${ic(m)}</span>${m.t}</button>`).join('');
-  $('#pMoods').innerHTML = MOODS.map(m => `<button class="mchip" data-k="${m.k}"><span style="color:${m.c};display:grid">${ic(m)}</span>${m.t}</button>`).join('');
-}
-// each mood is a full set of settings, so one tap is enough to plan
-function moodSettings(k) {
-  const L = LIGHT.at === HOME ? LIGHT : {}, now = Date.now(), base = { day: 0, start: null, extra: '' };
-  if (k === 'golden') {
-    if (L.t && L.kind === 'sunrise') return { ...base, vibes: ['scenic', 'food'], gems: true, day: sameDay(L.t) ? 0 : 1, start: hhmm(L.t - 20 * 60000), hours: 3, extra: 'sunrise' };
-    return { ...base, vibes: ['scenic', 'beaches'], gems: true, hours: L.t ? Math.min(8, Math.max(2, Math.round((L.t - now) / 3600000 + .75))) : 6, extra: 'sunset' };
-  }
-  if (k === 'hidden') return { ...base, vibes: ['scenic', 'nature', 'culture'], gems: true, hours: 4 };
-  if (k === 'eat') return { ...base, vibes: ['food'], hours: 3 };
-  if (k === 'rain') return { ...base, vibes: ['culture', 'food'], hours: 4 };
-  if (k === 'outdoors') return { ...base, vibes: ['nature', 'scenic', 'beaches'], gems: true, hours: 4 };
-  const all = ['scenic', 'nature', 'beaches', 'food', 'culture'].sort(() => Math.random() - .5);
-  return { ...base, vibes: all.slice(0, 2 + Math.floor(Math.random() * 2)), gems: true, hours: 4 };
-}
-function useMood(k) {
-  Object.assign(F, moodSettings(k)); S.forceRain = k === 'rain'; saveF(); syncControls();
-  const shuffle = k === 'surprise';
-  if (S.place && document.body.classList.contains('plan')) return go(shuffle);
-  S.preset = shuffle ? 'shuffle' : 'go';
-  if (HOME) return onPlace({ ...HOME });
-  locateMe();
-}
-$('#moods').onclick = $('#pMoods').onclick = e => { const b = e.target.closest('[data-k]'); if (b) useMood(b.dataset.k); };
-$('#tnGo').onclick = () => useMood('golden');
+$('#tnGo').onclick = () => {
+  const L = LIGHT.at === HOME ? LIGHT : {};
+  if (L.t && L.kind === 'sunrise') Object.assign(F, { sunset: false, day: sameDay(L.t) ? 0 : 1, start: hhmm(L.t - 30 * 60000), mins: Math.min(F.mins, 60) });
+  else Object.assign(F, { sunset: true, day: 0, start: null });
+  if (!F.vibes.includes('scenic')) F.vibes = ['scenic', ...F.vibes];
+  saveF(); S.preset = null; if (HOME) return onPlace({ ...HOME }); locateMe(); };
 $('#tnChange').onclick = () => { S.preset = null; $('#q').focus(); toast('Search a place, or tap the arrow for your location'); };
 $('#custom').onclick = () => { $('#plan').classList.add('open'); requestAnimationFrame(() => fitCircle()); };
 
@@ -868,7 +894,7 @@ $('#gvPlan').onclick = () => {
   const g = gemOpen; if (!g || !HOME) return;
   gemMk?.remove(); gemMk = null; $('#gvClip').innerHTML = '';
   const [, v] = GEM_KIND[g.type] || GEM_KIND.other;
-  Object.assign(F, moodSettings('hidden')); if (!F.vibes.includes(v)) F.vibes = F.vibes.concat(v);
+  if (!F.vibes.includes(v)) F.vibes = F.vibes.concat(v); if (F.mins < 60) F.mins = 120;
   F.r = Math.min(40, Math.max(F.r, Math.ceil(g.km + 1))); S.forceRain = false; S.must = g; saveF();
   S.preset = 'go'; onPlace({ ...HOME });
 };
@@ -894,9 +920,9 @@ const say = s => $('#status').textContent = s;
 $('#go').onclick = () => { S.forceRain = false; go(false); };
 function go(shuffle = false) {
   if (!S.place) { setState('home'); return toast('Where are you starting?'); }
-  if (!F.vibes.length) { openEditor('into'); return toast('Pick at least one interest'); }
+  if (!F.vibes.length) return toast('Pick at least one interest');
   saveF(); localStorage.setItem('wander-seen', '1');
-  const p = { ...S.place, r: F.r, mode: F.mode, vibes: F.vibes, gems: F.gems, extra: F.extra, diets: F.vibes.includes('food') ? F.diets : [], access: F.access, t0: startTime(), budget: F.hours * 60 };
+  const p = { ...S.place, r: F.r, mode: F.mode, vibes: F.vibes, gems: F.gems, extra: F.extra, diets: F.vibes.includes('food') ? F.diets : [], access: F.access, t0: startTime(), budget: F.mins, endAtSunset: F.sunset };
   run(p, shuffle);
 }
 async function run(p, shuffle) {
@@ -929,7 +955,10 @@ async function run(p, shuffle) {
   S.pool = data.pool || data.spots || []; S.skipped = new Set();
   if (S.must) { mustStop(S.must); S.must = null; }
   S.t0 = p.t0; S.budget = p.budget; S.wx = p.wx; S.sunset = p.wx?.sunset ?? null;
-  const day = buildDay({ start: S.place, pool: S.pool, mode: S.mode, t0: S.t0, budget: S.budget, sunset: S.sunset, shuffle });
+  S.endAtSunset = !!p.endAtSunset;
+  if (S.endAtSunset && !(S.sunset > Date.now() + 15 * 60000)) { S.endAtSunset = false; toast('The sun has already set, so this plan doesn’t end at sunset'); }
+  const day = buildDay({ start: S.place, pool: S.pool, mode: S.mode, t0: S.t0, budget: S.budget, sunset: S.sunset, endAtSunset: S.endAtSunset, shuffle, done: doneKeys() });
+  S.t0 = day.t0;
   setPlan(day.tl);
   setState('results'); err('');
   render(); drawRoute(); setDetent('half', false); frame();
@@ -943,7 +972,7 @@ function setPlan(tl) {
   });
 }
 function replan(list) {
-  const day = buildDay({ start: S.place, pool: S.pool, mode: S.mode, t0: S.t0, budget: S.budget, sunset: S.sunset, fixed: list });
+  const day = buildDay({ start: S.place, pool: S.pool, mode: S.mode, t0: S.t0, budget: S.budget, sunset: S.sunset, endAtSunset: S.endAtSunset, fixed: list });
   setPlan(day.tl); S.sel = -1; clearMarkers(); render(); drawRoute();
 }
 const baseOf = s => S.pool.find(c => c.id === s.id) || s;
@@ -957,9 +986,75 @@ function swap(i) {
 }
 function skip(i) {
   if (S.spots.length <= 1) return toast('That’s the last stop');
-  const cur = S.spots[i]; S.skipped.add(cur.id);
-  replan(S.spots.filter(s => s.id !== cur.id).map(baseOf)); toast(`Removed ${cur.name}`);
+  const cur = S.spots[i], before = S.spots.map(baseOf); S.skipped.add(cur.id);
+  replan(S.spots.filter(s => s.id !== cur.id).map(baseOf)); toast(`Removed ${cur.name}`, () => { S.skipped.delete(cur.id); replan(before); });
 }
+function reorder(from, to) {
+  const list = S.spots.map(baseOf), [x] = list.splice(from, 1); list.splice(to, 0, x);
+  replan(list); toast(`${x.name} is now stop ${to + 1}`);
+}
+// drag a stop by its handle; the others slide out of the way
+$('#list').addEventListener('pointerdown', e => {
+  const h = e.target.closest('.drag'); if (!h) return;
+  e.preventDefault(); e.stopPropagation();
+  const li = h.closest('.stop'), list = $('#list'), items = [...list.querySelectorAll('.stop')], from = items.indexOf(li);
+  const r0 = li.getBoundingClientRect(), y0 = e.clientY, mids = items.map(x => { const r = x.getBoundingClientRect(); return r.top + r.height / 2; });
+  let to = from; li.classList.add('dragging'); list.classList.add('sorting');
+  try { h.setPointerCapture(e.pointerId); } catch {}
+  const move = ev => {
+    const dy = ev.clientY - y0, y = r0.top + r0.height / 2 + dy; li.style.transform = `translateY(${dy}px)`;
+    to = mids.filter((m, k) => k !== from && m < y).length;
+    items.forEach((x, k) => { if (x === li) return; const sh = from < to && k > from && k <= to ? -r0.height : from > to && k >= to && k < from ? r0.height : 0; x.style.transform = sh ? `translateY(${sh}px)` : ''; });
+  };
+  const up = () => {
+    h.removeEventListener('pointermove', move); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up);
+    items.forEach(x => x.style.transform = ''); li.classList.remove('dragging'); list.classList.remove('sorting');
+    if (to !== from) reorder(from, to);
+  };
+  h.addEventListener('pointermove', move); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
+});
+
+/* ---------------- been here: progress you can see ---------------- */
+const doneList = () => { try { return JSON.parse(localStorage.getItem('wander-done') || '[]'); } catch { return []; } };
+const doneKeys = () => new Set(doneList().map(d => d.k));
+const isDone = s => doneKeys().has(placeKey(s));
+const MILESTONES = [
+  { t: 'First place', ok: x => x.n >= 1 }, { t: 'First hidden gem', ok: x => x.gems >= 1 }, { t: 'First sunset spot', ok: x => x.sun >= 1 },
+  { t: '5 places', ok: x => x.n >= 5 }, { t: '3 suburbs', ok: x => x.subs >= 3 }, { t: '10 places', ok: x => x.n >= 10 },
+  { t: '5 hidden gems', ok: x => x.gems >= 5 }, { t: '10 suburbs', ok: x => x.subs >= 10 }, { t: '25 places', ok: x => x.n >= 25 }, { t: '50 places', ok: x => x.n >= 50 }, { t: '100 places', ok: x => x.n >= 100 },
+];
+function tally(list = doneList()) { return { n: list.length, gems: list.filter(d => d.gem).length, sun: list.filter(d => d.sun).length, subs: new Set(list.map(d => d.sub).filter(Boolean)).size }; }
+function toggleDone(i) {
+  const s = S.spots[i], k = placeKey(s), list = doneList(), at = list.findIndex(d => d.k === k);
+  const before = MILESTONES.filter(m => m.ok(tally(list))).length;
+  if (at >= 0) list.splice(at, 1);
+  else list.unshift({ k, name: s.name, lat: s.lat, lon: s.lon, kind: s.kind, gem: !!(s.hidden || s.community), sun: !!s.sunsetStop, sub: s.suburb || S.place?.name?.split(',')[0] || '', at: Date.now() });
+  try { localStorage.setItem('wander-done', JSON.stringify(list.slice(0, 2000))); } catch {}
+  const x = tally(list), won = MILESTONES.filter(m => m.ok(x));
+  if (at >= 0) toast('Unmarked');
+  else if (won.length > before) toast(`Milestone: ${won[won.length - 1].t}! ${x.n} explored`);
+  else toast(`Nice. ${x.n} place${x.n === 1 ? '' : 's'} explored`);
+  render(); select(i, false, false); drawExplored();
+}
+function drawExplored() {
+  const list = doneList(), x = tally(list);
+  $('#exploredRow').classList.toggle('hidden', !x.n);
+  $('#exTxt').textContent = `${x.n} place${x.n === 1 ? '' : 's'}${x.gems ? ` · ${x.gems} gem${x.gems === 1 ? '' : 's'}` : ''}`;
+  $('#exStats').innerHTML = [[x.n, 'places'], [x.gems, 'hidden gems'], [x.subs, x.subs === 1 ? 'suburb' : 'suburbs']].map(([v, l]) => `<div class="stat"><b>${v}</b><small>${l}</small></div>`).join('');
+  const won = MILESTONES.filter(m => m.ok(x)), next = MILESTONES.find(m => !m.ok(x));
+  $('#exBadges').innerHTML = won.map(m => `<span class="badge">★ ${esc(m.t)}</span>`).join('') + (next ? `<span class="badge next">Next: ${esc(next.t)}</span>` : '');
+  $('#exList').innerHTML = list.map((d, k) => `<li data-k="${k}"><b>${esc(d.name)}</b><small>${esc(d.kind || '')}${d.at ? ' · ' + new Date(d.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : ''}</small></li>`).join('') || '<li><small>Tick “Mark done” on a stop when you’ve been there.</small></li>';
+}
+let doneMks = [];
+function openExplored() {
+  drawExplored(); setState('explored'); sunRay(null);
+  doneMks.forEach(m => m.remove()); const list = doneList();
+  doneMks = list.map(d => new maplibregl.Marker({ element: Object.assign(document.createElement('div'), { className: 'dmk', title: d.name }) }).setLngLat([d.lon, d.lat]).addTo(map));
+  if (list.length) { const b = new maplibregl.LngLatBounds(); list.forEach(d => b.extend([d.lon, d.lat])); clearPad(); try { map.fitBounds(b, { padding: innerWidth >= 900 ? { left: 460, top: 60, right: 60, bottom: 60 } : { top: 70, left: 40, right: 40, bottom: Math.min(innerHeight * .6, 460) }, maxZoom: 14, pitch: 30, duration: reduce ? 0 : 1200 }); } catch {} }
+}
+$('#exList').onclick = e => { const li = e.target.closest('[data-k]'); if (!li) return; const d = doneList()[+li.dataset.k]; map.flyTo({ center: [d.lon, d.lat], zoom: 15, pitch: 50, duration: reduce ? 0 : 1200 }); };
+function closeExplored() { doneMks.forEach(m => m.remove()); doneMks = []; setState(S.spots.length ? 'results' : 'home'); if (!S.spots.length) showHome(); else frame(); }
+$('#exploredRow').onclick = openExplored; $('#exClose').onclick = closeExplored;
 
 // radar sweep drawn on the map itself, so it shares the radius circle's centre, size and 3D tilt
 let scanRAF = 0;
@@ -1072,6 +1167,7 @@ function focusStop(i) {
 const gmapsDir = (a, b, mode = S.mode) => `https://www.google.com/maps/dir/?api=1&origin=${a.lat},${a.lon}&destination=${b.lat},${b.lon}&travelmode=${mode === 'transit' ? 'transit' : 'driving'}`;
 const gmapsAt = s => `https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lon}`;
 const IC = {
+  grip: '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.6" fill="currentColor"/><circle cx="15" cy="6" r="1.6" fill="currentColor"/><circle cx="9" cy="12" r="1.6" fill="currentColor"/><circle cx="15" cy="12" r="1.6" fill="currentColor"/><circle cx="9" cy="18" r="1.6" fill="currentColor"/><circle cx="15" cy="18" r="1.6" fill="currentColor"/></svg>',
   pin: '<svg width="15" height="15" viewBox="0 0 24 26" aria-hidden="true"><path d="M12 25s9-8.4 9-15A9 9 0 003 10c0 6.6 9 15 9 15z" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="10" r="3" fill="currentColor"/></svg>',
   swap: '<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h13l-3-3M20 15H7l3 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   x: '<svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
@@ -1089,7 +1185,7 @@ function tagsFor(s) {
 }
 function render() {
   const sp = S.spots, end = sp.length ? sp[sp.length - 1].leave : null, w = S.wx, canEdit = (S.pool || []).length > 0, vs = voted();
-  $('#rTitle').textContent = sp.length ? `${sp.length} stop${sp.length === 1 ? '' : 's'}` : 'Nothing found';
+  $('#rTitle').textContent = sp.length === 1 ? (S.endAtSunset ? 'Your sunset spot' : 'Your spot') : sp.length ? `${sp.length} stops` : 'Nothing found';
   $('#rSub').innerHTML = sp.length ? [S.t0 && end && esc(`${fmtT(S.t0)} – ${fmtT(end)}`), w?.sunset && `<b>sunset ${esc(fmtT(w.sunset))}</b>`, w && esc(w.text + (w.temp != null ? ` ${w.temp}°` : ''))].filter(Boolean).join(' · ')
     : esc((S.place?.diets || []).length || (S.place?.access || []).length ? 'Few places list this info. Try a bigger area.' : 'Try a bigger area or more interests.');
   const nav = $('#startNav');
@@ -1102,15 +1198,19 @@ function render() {
   $('#list').innerHTML = sp.length ? sp.map((s, i) => {
     const tags = tagsFor(s), first = tags[0];
     const meta = [s.legMin != null && `${fmtMin(s.legMin)} ${S.mode === 'drive' ? 'drive' : 'trip'}`, s.stay && `${fmtMin(s.stay)} here`, s.wait ? `<b>${fmtMin(s.wait)} free before sunset</b>` : ''].filter(Boolean).join(' · ');
+    const been = isDone(s);
     return `<li class="stop" data-i="${i}">
-     <button class="sr" data-act="open"><span class="n${s.hidden ? ' g' : ''}">${i + 1}</span><span class="nm"><b>${esc(s.name)}</b><small>${first ? `<span class="t ${first[0]}">${esc(first[1])}</span>` : ''}<span>${esc(s.facts || s.kind)}</span></small></span>${s.arrive ? `<span class="tm">${esc(fmtT(s.arrive))}</span>` : ''}</button>
+     <div class="srow">${sp.length > 1 ? `<span class="drag" aria-label="Drag to reorder" title="Drag to reorder">${IC.grip}</span>` : '<span style="width:8px"></span>'}
+     <button class="sr" data-act="open"><span class="n${been ? ' done' : s.hidden ? ' g' : ''}">${been ? '✓' : i + 1}</span><span class="nm"><b>${esc(s.name)}</b><small>${first ? `<span class="t ${first[0]}">${esc(first[1])}</span>` : ''}${been ? '<span class="t been">Been here</span>' : ''}<span>${esc(s.facts || s.kind)}</span></small></span>${s.arrive ? `<span class="tm">${esc(fmtT(s.arrive))}</span>` : ''}</button>
+     ${sp.length > 1 ? `<button class="xbtn" data-act="skip" aria-label="Remove ${esc(s.name)}">${IC.x}</button>` : ''}</div>
      <div class="more">
       <div class="tags">${tags.slice(1).map(([c, t]) => `<span class="t ${c}">${esc(t)}</span>`).join('')}</div>
       <p class="why">${esc(s.why)}</p>
       ${s.caution ? `<p class="warn">${esc(s.caution)}</p>` : ''}
       <p class="meta">${meta}</p>
       <div class="acts">
-       ${canEdit ? `<button class="mini" data-act="swap" aria-label="Swap for another place">${IC.swap}Swap</button><button class="mini" data-act="skip" aria-label="Remove this stop">${IC.x}</button>` : ''}
+       <button class="mini been${been ? ' on' : ''}" data-act="been">${been ? '✓ Been here' : '✓ Mark done'}</button>
+       ${canEdit ? `<button class="mini" data-act="swap" aria-label="Swap for another place">${IC.swap}Swap</button>` : ''}
        ${s.community ? `<button class="mini vote${vs.has(s.community.id) ? ' done' : ''}" data-act="vote">▲ ${s.community.votes}</button>${clip(s.community.link)?.src ? `<button class="mini" data-act="clip">▶ Clip</button>` : clip(s.community.link) ? `<a class="mini" href="${esc(s.community.link)}" target="_blank" rel="noopener">Watch</a>` : ''}` : ''}
        <span class="sp"></span><a class="mini" href="${gmapsAt(s)}" target="_blank" rel="noopener" aria-label="Open in Google Maps">${IC.pin}</a><a class="mini go" href="${gmapsDir(i ? sp[i - 1] : S.place, s)}" target="_blank" rel="noopener">Directions</a>
       </div>
@@ -1126,10 +1226,11 @@ function select(i, scroll, fly) {
   sunRay(S.spots[i]); declutter();
 }
 $('#list').addEventListener('click', e => {
-  const li = e.target.closest('.stop'); if (!li || e.target.closest('a')) return;
+  const li = e.target.closest('.stop'); if (!li || e.target.closest('a,.drag')) return;
   const i = +li.dataset.i, act = e.target.closest('[data-act]')?.dataset.act;
   if (act === 'swap') return swap(i);
   if (act === 'skip') return skip(i);
+  if (act === 'been') return toggleDone(i);
   if (act === 'vote') return vote(i, e.target.closest('.vote'));
   if (act === 'clip') { const ex = li.querySelector('.clip'); if (ex) return ex.remove(); li.querySelector('.acts').insertAdjacentHTML('beforebegin', clipFrame(clip(S.spots[i].community.link))); return; }
   if (S.sel === i && act === 'open') { S.sel = -1; li.classList.remove('on'); S.markers[i]?.getElement().classList.remove('on'); sunRay(null); return; }
@@ -1149,7 +1250,7 @@ if (!videoSupported()) $('#vidBtn').remove();
 document.addEventListener('click', e => { if (!e.target.closest('.menu,#moreBtn,#share')) $$('.menu').forEach(m => m.classList.remove('on')); });
 $('#menu').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; $('#menu').classList.remove('on');
-  ({ fly: flyThrough, video: makeVideo, save: saveDay, gem: startAdd, edit: () => $('#back').click(), new: newSearch })[b.dataset.m]();
+  ({ fly: flyThrough, video: makeVideo, save: saveDay, gem: startAdd, edit: () => $('#back').click(), new: newSearch, explored: openExplored })[b.dataset.m]();
 };
 function newSearch() { S.place = null; clear(); sunRay(null); S.startMk?.remove(); S.handle?.remove(); S.handle = null; if (map.getSource('radius')) map.getSource('radius').setData(E); setState('home'); history.replaceState(null, '', location.pathname); if (HOME) showHome(); else { proj(true); map.flyTo({ zoom: 3, pitch: 0, duration: reduce ? 0 : 1500 }); } }
 
@@ -1248,7 +1349,7 @@ $('#savedItems').onclick = e => {
 };
 function loadPlan(pl) {
   if (!pl?.spots?.length) return;
-  S.place = { ...pl.place, label: pl.place.name, diets: pl.diets, access: pl.access }; S.r = pl.r; S.mode = pl.mode; S.t0 = pl.t0; S.sunset = pl.sunset; S.wx = pl.wx; S.pool = []; S.skipped = new Set();
+  S.place = { ...pl.place, label: pl.place.name, diets: pl.diets, access: pl.access }; S.r = pl.r; S.mode = pl.mode; S.t0 = pl.t0; S.sunset = pl.sunset; S.endAtSunset = pl.spots.some(s => s.sunsetStop); S.wx = pl.wx; S.pool = []; S.skipped = new Set();
   $('#pName').textContent = S.place.name.split(',')[0]; $('#tw').textContent = S.place.name.split(',')[0]; $('#ts').textContent = topLine({ ...S.place, r: S.r, mode: S.mode });
   spinning = false; map.stop(); proj(false); clear(); setStart(S.place);
   S.spots = pl.spots; setState('results');
@@ -1289,7 +1390,7 @@ async function vote(i, btn) {
 }
 
 /* ---------------- start ---------------- */
-drawMoods(); syncControls(); syncSaved();
+syncControls(); syncSaved(); drawExplored();
 fetch('/api/status').then(r => r.json()).then(j => { S.gemsOn = !!j.gems; if (document.body.classList.contains('home')) loadGemFeed(); }).catch(() => {});
 if (location.hash.startsWith('#plan=')) loadPlan(decodePlan(location.hash.slice(6))); else showHome(true);
 </script>

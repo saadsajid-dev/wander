@@ -80,34 +80,90 @@ export function timeline(start, seq, mode, t0, anchorId = null, sunset = null) {
   });
 }
 
-// Build the day: fill the time budget from the pool (best first), time a lookout for sunset,
-// or use a fixed list of stops (after a swap or skip).
-export function buildDay({ start, pool, mode = 'drive', t0 = Date.now(), budget = 240, sunset = null, max = 10, fixed = null, shuffle = false }) {
-  const end = t0 + budget * 60000;
-  const fitsEnd = (tl, anchor) => !tl.length || tl[tl.length - 1].leave <= (anchor ? Math.max(end, sunset + 10 * 60000) : end) + 10 * 60000;
-  const plan = list => {
-    const anchorOK = sunset && sunset > t0 + 30 * 60000 && sunset < end + 45 * 60000;   // a little past the budget is worth it for sunset
-    const anchor = anchorOK ? list.find(c => SUNSET_KINDS.has(c.kind)) : null;
-    const rest = list.filter(c => c !== anchor);
-    const seq = rest.length ? route(start, rest, mode) : [];
-    const ordered = anchor ? [...seq.map(s => rest.find(r => r.id === s.id)), anchor] : seq.map(s => rest.find(r => r.id === s.id));
-    return { tl: timeline(start, ordered, mode, t0, anchor?.id, sunset), anchor };
-  };
-  if (fixed) return plan(fixed);
-  let order = pool.slice();
-  if (shuffle) { const top = order.slice(0, 30); for (let i = top.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [top[i], top[j]] = [top[j], top[i]]; } order = top.concat(order.slice(30)); }
-  // make sure a sunset spot is considered first when sunset falls inside the day
-  if (sunset && sunset > t0 + 30 * 60000 && sunset < end + 45 * 60000) {
-    const i = order.findIndex(c => SUNSET_KINDS.has(c.kind)); if (i > 0) order.unshift(order.splice(i, 1)[0]);
+// Build the day the way a person would spend it:
+// - how long you have decides how many stops (15–30 min: the one best place within reach)
+// - variety: never two of the same kind of place in a row, at most one of each kind
+// - food at meal times, between other stops, never two eateries back to back
+// - with "end at sunset", the outing finishes at the best golden-hour spot, timed for the light
+// - no outdoor stops after dark
+// A fixed list (after the user removes, swaps or drags a stop) keeps its order.
+const VIEW = new Set(['Lookout', 'Summit', 'Cliffs', 'Lighthouse']), WATER = new Set(['Beach', 'Bay', 'Jetty', 'Marina']);
+const SNACK = new Set(['Café', 'Ice cream']);
+const OUTDOOR_CATS = new Set(['scenic', 'nature', 'beaches']);
+export const group = c => c.cat === 'food' ? 'food' : VIEW.has(c.kind) ? 'view' : WATER.has(c.kind) ? 'water' : c.kind;
+export const maxStops = min => min <= 30 ? 1 : min <= 60 ? 2 : min <= 120 ? 3 : min <= 240 ? 5 : 8;
+export const placeKey = c => `${String(c.name || '').toLowerCase()}|${(+c.lat).toFixed(3)}|${(+c.lon).toFixed(3)}`;
+const legMin = (a, b, mode) => { const road = km(a, b) * 1.35; return Math.round(mode === 'transit' ? road / 18 * 60 + 10 : road / 40 * 60 + 5); };
+const clockMin = t => { const d = new Date(t); return d.getHours() * 60 + d.getMinutes(); };
+export const meal = t => { const m = clockMin(t); return m >= 420 && m < 600 ? 'breakfast' : m >= 690 && m < 870 ? 'lunch' : m >= 1050 && m < 1260 ? 'dinner' : null; };
+const MIN = 60000;
+
+export function buildDay({ start, pool, mode = 'drive', t0 = Date.now(), budget = 120, sunset = null, endAtSunset = false, fixed = null, shuffle = false, done = null }) {
+  const sunsetOK = !!(endAtSunset && sunset && sunset > t0 + 15 * MIN);
+  if (fixed) {
+    const last = fixed[fixed.length - 1], anchor = sunsetOK && last && SUNSET_KINDS.has(last.kind) ? last.id : null;
+    return { tl: timeline(start, fixed, mode, t0, anchor, sunset), t0 };
   }
-  let chosen = [];
-  for (const c of order) {
-    if (chosen.length >= max) break;
-    const tryList = chosen.concat(c), r = plan(tryList);
-    if (fitsEnd(r.tl, r.anchor) && (!r.anchor || r.tl[r.tl.length - 1].arrive <= sunset - 5 * 60000)) chosen = tryList;
+  if (!pool.length) return { tl: [], t0 };
+  const isDone = c => !!done && done.has(placeKey(c));
+  const jitter = new Map(pool.map(c => [c.id, shuffle ? Math.random() * 4 : 0]));
+  const val = c => (c.score ?? 5) + jitter.get(c.id) - (isDone(c) ? 2.5 : 0);   // places you've been still show up, just less often
+  const n = maxStops(budget);
+
+  // short outing: the single best place within reach
+  if (n === 1) {
+    const views = pool.filter(c => SUNSET_KINDS.has(c.kind)), list = sunsetOK && views.length ? views : pool;
+    const reach = Math.max(15, budget * .9);
+    let best = null, bv = -1e9;
+    for (const c of list) { const m = legMin(start, c, mode); if (m > reach) continue; const v = val(c) - m * .25; if (v > bv) { bv = v; best = c; } }
+    if (!best) best = list.slice().sort((a, b) => km(start, a) - km(start, b))[0];
+    const lm = legMin(start, best, mode), anchor = sunsetOK && SUNSET_KINDS.has(best.kind);
+    const s0 = anchor ? Math.max(t0, sunset - 25 * MIN - lm * MIN) : t0;
+    const tl = timeline(start, [best], mode, s0, anchor ? best.id : null, sunset).map(s => { const stay = Math.max(10, Math.min(s.stay, budget)); return { ...s, stay, leave: s.arrive + stay * MIN }; });
+    return { tl, t0: s0 };
   }
-  if (!chosen.length && order.length) chosen = [order[0]];
-  return plan(chosen);
+
+  // a golden-hour finish: the best sunset spot, kept for last; the rest of the time comes before it
+  let anchor = null, s0 = t0, end = t0 + budget * MIN;
+  if (sunsetOK) {
+    let bv = -1e9;
+    for (const c of pool) if (SUNSET_KINDS.has(c.kind)) { const v = val(c) - legMin(start, c, mode) * .1; if (v > bv) { bv = v; anchor = c; } }
+    if (anchor) { end = sunset + 15 * MIN; s0 = Math.max(t0, end - budget * MIN); }
+  }
+  const cats = new Set(pool.map(c => c.cat)), mixed = cats.size > 1, slots = n - (anchor ? 1 : 0);
+  const seq = [], used = new Set(anchor ? [anchor.id] : []), kinds = {}, groups = {}, meals = new Set();
+  let cur = start, t = s0, food = 0, snack = 0, lastFood = -1e15;
+  const kindCap = mixed ? 1 : 2, groupCap = mixed ? (slots >= 6 ? 2 : 1) : 99;
+  while (seq.length < slots) {
+    let best = null, bv = -1e9;
+    for (const c of pool) {
+      if (used.has(c.id)) continue;
+      const lm = legMin(cur, c, mode), arrive = t + lm * MIN, leave = arrive + dwell(c) * MIN, g = group(c), last = seq[seq.length - 1];
+      if (anchor ? leave + legMin(c, anchor, mode) * MIN > sunset - 15 * MIN : leave > end + 10 * MIN) continue;
+      if (sunset && OUTDOOR_CATS.has(c.cat) && arrive > sunset + 20 * MIN) continue;          // nothing outdoors after dark
+      if ((kinds[c.kind] || 0) >= kindCap || (g !== 'food' && (groups[g] || 0) >= groupCap)) continue;
+      let v = val(c) - lm * .2;
+      if (last && group(last) === g) { if (mixed) continue; v -= 3; }                        // variety
+      if (anchor && seq.length === slots - 1 && g === group(anchor)) v -= 5;                   // don't end on two lookouts
+      if (g === 'food' && mixed) {
+        const m = meal(arrive), isSnack = SNACK.has(c.kind), cm = clockMin(arrive);
+        if (arrive - lastFood < 100 * MIN) continue;                                           // space meals out
+        const ok = (m && !meals.has(m) && !isSnack) || (isSnack && !snack && cm >= 870 && cm < 1050 && seq.length > 0) || (!food && seq.length > 0 && slots - seq.length <= Math.ceil(slots / 2));
+        if (!ok) continue;
+        if (seq.length === 0 && slots > 2 && !m) continue;                                     // don't open a long day with food
+        v += m && !meals.has(m) ? 4 : 1.5;
+      }
+      if (v > bv) { bv = v; best = { c, arrive, leave }; }
+    }
+    if (!best) break;
+    const { c } = best; seq.push(c); used.add(c.id); kinds[c.kind] = (kinds[c.kind] || 0) + 1; groups[group(c)] = (groups[group(c)] || 0) + 1;
+    if (c.cat === 'food') lastFood = best.leave;
+    if (c.cat === 'food') { food++; if (SNACK.has(c.kind)) snack++; else { const m = meal(best.arrive); if (m) meals.add(m); } }
+    cur = c; t = best.leave;
+  }
+  if (anchor) seq.push(anchor);
+  if (!seq.length) seq.push(pool.slice().sort((a, b) => val(b) - val(a))[0]);
+  return { tl: timeline(start, seq, mode, s0, anchor?.id ?? null, sunset), t0: s0, anchor };
 }
 
 /* ---------------- plan links ---------------- */

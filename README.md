@@ -16,7 +16,9 @@ Every coordinate comes straight from OpenStreetMap, so pins and links land on th
 
 ## How the app flows
 
-1. **Start**: tonight's sunset (or tomorrow's sunrise) near you, with the time, weather and a line on the map showing where the sun goes down; one tap plans your golden hour. Below it, six moods (Golden hour, Hidden, Eat, Rainy day, Outdoors, Surprise me) that each plan a whole day in one tap, and **Gems near you**: community spots pinned from TikTok and Instagram clips, which play inside the app. You can also type a place, or describe your day ("sunset and halal food in Doonside").
+1. **Start**: tonight's sunset (or tomorrow's sunrise) near you, with the time, weather and a line on the map showing where the sun goes down. **Gems near you** shows community spots pinned from TikTok and Instagram clips, which play inside the app. **Explored** shows your progress.
+2. **Plan**: how long you have (15 min to a full day), what you're into, and an **End at sunset** switch. Short times give the one best place within reach; longer times add stops gradually. Days follow a natural rhythm: variety (no two of the same kind in a row), food at meal times between other stops, the sunset spot last, nothing outdoors after dark.
+3. **Your day**: remove any stop with ✕ (with undo), drag stops by the handle to reorder, and tick **Mark done** when you've been. Places you've been still come up, with a subtle "Been here" tag. Milestones (first gem, 10 places, 5 suburbs…) are kept on your device.
 2. **Plan**: four rows with smart defaults (When, Getting there, Into, More filters). Tap a row to change it in a focused panel; diets live inside Food. The search area shows on the map with a drag handle.
 3. **Results**: a sheet you drag between peek, half and full. Peek shows the summary and **Start in Google Maps**; half and full show a timeline. Tap a stop for details, Swap, Remove and Directions. Share and the ••• menu (Preview in 3D, Save, Add a hidden gem, Change the plan, New search) sit in the header.
 
