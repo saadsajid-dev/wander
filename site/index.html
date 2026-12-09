@@ -22,7 +22,7 @@
  --bg:#0b0c0e;--ink:#f5f6f8;--mut:#b0b5bd;--dim:#8d939c;
  --disp:'Bricolage Grotesque',-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,system-ui,sans-serif;
  --acc:#ff6a3d;--gold:#ffc53d;--ok:#34d399;--blue:#60a5fa;
- --glass:rgba(20,21,25,.52);--line:rgba(255,255,255,.10);--hi:rgba(255,255,255,.09);--fill:rgba(255,255,255,.06);--fill2:rgba(255,255,255,.10);
+ --glass:rgba(26,27,32,.34);--line:rgba(255,255,255,.10);--hi:rgba(255,255,255,.09);--fill:rgba(255,255,255,.06);--fill2:rgba(255,255,255,.10);
  --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);--ease:cubic-bezier(.2,.8,.2,1);
  --spring:linear(0,.009,.035 2.1%,.141 4.4%,.723 12.9%,.938 16.7%,1.017 20.3%,1.043 24%,1.035 28.4%,1.007 37.7%,.998 47.2%,1)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
@@ -32,8 +32,13 @@ h1,h2,h3{font-family:var(--disp);margin:0;line-height:1.12;letter-spacing:-.02em
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.glass{background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,0) 40%),var(--glass);backdrop-filter:blur(34px) saturate(190%);-webkit-backdrop-filter:blur(34px) saturate(190%);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.03),0 18px 48px rgba(0,0,0,.42)}
+.glass{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,0) 45%),var(--glass);backdrop-filter:blur(18px) saturate(180%) brightness(1.06);-webkit-backdrop-filter:blur(18px) saturate(180%) brightness(1.06);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.03),0 18px 48px rgba(0,0,0,.42)}
 #map{position:fixed;inset:0}
+:root{--pg:0px}
+/* iOS web-app mode with a see-through status bar: the layout viewport stops ~one status bar short of the screen's bottom.
+   --pg is that shortfall (measured in JS); full-screen layers reach past it and bottom bars sit at the real bottom */
+html.pwa-gap #map,html.pwa-gap #start,html.pwa-gap #stamp,html.pwa-gap #bpop,html.pwa-gap #intro,html.pwa-gap #scrim,html.pwa-gap .sheet{bottom:calc(-1 * var(--pg))}
+html.pwa-gap #status,html.pwa-gap #rec{bottom:calc(24px + var(--safe-b) - var(--pg))}
 .maplibregl-ctrl-attrib{background:rgba(11,12,14,.6)!important;color:var(--dim)!important;font-size:11px}
 .maplibregl-ctrl-attrib a{color:var(--mut)!important}
 .maplibregl-ctrl-attrib-button{filter:invert(1)}
@@ -47,7 +52,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 
 /* ---------- search bar (top) ---------- */
 #search{position:fixed;z-index:6;top:calc(10px + var(--safe-t));left:12px;right:12px;max-width:560px;margin:0 auto;height:52px;border-radius:18px;display:flex;align-items:center;gap:4px;padding:0 6px 0 14px;transition:opacity .25s,transform .35s var(--ease)}
-body.loading #search,body.results #search,body.adding #search{opacity:0;pointer-events:none;transform:translateY(-20px)}
+body.loading #search,body.results #search,body.adding #search,body.sun #search{opacity:0;pointer-events:none;transform:translateY(-20px)}
 #search>svg{flex:none;color:var(--mut)}
 #q{flex:1;height:100%;border:0;background:none;outline:none;font-size:16px;padding:0 6px}
 #q::placeholder{color:var(--dim)}
@@ -56,7 +61,7 @@ body.loading #search,body.results #search,body.adding #search{opacity:0;pointer-
 #locate.busy svg{animation:spin 1s linear infinite}
 #savedBtn{position:relative}
 #savedBtn i{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;background:var(--acc)}
-#sugg{position:fixed;z-index:7;top:calc(68px + var(--safe-t));left:12px;right:12px;max-width:560px;margin:0 auto;border-radius:18px;padding:6px;background:rgba(26,27,31,.94)}
+#sugg{position:fixed;z-index:7;top:calc(68px + var(--safe-t));left:12px;right:12px;max-width:560px;margin:0 auto;border-radius:18px;padding:6px}
 #sugg button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;border-radius:12px;color:var(--mut)}
 #sugg button:hover,#sugg button.act{background:var(--fill2)}
 #sugg button>span{flex:1;min-width:0}
@@ -95,9 +100,11 @@ body.loading #search,body.results #search,body.adding #search{opacity:0;pointer-
 body.home #start{opacity:1}
 body.home #start .hhead2,body.home #start .hdock,body.home #start #hQuestBox>*{pointer-events:auto}
 .hscrim{position:absolute;left:0;right:0;pointer-events:none}
-.hscrim.top{top:0;height:calc(190px + var(--safe-t));background:linear-gradient(rgba(9,10,13,.78),rgba(9,10,13,0))}
+.hscrim.top{top:0;height:calc(260px + var(--safe-t));background:linear-gradient(rgba(9,10,13,.86),rgba(9,10,13,.66) 55%,rgba(9,10,13,0))}
 .hscrim.bot{bottom:0;height:calc(260px + var(--safe-b));background:linear-gradient(rgba(9,10,13,0),rgba(9,10,13,.72))}
-.hhead2{position:absolute;top:calc(76px + var(--safe-t));left:20px;right:20px;text-shadow:0 1px 10px rgba(0,0,0,.65)}
+.hhead2{position:absolute;top:calc(76px + var(--safe-t));left:20px;right:20px}
+.hhead2 .hsub{text-shadow:0 1px 8px rgba(0,0,0,.7)}
+.hhead2 .brand{text-shadow:none;filter:drop-shadow(0 2px 10px rgba(0,0,0,.55))}
 .hhead2 .brand{font-size:24px}
 .hsub{margin:6px 0 0;font-size:14px;color:#d6d9de}
 .hsub b{color:#fff;font-weight:600}
@@ -123,11 +130,30 @@ body.home .hdock{animation-delay:.08s}body.home #hQuestBox>*{animation-delay:.16
 .hquest small{display:block;font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hquest .qx{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:var(--mut);background:rgba(255,255,255,.06);font-size:15px}
 @media(min-width:900px){.hdock,.hquest{left:24px;right:auto;width:420px;margin:0}.hhead2{left:28px}}
+/* ---------- sunset / sunrise spot picker ---------- */
+body.sun #sunSheet{transform:none;opacity:1;pointer-events:auto}
+#sunSheet .shead{display:flex;align-items:center;gap:10px;margin:2px 0 12px}
+#sunSheet h2{font-size:22px;font-family:var(--disp)}
+.sec2{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--mut)}
+.sunlist{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.sunlist li{display:flex;align-items:center;gap:12px;padding:8px;border-radius:18px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px rgba(255,255,255,.06);cursor:pointer;transition:background .2s,box-shadow .2s}
+.sunlist li.on{background:rgba(255,197,61,.12);box-shadow:inset 0 0 0 2px var(--gold)}
+.sunlist .ph{flex:none;width:58px;height:58px;border-radius:14px;background:linear-gradient(160deg,#c9875a,#3a2430 75%) center/cover}
+.sunlist .tx{flex:1;min-width:0}
+.sunlist b{display:block;font-size:15.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sunlist small{display:block;font-size:12.5px;color:var(--mut);margin-top:2px}
+.sunlist small i{font-style:normal;color:var(--gold);font-weight:600}
+.sunlist .rd{flex:none;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.3)}
+.sunlist li.on .rd{box-shadow:inset 0 0 0 7px var(--gold)}
+.sunpin{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#1a1b20;color:var(--gold);font-weight:800;font-size:13px;box-shadow:0 0 0 2px var(--gold),0 4px 12px rgba(0,0,0,.5);cursor:pointer;transition:transform .2s}
+.sunpin.on{background:var(--gold);color:#111;transform:scale(1.2)}
 /* ---------- bottom sheets ---------- */
 .sheet{position:fixed;z-index:5;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;border-radius:26px 26px 0 0;padding:6px 16px calc(16px + var(--safe-b));transition:transform .55s var(--spring),opacity .3s;transform:translateY(calc(100% + 20px));opacity:0;pointer-events:none}
 .grab{display:block;width:calc(100% + 32px);height:26px;margin:-6px -16px 0;position:relative;cursor:grab;touch-action:none}
 .grab:active{cursor:grabbing}
 .sheet{overscroll-behavior:contain}
+.sheet.glass{--glass:rgba(22,23,28,.5)}
+.menu.glass,#sugg.glass{--glass:rgba(26,27,32,.6)}
 .sheet.sdrag{transition:none!important}
 .grab::after{content:"";position:absolute;left:50%;top:0;width:90px;height:26px;margin-left:-45px}
 .grab::before{content:"";position:absolute;left:50%;top:10px;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:rgba(255,255,255,.28);transition:background .2s,width .25s var(--spring),margin .25s var(--spring)}
@@ -596,7 +622,7 @@ body.loading #status{display:flex}
 .empty{padding:16px 4px;color:var(--mut)}
 
 /* menu */
-.menu{position:fixed;z-index:9;right:16px;min-width:220px;max-width:calc(100% - 32px);border-radius:18px;padding:6px;display:none;background:rgba(30,31,35,.96)}
+.menu{position:fixed;z-index:9;right:16px;min-width:220px;max-width:calc(100% - 32px);border-radius:18px;padding:6px;display:none}
 .menu.on{display:block}
 .menu button{display:flex;align-items:center;gap:12px;width:100%;padding:12px;border-radius:12px;font-size:15px;text-align:left}
 .menu button:active{background:var(--fill2)}
@@ -710,6 +736,20 @@ body.adding #results,body.adding #top{opacity:0!important;pointer-events:none!im
  <div class="shead"><button class="ibtn" id="gsClose" aria-label="Back"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>Hidden gems</h2></div>
  <p class="qs">Spots people pinned from TikTok and Instagram clips</p>
  <ul id="gemGrid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"></ul>
+</section>
+
+<section id="sunSheet" class="sheet glass" aria-label="Sunset spots">
+ <div class="grab" aria-hidden="true"></div>
+ <div class="shead"><button class="ibtn" id="sunClose" aria-label="Back"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div><h2 id="sunTitle">Sunset spots</h2><p class="qs" id="sunSub" style="margin:2px 0 0"></p></div></div>
+ <div id="sunAsk">
+  <p class="sec2">How far will you go?</p>
+  <div class="seg" id="sunR"><button data-r="3">3 km</button><button data-r="5">5 km</button><button data-r="10">10 km</button><button data-r="20">20 km</button><button data-r="40">40 km</button></div>
+  <button class="cta" id="sunFind" style="margin-top:14px">Find spots</button>
+ </div>
+ <div id="sunPick" class="hidden">
+  <ul id="sunList" class="sunlist"></ul>
+  <div class="two"><button class="ghost" id="sunMore">Show others</button><button class="primary" id="sunGo">Go here</button></div>
+ </div>
 </section>
 
 <!-- 2 · plan -->
@@ -880,9 +920,21 @@ body.adding #results,body.adding #top{opacity:0!important;pointer-events:none!im
 <div id="toast" class="glass" role="status"></div>
 
 <script src="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script>
+<script>
+// measure how far short of the screen the page is when opened from the home screen
+(function () {
+  const fix = () => {
+    const sa = navigator.standalone || matchMedia('(display-mode: standalone)').matches; if (!sa) return;
+    const portrait = innerHeight > innerWidth, full = portrait ? Math.max(screen.height, screen.width) : Math.min(screen.height, screen.width);
+    const gap = Math.round(full - innerHeight), r = document.documentElement;
+    if (gap > 0 && gap <= 90) { r.style.setProperty('--pg', gap + 'px'); r.classList.add('pwa-gap'); } else { r.style.setProperty('--pg', '0px'); r.classList.remove('pwa-gap'); }
+  };
+  fix(); addEventListener('resize', fix); addEventListener('orientationchange', () => setTimeout(fix, 300)); addEventListener('pageshow', fix);
+})();
+</script>
 <script type="module">
 import { overpassQuery, candidates, pick, route, blurb, km, facts } from './spots.js';
-import { placeKey, cloudAt, getWeather, weatherFor, buildDay, sunAzimuth, parseDirection, angleDiff, SUNSET_KINDS, encodePlan, decodePlan } from './plan.js';
+import { placeKey, cloudAt, getWeather, weatherFor, buildDay, timeline, sunAzimuth, parseDirection, angleDiff, SUNSET_KINDS, encodePlan, decodePlan } from './plan.js';
 import { storyImage } from './share.js';
 import { recordTour, videoSupported } from './video.js';
 import { ringSetup, ringFrame, ringComposite } from './rings.js';
@@ -1024,6 +1076,7 @@ function goBack() {
   if (b.contains('editing')) return closeEditor();
   if ($('#ready')?.classList.contains('on') || b.contains('video')) return $('#vDone')?.click();
   if (b.contains('adding')) return $('#gCancel').click();
+  if (b.contains('sun')) return closeSun();
   if (b.contains('gem')) return closeGem();
   if (b.contains('gems')) return $('#gsClose').click();
   if (b.contains('explored')) return closeExplored();
@@ -1427,6 +1480,7 @@ const HI = {
   been: '<path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
   gem: '<path d="M6 4h12l3 5-9 11L3 9z M3 9h18M9 4l3 16M15 4l-3 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
   saved: '<path d="M6 3h12v18l-6-4-6 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+  rise: '<path d="M4 18h16M7 14a5 5 0 0110 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 9V3M9 6l3-3 3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
   dice: '<rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="9" r="1.4" fill="currentColor"/><circle cx="15" cy="15" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/>',
 };
 // one place a day, picked for you: not somewhere you've been, open now, fits your taste
@@ -1453,6 +1507,73 @@ function startQuest() {
   setTimeout(() => startTrip($('#startNav')), 900);
 }
 // the Explore button is the app's own sunset ring, gently alive while you're on the home screen
+/* ---------------- sunset or sunrise: one great spot, just pick how far ---------------- */
+const SUN = { kind: 'sunset', t: null, r: 10, list: [], page: 0, sel: -1, mks: [], wx: null, from: null };
+async function sunFlow() {
+  if (!HOME) { toast('Finding you…'); return navigator.geolocation?.getCurrentPosition(async pos => { const { latitude: lat, longitude: lon } = pos.coords; HERE = { lat, lon, at: Date.now() }; const p = await reverse(lat, lon); setHome({ ...p, lat, lon }); await loadLight(); sunFlow(); }, () => toast('Couldn’t get your location. Search a place first.'), { enableHighAccuracy: true, timeout: 12000 }); }
+  const L = LIGHT.at === HOME ? LIGHT : {};
+  SUN.kind = L.kind || 'sunset'; SUN.t = L.t || null; SUN.from = { ...HOME }; SUN.r = Math.min(40, F.r || 10); SUN.list = []; SUN.sel = -1; SUN.page = 0;
+  $('#sunTitle').textContent = SUN.kind === 'sunrise' ? 'Sunrise spots' : 'Sunset spots';
+  $('#sunSub').textContent = [SUN.t && `${SUN.kind === 'sunrise' ? 'Sunrise' : 'Sunset'} ${fmtT(SUN.t)}${sameDay(SUN.t) ? '' : ' tomorrow'}`, `from ${HOME.name}`].filter(Boolean).join(' · ');
+  $('#sunAsk').classList.remove('hidden'); $('#sunPick').classList.add('hidden'); syncSunR();
+  clearHomePins(); setState('sun'); S.place = { ...HOME }; setStart(HOME); showRadius(SUN.r); fitCircle(900, { r: SUN.r, bottom: Math.round(innerHeight * .5), pitch: 20 });
+}
+function syncSunR() { $$('#sunR button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.r === SUN.r))); }
+$('#sunR').onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; SUN.r = +b.dataset.r; syncSunR(); showRadius(SUN.r); fitCircle(700, { r: SUN.r, bottom: Math.round(innerHeight * .5), pitch: 20 }); };
+function closeSun() { SUN.mks.forEach(m => m.remove()); SUN.mks = []; S.place = null; if (map.getSource('radius')) map.getSource('radius').setData(E); S.handle?.remove(); S.handle = null; setState('home'); showHome(); }
+$('#sunClose').onclick = closeSun;
+$('#sunFind').onclick = async () => {
+  const p = { ...SUN.from, r: SUN.r }, btn = $('#sunFind'); btn.textContent = 'Looking for views…'; scan(true);
+  let pool = [];
+  try {
+    const qs = new URLSearchParams({ lat: p.lat.toFixed(5), lon: p.lon.toFixed(5), r: p.r, mode: F.mode, v: 'scenic,beaches,nature', d: '', a: '', gems: 1, wx: '', wet: 0, x: SUN.kind, place: p.name });
+    try { pool = (await api('/api/scout?' + qs)).pool || []; } catch { const c = await osm({ ...p, vibes: ['scenic', 'beaches', 'nature'], diets: [], access: [] }); pool = c ? pick(c, 40).map(c => ({ ...c, why: blurb(c, SUN.kind) })) : []; }
+  } catch {}
+  scan(false); btn.textContent = 'Find spots';
+  // the best places to watch it: lookouts, beaches and summits first; ones that face the sun higher still; then closeness
+  const az = SUN.t ? sunAzimuth(new Date(SUN.t), p.lat, p.lon) : 270;
+  const score = c => (c.score ?? 5) + (SUNSET_KINDS.has(c.kind) ? 4 : c.cat === 'scenic' ? 2 : 0) + (c.dir != null && parseDirection(c.dir) != null && angleDiff(parseDirection(c.dir), az) <= 50 ? 3 : 0) + (c.hidden ? 1 : 0) - km(p, c) * .12 - (isDone(c) ? 1 : 0);
+  SUN.list = pool.filter(c => ['scenic', 'beaches', 'nature'].includes(c.cat)).sort((a, b) => score(b) - score(a)).slice(0, 16);
+  if (!SUN.list.length) return toast(`No viewpoints found within ${SUN.r} km. Try further.`);
+  SUN.wx = await getWeather(p.lat, p.lon).catch(() => null);
+  SUN.page = 0; SUN.sel = -1; drawSun();
+  $('#sunAsk').classList.add('hidden'); $('#sunPick').classList.remove('hidden');
+};
+function sunPage() { return SUN.list.slice(SUN.page * 4, SUN.page * 4 + 4); }
+function drawSun() {
+  const list = sunPage(), from = SUN.from;
+  $('#sunList').innerHTML = list.map((c, i) => `<li class="${SUN.sel === i ? 'on' : ''}" data-i="${i}" role="radio" aria-checked="${SUN.sel === i}" tabindex="0"><span class="ph" data-sph="${i}"></span><span class="tx"><b>${esc(c.name)}</b><small>${esc(c.kind || '')}${c.suburb ? ' · ' + esc(c.suburb) : ''} · ${Math.max(1, Math.round(km(from, c) * 1.35 / (F.mode === 'drive' ? 40 : 18) * 60 + (F.mode === 'drive' ? 5 : 10)))} min${c.dir != null && SUN.t && parseDirection(c.dir) != null && angleDiff(parseDirection(c.dir), sunAzimuth(new Date(SUN.t), c.lat, c.lon)) <= 50 ? ` · <i>faces the ${SUN.kind}</i>` : ''}${c.hidden ? ' · <i>hidden gem</i>' : ''}</small></span><span class="rd" aria-hidden="true"></span></li>`).join('');
+  list.forEach(async (c, i) => { const v = await photoFor(c); const el = $(`#sunList [data-sph="${i}"]`); if (v && el) el.style.backgroundImage = `url("${v.url.replace(/"/g, '%22')}")`; });
+  SUN.mks.forEach(m => m.remove());
+  SUN.mks = list.map((c, i) => { const el = Object.assign(document.createElement('div'), { className: 'sunpin' + (SUN.sel === i ? ' on' : ''), textContent: i + 1, title: c.name }); el.onclick = e => { e.stopPropagation(); pickSun(i); }; return new maplibregl.Marker({ element: el }).setLngLat([c.lon, c.lat]).addTo(map); });
+  const b = list.reduce((bb, c) => bb.extend([c.lon, c.lat]), new maplibregl.LngLatBounds([from.lon, from.lat], [from.lon, from.lat]));
+  clearPad(); try { map.fitBounds(b, { padding: { top: 110, left: 40, right: 40, bottom: Math.min(innerHeight * .6, $('#sunSheet').offsetHeight + 30) }, maxZoom: 14.5, pitch: 30, duration: reduce ? 0 : 1100 }); } catch {}
+  $('#sunMore').textContent = SUN.list.length > 4 ? 'Show others' : 'Search further';
+}
+function pickSun(i) { SUN.sel = SUN.sel === i ? -1 : i; $$('#sunList li').forEach((li, k) => { li.classList.toggle('on', k === SUN.sel); li.setAttribute('aria-checked', String(k === SUN.sel)); }); SUN.mks.forEach((m, k) => m.getElement().classList.toggle('on', k === SUN.sel)); if (SUN.sel >= 0) { const c = sunPage()[SUN.sel]; map.easeTo({ center: [c.lon, c.lat], duration: reduce ? 0 : 600 }); } }
+$('#sunList').onclick = e => { const li = e.target.closest('[data-i]'); if (li) pickSun(+li.dataset.i); };
+$('#sunMore').onclick = () => {
+  if (SUN.list.length <= 4) { $('#sunAsk').classList.remove('hidden'); $('#sunPick').classList.add('hidden'); SUN.mks.forEach(m => m.remove()); SUN.mks = []; SUN.r = Math.min(40, SUN.r * 2); syncSunR(); showRadius(SUN.r); return; }
+  SUN.page = (SUN.page + 1) % Math.ceil(SUN.list.length / 4); SUN.sel = -1; drawSun();
+};
+$('#sunGo').onclick = () => {
+  const c = sunPage()[SUN.sel]; if (!c) return toast(`Pick the spot you want for the ${SUN.kind}`);
+  SUN.mks.forEach(m => m.remove()); SUN.mks = [];
+  const from = SUN.from, M = 60000, days = SUN.wx?.days || [];
+  const day = days.find(d => (SUN.kind === 'sunrise' ? d.sunrise : d.sunset) === SUN.t) || days.find(d => d.sunset > Date.now()) || {};
+  const leg = timeline(from, [c], F.mode, Date.now())[0]?.legMin || 15;
+  // be there a little before the light: 25 min before sunset, 30 min before sunrise; set off in time (or now, if it's close)
+  const arriveBy = SUN.t ? SUN.t - (SUN.kind === 'sunrise' ? 30 : 25) * M : Date.now() + leg * M;
+  const t0 = Math.max(Date.now(), arriveBy - leg * M - 5 * M);
+  S.place = { ...from, r: SUN.r }; S.r = SUN.r; S.mode = F.mode; S.pool = SUN.list.slice(); S.skipped = new Set(); S.trip = null; saveTrip(); S.doneHere = new Set();
+  S.sunset = day.sunset || (SUN.kind === 'sunset' ? SUN.t : null); S.endAtSunset = SUN.kind === 'sunset'; S.stops = 1; S.budget = 60;
+  S.wx = SUN.wx ? { ...weatherFor(SUN.wx, arriveBy, 60), sunset: S.sunset, sunrise: day.sunrise || null } : null; S.wxRaw = SUN.wx;
+  let tl;
+  if (SUN.kind === 'sunset') { const d = buildDay({ start: S.place, pool: S.pool, mode: S.mode, t0, budget: 60, sunset: S.sunset, endAtSunset: true, fixed: [c] }); tl = d.tl.map(x => { const leave = Math.max(x.leave, (S.sunset || x.leave) + 20 * M); return { ...x, leave, stay: Math.round((leave - x.arrive) / M) }; }); S.t0 = d.t0; }   // stay until the colour fades
+  else { tl = timeline(S.place, [c], S.mode, t0).map(s => { const arrive = Math.max(s.arrive, arriveBy), stay = 60; return { ...s, arrive, wait: Math.max(0, Math.round((arriveBy - s.arrive) / M)), stay, leave: arrive + stay * M }; }); S.t0 = t0; }
+  $('#tw').textContent = from.name.split(',')[0]; $('#ts').textContent = topLine({ ...S.place, mode: S.mode, diets: [], access: [] });
+  setPlan(tl); setState('results'); err(''); setStart(S.place); render(); drawRoute(); setDetent('half', false); frame();
+};
 let dockRing = null, dockRAF = 0;
 function dockOrb() {
   const cv = $('#orbDock'); if (!cv) return;
@@ -1471,7 +1592,7 @@ function drawTonight() {
   const gemsN = S.gemsOn ? FEED.length : 0;
   $('#hTiles').innerHTML = dk('been', '#34d399', HI.been, 'Been there', x.n || '') + dk('gems', '#c084fc', HI.gem, 'Gems', gemsN || '')
     + `<button class="dk go" data-k="explore" aria-label="Start exploring${HOME ? ' around ' + esc(HOME.name) : ''}"><span class="orb"><canvas id="orbDock" width="136" height="136"></canvas></span><span>Explore</span></button>`
-    + dk('sunset', '#ffc53d', HI.sun, 'Sunset', sunUp ? fmtT(L.t).replace(/\s?(am|pm)$/i, '') : '') + dk('surprise', '#a3a8b1', HI.dice, 'Surprise');
+    + (L.kind === 'sunrise' ? dk('sunset', '#fb923c', HI.rise, 'Sunrise', L.t ? fmtT(L.t).replace(/\s?(am|pm)$/i, '') : '') : dk('sunset', '#ffc53d', HI.sun, 'Sunset', sunUp ? fmtT(L.t).replace(/\s?(am|pm)$/i, '') : '')) + dk('surprise', '#a3a8b1', HI.dice, 'Surprise');
   dockOrb();
   // today's side quest floats above the dock, and can be put away for the day
   const st = streak(), hidQ = (() => { try { return localStorage.getItem('wander-quest-hide') === new Date().toDateString(); } catch { return false; } })();
@@ -1486,7 +1607,7 @@ $('#hTiles').onclick = e => {
   if (k === 'quest') return b.classList.contains('did') ? openExplored() : startQuest();
   const begin = () => { F.day = 0; F.start = null; S.preset = S.preset || null; if (HOME) return onPlace({ ...HOME }); locateMe(); };
   if (k === 'explore') { startCompass(); S.sunMode = false; S.justExplore = false; S.preset = null; return begin(); }
-  if (k === 'sunset') { startCompass(); S.sunMode = true; Object.assign(F, { sunset: true, day: 0, start: null }); if (!F.vibes.includes('scenic')) F.vibes = ['scenic', ...F.vibes]; saveF(); S.preset = null; return begin(); }
+  if (k === 'sunset') { startCompass(); return sunFlow(); }
   if (k === 'been') return openExplored();
   if (k === 'gems') return openGems();
   if (k === 'saved') return showSaved();
@@ -2234,7 +2355,7 @@ const kic = (cat, sz = 64) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24
 const CATC = { scenic: '#ffc53d', nature: '#34d399', beaches: '#60a5fa', food: '#ff6a3d', culture: '#c084fc' };
 function render() {
   const sp = S.spots, end = sp.length ? sp[sp.length - 1].leave : null, w = S.wx;
-  $('#rTitle').textContent = sp.length === 1 ? (S.endAtSunset ? 'Your sunset spot' : 'Your spot') : sp.length ? `${sp.length} stops` : S.nothingOpen ? 'Nothing open then' : 'Nothing found';
+  $('#rTitle').textContent = sp.length === 1 ? (S.endAtSunset ? 'Your sunset spot' : SUN.kind === 'sunrise' && S.stops === 1 && S.budget === 60 ? 'Your sunrise spot' : 'Your spot') : sp.length ? `${sp.length} stops` : S.nothingOpen ? 'Nothing open then' : 'Nothing found';
   $('#rSub').innerHTML = sp.length ? [S.t0 && end && esc(`${sameDay(S.t0) ? '' : new Date(S.t0).toLocaleDateString(undefined, { weekday: 'short' }) + ' '}${fmtT(S.t0)} – ${fmtT(end)}`), w?.sunset && `<b>sunset ${esc(fmtT(w.sunset))}</b>`, w && esc(w.text + (w.temp != null ? ` ${w.temp}°` : ''))].filter(Boolean).join(' · ')
     : esc(S.nothingOpen ? `Places nearby are closed at ${fmtT(S.t0)}, and it’s dark for outdoor spots. Try a later start.` : (S.place?.diets || []).length || (S.place?.access || []).length ? 'Few places list this info. Try a bigger area.' : 'Try a bigger area or more interests.');
   $('#startNav').lastChild.textContent = sp.length === 1 ? 'Go there' : 'Start trip';
