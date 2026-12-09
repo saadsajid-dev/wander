@@ -154,14 +154,14 @@ body.loading #status{bottom:auto;top:calc(80px + var(--safe-t))}
 .shead h2{font-size:22px;font-family:var(--disp)}
 .shead .ibtn{flex:none;width:36px;height:36px}
 /* photo-first stop cards */
-.card{overflow:hidden;min-height:150px;justify-content:flex-end;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 22%,#1b1d22),#15171b 70%)}
+.card{overflow:hidden;justify-content:flex-end;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 22%,#1b1d22),#15171b 70%)}
 .card .ph{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transition:opacity .5s}
 .card.has-ph .ph{opacity:1}
 .card::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.35) 0,rgba(0,0,0,0) 34%,rgba(0,0,0,.18) 52%,rgba(0,0,0,.82) 100%);pointer-events:none;z-index:1}
 .card>*:not(.ph){position:relative;z-index:2}
 .card .top{position:absolute;top:10px;left:10px;right:10px}
 .card .tm{background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);padding:3px 8px;border-radius:999px;font-size:12.5px}
-.card b{text-shadow:0 1px 8px rgba(0,0,0,.5);margin-top:44px}
+.card b{text-shadow:0 1px 8px rgba(0,0,0,.5);margin-top:44px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .card small{color:rgba(255,255,255,.78)}
 .card .t{margin-top:4px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .card .edge{position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--c);opacity:.9;z-index:2}
@@ -195,15 +195,12 @@ body.rating #rate{transform:none;opacity:1;pointer-events:auto}
 #intro{position:fixed;inset:0;z-index:20;display:none;background:radial-gradient(120% 80% at 50% 0%,#2a1a12 0%,#0b0c0e 60%);color:var(--ink)}
 body.intro #intro{display:grid;place-items:end center}
 .introIn{width:100%;max-width:460px;padding:24px 22px calc(28px + var(--safe-b));display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
-.slides{position:relative;width:100%;min-height:330px}
-.slide{position:absolute;inset:0;opacity:0;transform:translateX(30px);transition:opacity .4s,transform .4s var(--ease);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px}
+.slides{position:relative;width:100%;height:430px}
+.slide{position:absolute;inset:0;opacity:0;transform:translateX(30px);transition:opacity .4s,transform .4s var(--ease);display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:10px}
 .slide.on{opacity:1;transform:none}
 .slide h2{font-size:28px;font-family:var(--disp)}
 .slide p{margin:0;color:var(--mut);font-size:15.5px;max-width:340px}
-.art{width:180px;height:180px;border-radius:50%;margin-bottom:12px}
-.art.a1{background:radial-gradient(circle at 50% 60%,#ffc53d 0 18%,transparent 19%),radial-gradient(circle at 50% 100%,#ff6a3d 0 45%,transparent 46%),linear-gradient(#3b2416,#16110d)}
-.art.a2{background:conic-gradient(from 200deg,#ffc53d,#ff6a3d,#c084fc,#60a5fa,#ffc53d);mask:radial-gradient(circle,transparent 52%,#000 53%);-webkit-mask:radial-gradient(circle,transparent 52%,#000 53%)}
-.art.a3{border:6px double #34d399;background:radial-gradient(circle,#123326,#0b0c0e)}
+.art{flex:none;width:230px;height:230px;margin-bottom:8px;display:block}
 .introIn .cta{width:100%}
 .brand{font-family:var(--disp);font-weight:800;font-size:20px;letter-spacing:-.03em;position:relative;display:inline-block}
 .brand i{position:absolute;top:-3px;right:-9px;width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold)}
@@ -243,8 +240,9 @@ body.intro #intro{display:grid;place-items:end center}
 body.gems #gemsSheet{transform:none;opacity:1;pointer-events:auto}
 #gemGrid{list-style:none;margin:0;padding:0}
 /* stops as big cards, like the interest tiles */
-#list.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
-.card{position:relative;display:flex;flex-direction:column;gap:6px;min-height:122px;padding:12px;border-radius:18px;background:var(--fill);touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer;transition:transform .18s var(--ease),box-shadow .2s,background .2s,opacity .2s}
+#list.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(168px,auto);gap:10px;align-content:start}
+#list.grid .detail,#list.grid .hint{min-height:0}
+.card{position:relative;display:flex;flex-direction:column;gap:6px;min-height:168px;flex:none;padding:12px;border-radius:18px;background:var(--fill);touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer;transition:transform .18s var(--ease),box-shadow .2s,background .2s,opacity .2s}
 .card .top{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .card .num{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;background:var(--c);color:#14110a}
 .card .tm{font-size:13px}
@@ -689,9 +687,9 @@ body.adding #results,body.adding #top{opacity:0!important;pointer-events:none!im
  <div class="introIn">
   <div class="brand big">wander<i></i></div>
   <div class="slides" id="slides">
-   <div class="slide on"><div class="art a1"></div><h2>Find what’s worth going out for</h2><p>Lookouts, beaches, hidden gems and good food near you, including the spots people found on TikTok and Instagram.</p></div>
-   <div class="slide"><div class="art a2"></div><h2>A plan that fits your time and the light</h2><p>Got 30 minutes or a whole day? Wander fits it in, times your stops with the sunset and skips places that are closed.</p></div>
-   <div class="slide"><div class="art a3"></div><h2>Collect every place you go</h2><p>Tap Done at each stop, rate it and add a photo. Your passport and map fill in as you explore.</p></div>
+   <div class="slide on"><canvas class="art" data-orb="a1" aria-hidden="true"></canvas><h2>Find what’s worth going out for</h2><p>Lookouts, beaches, hidden gems and good food near you, including the spots people found on TikTok and Instagram.</p></div>
+   <div class="slide"><canvas class="art" data-orb="a2" aria-hidden="true"></canvas><h2>A plan that fits your time and the light</h2><p>Got 30 minutes or a whole day? Wander fits it in, times your stops with the sunset and skips places that are closed.</p></div>
+   <div class="slide"><canvas class="art" data-orb="a3" aria-hidden="true"></canvas><h2>Collect every place you go</h2><p>Tap Done at each stop, rate it and add a photo. Your passport and map fill in as you explore.</p></div>
   </div>
   <div class="dots" id="introDots"><i class="on"></i><i></i><i></i></div>
   <button class="cta" id="introNext">Next</button>
@@ -2187,6 +2185,71 @@ fetch('/api/status').then(r => r.json()).then(j => { S.gemsOn = !!j.gems; if (do
 addEventListener('pageshow', e => { if (e.persisted) { try { map.resize(); map.triggerRepaint(); } catch {} } });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') return; try { map.resize(); map.triggerRepaint(); } catch {} });
 map.on('webglcontextlost', () => setTimeout(() => { try { const gl = map.getCanvas().getContext('webgl2') || map.getCanvas().getContext('webgl'); if (!gl || gl.isContextLost()) location.reload(); } catch { location.reload(); } }, 2500));
+/* intro orbs: three living rings, same size and place, each filled with moving light
+   a1 discover: a warm sunset nebula with embers drifting up
+   a2 plan: soft AI colours swirling like a voice assistant, with sparkles
+   a3 collect: green stardust orbiting, with a stamp pulse */
+const ORB = {};
+function orbSetup(c) {
+  const dpr = Math.min(3, devicePixelRatio || 1), S = 230; c.width = S * dpr; c.height = S * dpr;
+  const g = c.getContext('2d'); g.scale(dpr, dpr);
+  const kind = c.dataset.orb, R = 100, cx = S / 2, cy = S / 2, rnd = (a, b) => a + Math.random() * (b - a);
+  const parts = kind === 'a3' ? Array.from({ length: 170 }, () => ({ r: rnd(8, R - 6), a: rnd(0, 7), w: rnd(.2, .9) * (Math.random() < .5 ? -1 : 1), s: rnd(.6, 1.8), e: rnd(.55, 1), h: rnd(140, 170), l: rnd(55, 80) }))
+    : kind === 'a1' ? Array.from({ length: 70 }, () => ({ x: rnd(-R, R), y: rnd(-R, R), v: rnd(.15, .55), s: rnd(.6, 2), h: rnd(20, 48), o: rnd(.3, 1) }))
+    : Array.from({ length: 60 }, () => ({ x: rnd(-R, R), y: rnd(-R, R), t: rnd(0, 7), s: rnd(.5, 1.6) }));
+  const blobs = kind === 'a2' ? [['255,79,216', 1], ['139,92,246', 1.3], ['59,130,246', .9], ['34,211,238', 1.1], ['255,106,61', .7]]
+    : kind === 'a1' ? [['255,197,61', .6], ['255,106,61', .8], ['255,80,120', .5]] : [['52,211,153', .5], ['16,185,129', .7]];
+  ORB[kind] = { c, g, kind, R, cx, cy, parts, blobs, t0: performance.now() };
+}
+function orbFrame(o, now) {
+  const { g, kind, R, cx, cy, parts, blobs } = o, t = (now - o.t0) / 1000;
+  g.clearRect(0, 0, 230, 230);
+  // the inside
+  g.save(); g.beginPath(); g.arc(cx, cy, R, 0, 7); g.clip();
+  g.fillStyle = kind === 'a1' ? '#140c08' : kind === 'a2' ? '#0b0a14' : '#06120d'; g.fillRect(0, 0, 230, 230);
+  g.globalCompositeOperation = 'lighter';
+  blobs.forEach(([rgb, sp], i) => {
+    const a = t * .35 * sp + i * 2.1;
+    const x = kind === 'a1' ? cx + Math.sin(a) * 34 : cx + Math.cos(a) * 42 + Math.sin(a * 1.7) * 14;
+    const y = kind === 'a1' ? cy + 38 + Math.cos(a * 1.3) * 14 : cy + Math.sin(a * 1.2) * 40;
+    const r = (kind === 'a2' ? 70 : 64) + Math.sin(t * 1.4 + i) * 10;
+    const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${rgb},.75)`); gr.addColorStop(1, `rgba(${rgb},0)`);
+    g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+  });
+  if (kind === 'a1') {
+    // the sun on the horizon and embers rising
+    const sy = cy + 26 + Math.sin(t * .6) * 3, sg = g.createRadialGradient(cx, sy, 0, cx, sy, 34); sg.addColorStop(0, 'rgba(255,230,150,1)'); sg.addColorStop(.55, 'rgba(255,197,61,.9)'); sg.addColorStop(1, 'rgba(255,140,60,0)');
+    g.fillStyle = sg; g.beginPath(); g.arc(cx, sy, 34, 0, 7); g.fill();
+    g.globalCompositeOperation = 'source-over'; g.fillStyle = 'rgba(20,12,8,.86)'; g.fillRect(0, cy + 40, 230, 120);
+    g.globalCompositeOperation = 'lighter';
+    for (let k = 0; k < 4; k++) { g.fillStyle = `rgba(255,130,70,${.5 - k * .1})`; g.fillRect(cx - 70 + k * 14 + Math.sin(t * 2 + k) * 4, cy + 46 + k * 9, 140 - k * 28, 2); }
+    parts.forEach(p => { p.y -= p.v; if (p.y < -R) { p.y = R; p.x = (Math.random() * 2 - 1) * R * .8; } const tw = .5 + .5 * Math.sin(t * 3 + p.x); g.fillStyle = `hsla(${p.h},100%,65%,${p.o * tw})`; g.beginPath(); g.arc(cx + p.x + Math.sin(t + p.y * .05) * 4, cy + p.y, p.s, 0, 7); g.fill(); });
+  } else if (kind === 'a2') {
+    parts.forEach(p => { const tw = Math.max(0, Math.sin(t * 2.2 + p.t)); if (tw < .2) return; g.fillStyle = `rgba(255,255,255,${tw * .9})`; g.beginPath(); g.arc(cx + p.x * .9 + Math.sin(t * .5 + p.t) * 6, cy + p.y * .9 + Math.cos(t * .4 + p.t) * 6, p.s * tw, 0, 7); g.fill(); });
+  } else {
+    // stardust in orbit, and a stamp pulse every few seconds
+    parts.forEach(p => { p.a += p.w * .012; const x = cx + Math.cos(p.a) * p.r, y = cy + Math.sin(p.a) * p.r * p.e, tw = .55 + .45 * Math.sin(t * 3 + p.r); g.fillStyle = `hsla(${p.h},85%,${p.l}%,${tw})`; g.beginPath(); g.arc(x, y, p.s, 0, 7); g.fill(); });
+    const ph = (t % 3.2) / 3.2; g.strokeStyle = `rgba(110,231,183,${(1 - ph) * .7})`; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, 10 + ph * (R - 12), 0, 7); g.stroke();
+    const core = g.createRadialGradient(cx, cy, 0, cx, cy, 22); core.addColorStop(0, 'rgba(180,255,220,.9)'); core.addColorStop(1, 'rgba(52,211,153,0)'); g.fillStyle = core; g.beginPath(); g.arc(cx, cy, 22, 0, 7); g.fill();
+  }
+  g.restore();
+  // the ring
+  g.save(); g.lineWidth = 3;
+  if (kind === 'a2' && g.createConicGradient) { const cg = g.createConicGradient(t * .8, cx, cy); ['#ff4fd8', '#8b5cf6', '#3b82f6', '#22d3ee', '#ffc53d', '#ff6a3d', '#ff4fd8'].forEach((col, i, a) => cg.addColorStop(i / (a.length - 1), col)); g.strokeStyle = cg; }
+  else if (kind === 'a1') { const lg = g.createLinearGradient(0, cy - R, 0, cy + R); lg.addColorStop(0, '#ffc53d'); lg.addColorStop(1, '#ff6a3d'); g.strokeStyle = lg; }
+  else g.strokeStyle = '#34d399';
+  g.shadowColor = kind === 'a3' ? '#34d399' : kind === 'a1' ? '#ff8a3d' : '#a78bfa'; g.shadowBlur = 16;
+  g.beginPath(); g.arc(cx, cy, R + 4, 0, 7); g.stroke();
+  if (kind === 'a3') { g.lineWidth = 1.5; g.beginPath(); g.arc(cx, cy, R + 10, 0, 7); g.stroke(); }
+  g.restore();
+}
+let orbRAF = 0;
+function orbLoop(now) {
+  if (!document.body.classList.contains('intro')) { orbRAF = 0; return; }
+  const on = $('#slides .slide.on canvas'); if (on && ORB[on.dataset.orb]) orbFrame(ORB[on.dataset.orb], now);
+  orbRAF = reduce ? 0 : requestAnimationFrame(orbLoop);
+}
+function startOrbs() { $$('#slides canvas[data-orb]').forEach(c => { orbSetup(c); orbFrame(ORB[c.dataset.orb], performance.now()); }); if (!orbRAF) orbRAF = requestAnimationFrame(orbLoop); }
 // first visit: three short cards, then straight in
 let introI = 0;
 function showIntroSlide(i) { introI = i; $$('#slides .slide').forEach((x, k) => x.classList.toggle('on', k === i)); $$('#introDots i').forEach((x, k) => x.classList.toggle('on', k === i)); $('#introNext').textContent = i === 2 ? 'Get started' : 'Next'; }
@@ -2195,7 +2258,7 @@ $('#introNext').onclick = () => { if (introI < 2) return showIntroSlide(introI +
 $('#introSkip').onclick = endIntro;
 let introX = null; $('#intro').addEventListener('touchstart', e => introX = e.touches[0].clientX, { passive: true });
 $('#intro').addEventListener('touchend', e => { if (introX == null) return; const dx = e.changedTouches[0].clientX - introX; if (dx < -40 && introI < 2) showIntroSlide(introI + 1); if (dx > 40 && introI > 0) showIntroSlide(introI - 1); introX = null; });
-try { if (!localStorage.getItem('wander-intro') && !location.search && !location.hash) setTimeout(() => document.body.classList.add('intro'), 50); } catch {}
+try { if (!localStorage.getItem('wander-intro') && !location.search && !location.hash) setTimeout(() => { document.body.classList.add('intro'); startOrbs(); }, 50); } catch {}
 const HINTS = ['Where to? Or describe your day', 'Try: sunset and halal food, 2 hours', 'Try: a quiet walk near water', 'Try: coffee and a lookout this morning', 'Try: beach day with lunch, 5 hours'];
 let hintI = 0; setInterval(() => { const q = $('#q'); if (!q || q.value || document.activeElement === q || !document.body.classList.contains('home')) return; hintI = (hintI + 1) % HINTS.length; q.placeholder = HINTS[hintI]; }, 4200);
 const sharedId = new URLSearchParams(location.search).get('p');
