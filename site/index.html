@@ -10,7 +10,7 @@
 <link rel="icon" href="icon.svg?v=5" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=5">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="Wander">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&display=swap" rel="stylesheet">
@@ -34,15 +34,13 @@ button{cursor:pointer;border:0;background:none;padding:0}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .glass{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,0) 45%),var(--glass);backdrop-filter:blur(18px) saturate(180%) brightness(1.06);-webkit-backdrop-filter:blur(18px) saturate(180%) brightness(1.06);border:1px solid var(--line);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.03),0 18px 48px rgba(0,0,0,.42)}
 #map{position:fixed;inset:0}
-:root{--pg:0px}
-/* iOS web-app mode with a see-through status bar: the layout viewport stops ~one status bar short of the screen's bottom.
-   --pg is that shortfall (measured in JS); full-screen layers reach past it and bottom bars sit at the real bottom */
-html.pwa-gap #map,html.pwa-gap #start,html.pwa-gap #stamp,html.pwa-gap #bpop,html.pwa-gap #intro,html.pwa-gap #scrim,html.pwa-gap .sheet{bottom:calc(-1 * var(--pg))}
-html.pwa-gap #status,html.pwa-gap #rec{bottom:calc(24px + var(--safe-b) - var(--pg))}
+
 .maplibregl-ctrl-attrib{background:rgba(11,12,14,.6)!important;color:var(--dim)!important;font-size:11px}
 .maplibregl-ctrl-attrib a{color:var(--mut)!important}
 .maplibregl-ctrl-attrib-button{filter:invert(1)}
 .maplibregl-ctrl-bottom-left{bottom:auto!important;top:calc(78px + var(--safe-t));left:8px}
+body.home .maplibregl-ctrl-bottom-left,body.sun .maplibregl-ctrl-bottom-left{left:auto;right:8px;top:calc(132px + var(--safe-t))}
+body.home .maplibregl-ctrl-bottom-left .maplibregl-ctrl,body.sun .maplibregl-ctrl-bottom-left .maplibregl-ctrl{float:right}
 .maplibregl-ctrl-attrib.maplibregl-compact{min-height:24px;opacity:.55}
 .maplibregl-ctrl-attrib.maplibregl-compact-show{opacity:1}
 .maplibregl-ctrl-bottom-right{bottom:auto;top:calc(70px + var(--safe-t))}
@@ -52,7 +50,7 @@ html.pwa-gap #status,html.pwa-gap #rec{bottom:calc(24px + var(--safe-b) - var(--
 
 /* ---------- search bar (top) ---------- */
 #search{position:fixed;z-index:6;top:calc(10px + var(--safe-t));left:12px;right:12px;max-width:560px;margin:0 auto;height:52px;border-radius:18px;display:flex;align-items:center;gap:4px;padding:0 6px 0 14px;transition:opacity .25s,transform .35s var(--ease)}
-body.loading #search,body.results #search,body.adding #search,body.sun #search{opacity:0;pointer-events:none;transform:translateY(-20px)}
+body.loading #search,body.results #search,body.adding #search,body.sun #search,body.plan #search{opacity:0;pointer-events:none;transform:translateY(-20px)}
 #search>svg{flex:none;color:var(--mut)}
 #q{flex:1;height:100%;border:0;background:none;outline:none;font-size:16px;padding:0 6px}
 #q::placeholder{color:var(--dim)}
@@ -130,6 +128,64 @@ body.home .hdock{animation-delay:.08s}body.home #hQuestBox>*{animation-delay:.16
 .hquest small{display:block;font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .hquest .qx{position:absolute;top:8px;right:8px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:var(--mut);background:rgba(255,255,255,.06);font-size:15px}
 @media(min-width:900px){.hdock,.hquest{left:24px;right:auto;width:420px;margin:0}.hhead2{left:28px}}
+/* ---------- full-screen pages (passport, hidden gems): they're collections to browse, not map overlays ---------- */
+.page{position:fixed;z-index:7;inset:0;overflow-y:auto;overscroll-behavior:contain;padding:calc(12px + var(--safe-t)) 18px calc(30px + var(--safe-b));border-radius:0!important;border:0!important;transform:translateX(104%);pointer-events:none;transition:transform .45s var(--spring);box-shadow:none!important}
+.page.glass{--glass:rgba(13,14,18,.74)}
+.page .grab{display:none}
+.page .shead{position:sticky;top:calc(-12px - var(--safe-t));z-index:2;margin:0 -18px 14px;padding:calc(10px + var(--safe-t)) 18px 10px;background:linear-gradient(rgba(13,14,18,.9),rgba(13,14,18,.6));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.page .shead h2{font-size:30px;flex:1}
+body.explored #explored,body.gems #gemsSheet{transform:none;pointer-events:auto}
+#explored,#gemsSheet{max-height:none!important}
+body.explored.pmap #explored{transform:translateY(102%);pointer-events:none}
+.pmapbtn{flex:none}
+#pmapBack{position:fixed;z-index:8;left:50%;bottom:calc(24px + var(--safe-b));transform:translate(-50%,140%);display:flex;align-items:center;gap:8px;height:46px;padding:0 20px;border-radius:999px;font-weight:700;color:var(--ink);opacity:0;pointer-events:none;transition:transform .4s var(--spring),opacity .25s}
+body.explored.pmap #pmapBack{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+/* ---------- small choices: centred cards instead of panels ---------- */
+.pop{position:fixed;z-index:9;left:50%;top:50%;width:min(92vw,420px);max-height:86vh;overflow-y:auto;border-radius:28px;padding:16px 18px 18px;transform:translate(-50%,-44%) scale(.94);opacity:0;pointer-events:none;transition:transform .45s var(--spring),opacity .22s}
+.pop .grab{display:none}
+body.rating #rate,body.video #ready{transform:translate(-50%,-50%) scale(1);opacity:1;pointer-events:auto}
+body.rating #scrim,body.video #scrim{opacity:1;pointer-events:auto}
+#ready{z-index:9}
+/* ---------- planner: one question per screen, over the softly blurred map ---------- */
+#plan.full{top:0;max-width:none;border-radius:0;border:0;box-shadow:none;padding:calc(10px + var(--safe-t)) 20px calc(20px + var(--safe-b));display:flex;flex-direction:column;overflow-y:auto;--glass:rgba(12,13,17,.5);backdrop-filter:blur(12px) saturate(160%);-webkit-backdrop-filter:blur(12px) saturate(160%)}
+#plan.full .grab{display:none}
+#plan.full .step.on{flex:1;display:flex;flex-direction:column;justify-content:center}
+#plan.full .step .q{font-size:32px;line-height:1.1;margin-bottom:6px}
+#plan.full .step .qs{margin-bottom:18px}
+@media(min-width:900px){#plan.full{left:0;right:0;width:auto}}
+/* ---------- results, first view: stop cards floating over the map; pull up (or tap the title) for the full list ---------- */
+#rFloat{position:fixed;z-index:6;left:0;right:0;bottom:calc(10px + var(--safe-b));display:flex;flex-direction:column;gap:10px;pointer-events:none;opacity:0;transform:translateY(30px);transition:opacity .3s,transform .45s var(--spring)}
+body.results.rfloat #rFloat{opacity:1;transform:none}
+body.results.rfloat #rFloat>*{pointer-events:auto}
+body.results.rfloat #results{transform:translateY(calc(100% + 20px))!important;opacity:0!important;pointer-events:none!important}
+.rf-head{margin:0 12px;display:flex;align-items:center;gap:6px;padding:6px 6px 6px 8px;border-radius:22px;touch-action:none}
+.rf-sum{flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:left;padding:2px;color:var(--ink)}
+.rf-up{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--fill2)}
+.rf-tx{min-width:0}
+.rf-tx b{display:block;font-family:var(--disp);font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rf-tx small{display:block;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rf-tx small b{display:inline;font:inherit;color:var(--gold)}
+.rf-icons{display:flex;gap:4px;flex:none}
+.rf-icons .ibtn{width:36px;height:36px;border-radius:50%;background:var(--fill2)}
+.rf-cards{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 12vw 4px 12px;scrollbar-width:none;overscroll-behavior-x:contain}
+.rf-cards::-webkit-scrollbar{display:none}
+.fc{flex:none;width:76vw;max-width:340px;height:132px;scroll-snap-align:center;position:relative;border-radius:22px;overflow:hidden;padding:12px 14px;display:flex;flex-direction:column;justify-content:flex-end;text-align:left;color:#fff;background:linear-gradient(160deg,color-mix(in srgb,var(--c) 30%,#1b1d22),#121317 75%);box-shadow:inset 0 0 0 1px rgba(255,255,255,.1),0 10px 30px rgba(0,0,0,.4);transition:box-shadow .25s,opacity .25s}
+.fc .ph{position:absolute;inset:0;background:center/cover;opacity:0;transition:opacity .4s}
+.fc.has-ph .ph{opacity:1}
+.fc::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,0) 35%,rgba(0,0,0,.78))}
+.fc>*:not(.ph){position:relative;z-index:1}
+.fc>.top{position:absolute;top:10px;left:12px;right:12px;display:flex;justify-content:space-between;align-items:center}
+.fc .num{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:800;background:var(--c);color:#111}
+.fc .tm{font-size:12.5px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(0,0,0,.5)}
+.fc b{font-family:var(--disp);font-size:18px;font-weight:700;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc small{font-size:12.5px;color:#d6d9de;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fc.on{box-shadow:inset 0 0 0 2px var(--c),0 10px 30px rgba(0,0,0,.45)}
+.fc.done{opacity:.62}
+.fc.now .num{background:var(--ok)}
+.rf-acts{margin:0 12px;display:flex;gap:8px}
+.rf-acts>#startNav{flex:1;height:52px}
+.rf-acts>#tripBar{flex:1;margin:0}
+@media(min-width:900px){#rFloat{left:24px;right:auto;width:420px}}
 /* ---------- sunset / sunrise spot picker ---------- */
 body.sun #sunSheet{transform:none;opacity:1;pointer-events:auto}
 #sunSheet .shead{display:flex;align-items:center;gap:10px;margin:2px 0 12px}
@@ -145,8 +201,9 @@ body.sun #sunSheet{transform:none;opacity:1;pointer-events:auto}
 .sunlist small i{font-style:normal;color:var(--gold);font-weight:600}
 .sunlist .rd{flex:none;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(255,255,255,.3)}
 .sunlist li.on .rd{box-shadow:inset 0 0 0 7px var(--gold)}
-.sunpin{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#1a1b20;color:var(--gold);font-weight:800;font-size:13px;box-shadow:0 0 0 2px var(--gold),0 4px 12px rgba(0,0,0,.5);cursor:pointer;transition:transform .2s}
-.sunpin.on{background:var(--gold);color:#111;transform:scale(1.2)}
+.sunpin{cursor:pointer}
+.sunpin>i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#1a1b20;color:var(--gold);font-weight:800;font-size:13px;box-shadow:0 0 0 2px var(--gold),0 4px 12px rgba(0,0,0,.5);font-style:normal;transition:transform .2s,background .2s}
+.sunpin.on>i{background:var(--gold);color:#111;transform:scale(1.2)}
 /* ---------- bottom sheets ---------- */
 .sheet{position:fixed;z-index:5;left:0;right:0;bottom:0;max-width:560px;margin:0 auto;border-radius:26px 26px 0 0;padding:6px 16px calc(16px + var(--safe-b));transition:transform .55s var(--spring),opacity .3s;transform:translateY(calc(100% + 20px));opacity:0;pointer-events:none}
 .grab{display:block;width:calc(100% + 32px);height:26px;margin:-6px -16px 0;position:relative;cursor:grab;touch-action:none}
@@ -264,7 +321,7 @@ body.loading #rBtns,body.loading #tripBar,body.loading #share,body.loading #more
 .ptip b{color:var(--gold)}
 /* rating after Done */
 #rate{z-index:9}
-body.rating #rate{transform:none;opacity:1;pointer-events:auto}
+
 .rateopts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 14px}
 .rateopts button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px;border-radius:18px;background:var(--fill);font-weight:600;font-size:14px}
 .rateopts button span{font-size:26px}
@@ -363,7 +420,6 @@ body.intro #intro{display:grid;place-items:end center}
 /* explored: places as cards, with how many times */
 .xcount{font-size:12px;font-weight:800;color:var(--ok);background:rgba(52,211,153,.14);padding:2px 8px;border-radius:999px}
 #exList{list-style:none;margin:0;padding:0}
-#gemsSheet{z-index:7;max-height:86vh;overflow-y:auto}
 body.gems #gemsSheet{transform:none;opacity:1;pointer-events:auto}
 #gemGrid{list-style:none;margin:0;padding:0}
 /* stops as big cards, like the interest tiles */
@@ -486,7 +542,6 @@ body.gems #gemsSheet{transform:none;opacity:1;pointer-events:auto}
 .mini.been.on{background:var(--ok);color:#06281b}
 #exploredRow{border-radius:16px;background:var(--fill);margin-bottom:16px}
 #exploredRow .ic{background:rgba(52,211,153,.16);color:var(--ok)}
-#explored{z-index:7;max-height:86vh;overflow-y:auto}
 body.explored #explored{transform:none;opacity:1;pointer-events:auto}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 16px}
 .stat{padding:12px;border-radius:16px;background:var(--fill)}
@@ -638,7 +693,7 @@ body.recording #results,body.recording #top{opacity:0!important;pointer-events:n
 #ready.img #vid,#ready:not(.img) #mImg{display:none}
 #ready #vSave{display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
 #ready .two{grid-template-columns:1fr 1fr}
-body.video #ready{transform:none;opacity:1;pointer-events:auto}
+
 body.video #results,body.video #top{opacity:0!important;pointer-events:none!important}
 
 /* ---------- map markers ---------- */
@@ -720,18 +775,18 @@ body.adding #results,body.adding #top{opacity:0!important;pointer-events:none!im
  <div class="rbtns"><a class="vbtn" id="gvDir" target="_blank" rel="noopener">Directions</a><button class="cta" id="gvPlan">Plan a day with it</button></div>
 </section>
 
-<section id="explored" class="sheet glass" aria-label="Your passport">
+<section id="explored" class="page glass" aria-label="Your passport">
  <div class="grab" aria-hidden="true"></div>
- <div class="shead"><button class="ibtn" id="exClose" aria-label="Back"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>Your passport</h2></div>
+ <div class="shead"><button class="ibtn" id="exClose" aria-label="Back"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>Your passport</h2><button class="mini pmapbtn" id="exMap" aria-label="See your places on the map"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z M9 4v14M15 6v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Map</button></div>
  <div class="stats" id="exStats"></div>
  <div class="fogline" id="fogLine"></div>
  <div class="badges" id="exBadges"></div>
  <div class="exacts"><button class="mini" id="reelBtn">▶ Make a reel of this month</button></div>
  <ul class="stamps" id="exList"></ul>
- <div id="tripsWrap"><p class="sec">Your trips</p><ul class="trips" id="tripList"></ul></div>
+ <div id="tripsWrap" style="margin-top:22px"><p class="sec">Your trips</p><ul class="trips" id="tripList"></ul></div>
 </section>
 
-<section id="gemsSheet" class="sheet glass" aria-label="Hidden gems near you">
+<section id="gemsSheet" class="page glass" aria-label="Hidden gems near you">
  <div class="grab" aria-hidden="true"></div>
  <div class="shead"><button class="ibtn" id="gsClose" aria-label="Back"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>Hidden gems</h2></div>
  <p class="qs">Spots people pinned from TikTok and Instagram clips</p>
@@ -753,7 +808,7 @@ body.adding #results,body.adding #top{opacity:0!important;pointer-events:none!im
 </section>
 
 <!-- 2 · plan -->
-<section id="plan" class="sheet glass" aria-label="Plan your day">
+<section id="plan" class="sheet glass full" aria-label="Plan your day">
  <div class="grab" aria-hidden="true"></div>
  <div class="whead"><button class="ibtn" id="wBack" aria-label="Back"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="wplace"><b id="pName">—</b><button class="link" id="changePlace">Change</button></div><div class="dots" id="wDots"></div></div>
  <div class="step" data-s="time">
@@ -838,7 +893,12 @@ body.adding #results,body.adding #top{opacity:0!important;pointer-events:none!im
  </div>
  <ul id="list" class="grid"></ul>
 </section>
-<section id="rate" class="sheet glass" aria-label="How was it?">
+<div id="rFloat" aria-label="Your day">
+ <div class="rf-head glass" id="rfHead"><button class="rf-sum" id="rfOpen" aria-label="Show the whole day as a list"><span class="rf-up" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="rf-tx"><b id="rfTitle"></b><small id="rfSub"></small></span></button><span class="rf-icons" id="rfIcons"></span></div>
+ <div class="rf-cards" id="rfCards"></div>
+ <div class="rf-acts" id="rfActs"></div>
+</div>
+<section id="rate" class="pop glass" aria-label="How was it?">
  <div class="grab" aria-hidden="true"></div>
  <p class="hk" id="rateK">Stamped</p>
  <h2 class="q" id="rateName">How was it?</h2>
@@ -881,8 +941,9 @@ body.adding #results,body.adding #top{opacity:0!important;pointer-events:none!im
  <button data-s="friends"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="9.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5M15 14.6c2.6-.3 4.8 1.2 5.4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Plan with friends<small>They vote ▲ on the stops they want</small></span></button>
  <button data-s="link"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Copy link<small>Opens this exact plan</small></span></button>
 </div>
+<button id="pmapBack" class="glass" aria-label="Back to your passport"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>List</button>
 <div id="rec" class="glass" role="status"><i></i><span id="recTxt">Recording your tour</span><button id="recStop">Stop</button></div>
-<section id="ready" class="sheet glass" aria-label="Your video" style="z-index:9">
+<section id="ready" class="pop glass" aria-label="Your video">
  <div class="grab" aria-hidden="true"></div>
  <h3 id="mTitle" style="font-size:18px;font-weight:700;margin:2px 2px 12px">Your 3D video is ready</h3>
  <video id="vid" playsinline muted loop autoplay></video>
@@ -920,18 +981,6 @@ body.adding #results,body.adding #top{opacity:0!important;pointer-events:none!im
 <div id="toast" class="glass" role="status"></div>
 
 <script src="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script>
-<script>
-// measure how far short of the screen the page is when opened from the home screen
-(function () {
-  const fix = () => {
-    const sa = navigator.standalone || matchMedia('(display-mode: standalone)').matches; if (!sa) return;
-    const portrait = innerHeight > innerWidth, full = portrait ? Math.max(screen.height, screen.width) : Math.min(screen.height, screen.width);
-    const gap = Math.round(full - innerHeight), r = document.documentElement;
-    if (gap > 0 && gap <= 90) { r.style.setProperty('--pg', gap + 'px'); r.classList.add('pwa-gap'); } else { r.style.setProperty('--pg', '0px'); r.classList.remove('pwa-gap'); }
-  };
-  fix(); addEventListener('resize', fix); addEventListener('orientationchange', () => setTimeout(fix, 300)); addEventListener('pageshow', fix);
-})();
-</script>
 <script type="module">
 import { overpassQuery, candidates, pick, route, blurb, km, facts } from './spots.js';
 import { placeKey, cloudAt, getWeather, weatherFor, buildDay, timeline, sunAzimuth, parseDirection, angleDiff, SUNSET_KINDS, encodePlan, decodePlan } from './plan.js';
@@ -1064,7 +1113,7 @@ function toast(msg, undo) {
   if (undo) { const u = Object.assign(document.createElement('button'), { className: 'undo', textContent: 'Undo' }); u.onclick = () => { t.classList.remove('show'); undo(); }; t.append(u); }
   t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), undo ? 4500 : 2600);
 }
-function setState(st) { resetSheets(); const keep = ['editing', 'clear', 'rating', 'intro'].filter(c => document.body.classList.contains(c) && st !== 'results').concat([...document.body.classList].filter(c => c.startsWith('ph-'))); document.body.className = st; keep.forEach(c => document.body.classList.add(c)); guardHistory(); if (st === 'home') setTimeout(dockOrb, 0); }
+function setState(st) { resetSheets(); const keep = ['editing', 'clear', 'rating', 'intro'].filter(c => document.body.classList.contains(c) && st !== 'results').concat([...document.body.classList].filter(c => c.startsWith('ph-'))); document.body.className = st; keep.forEach(c => document.body.classList.add(c)); if (st === 'results' && S.float) document.body.classList.add('rfloat'); guardHistory(); if (st === 'home') setTimeout(dockOrb, 0); }
 // the phone's Back gesture (and Escape) steps back one screen, like the on-screen back buttons; from home it leaves as normal
 function guardHistory() { if (!document.body.classList.contains('home') && !history.state?.w) try { history.pushState({ w: 1 }, '', location.href); } catch {} }
 function goBack() {
@@ -1079,12 +1128,16 @@ function goBack() {
   if (b.contains('sun')) return closeSun();
   if (b.contains('gem')) return closeGem();
   if (b.contains('gems')) return $('#gsClose').click();
+  if (b.contains('pmap')) return b.remove('pmap');
   if (b.contains('explored')) return closeExplored();
   if (b.contains('loading')) return cancelRun();
   if (b.contains('results')) return $('#back').click();
   if (b.contains('plan')) return $('#wBack').click();
 }
 addEventListener('popstate', () => { goBack(); guardHistory(); });
+// full-screen pages: swipe in from the left edge to go back, like iOS
+{ let ex = null; addEventListener('touchstart', e => { const t = e.touches[0]; ex = t.clientX < 26 && document.querySelector('.page') && (document.body.classList.contains('explored') || document.body.classList.contains('gems') || document.body.classList.contains('plan')) ? { x: t.clientX, y: t.clientY } : null; }, { passive: true });
+  addEventListener('touchend', e => { if (!ex) return; const t = e.changedTouches[0]; if (t.clientX - ex.x > 70 && Math.abs(t.clientY - ex.y) < 60) goBack(); ex = null; }, { passive: true }); }
 addEventListener('keydown', e => { if (e.key === 'Escape' && !e.target.closest('input')) goBack(); });
 
 /* ---------------- server ---------------- */
@@ -1193,7 +1246,7 @@ function openEditor(kind) {
 }
 function closeEditor() { document.body.classList.remove('editing', 'clear'); saveF(); summarise(); if (S.place && document.body.classList.contains('plan')) fitCircle(500); }
 $$('#plan [data-ed]').forEach(b => b.onclick = () => openEditor(b.dataset.ed));
-$('#edDone').onclick = closeEditor; $('#scrim').onclick = closeEditor;
+$('#edDone').onclick = closeEditor; $('#scrim').onclick = () => { const b = document.body.classList; if (b.contains('rating')) return closeRating(); if (b.contains('video')) return $('#vDone').click(); closeEditor(); };
 
 /* ---------------- place + radius preview ---------------- */
 function setStart(p) {
@@ -1258,7 +1311,7 @@ function fitCircle(dur = 900, opt = {}) {
   clearPad();
   const r = opt.r || F.r, p = S.place, dLat = r / 110.57, dLon = r / kLon(p.lat), wide = innerWidth >= 900;
   const sheet = document.querySelector('body.editing #editor') || $('#plan');
-  const bottom = opt.bottom ?? (wide ? 40 : Math.min(innerHeight * .7, sheet.offsetHeight + 24));
+  const bottom = opt.bottom ?? (wide ? 40 : sheet.id === 'plan' ? Math.round(innerHeight * .45) : Math.min(innerHeight * .7, sheet.offsetHeight + 24));
   const left = wide && opt.bottom == null ? 450 : 28, top = 80;
   try { map.fitBounds([[p.lon - dLon, p.lat - dLat], [p.lon + dLon, p.lat + dLat]], { padding: { top, bottom, left, right: 28 }, pitch: opt.pitch ?? 20, bearing: 0, duration: reduce ? 0 : dur, essential: true }); } catch {}
 }
@@ -1545,12 +1598,12 @@ function drawSun() {
   $('#sunList').innerHTML = list.map((c, i) => `<li class="${SUN.sel === i ? 'on' : ''}" data-i="${i}" role="radio" aria-checked="${SUN.sel === i}" tabindex="0"><span class="ph" data-sph="${i}"></span><span class="tx"><b>${esc(c.name)}</b><small>${esc(c.kind || '')}${c.suburb ? ' · ' + esc(c.suburb) : ''} · ${Math.max(1, Math.round(km(from, c) * 1.35 / (F.mode === 'drive' ? 40 : 18) * 60 + (F.mode === 'drive' ? 5 : 10)))} min${c.dir != null && SUN.t && parseDirection(c.dir) != null && angleDiff(parseDirection(c.dir), sunAzimuth(new Date(SUN.t), c.lat, c.lon)) <= 50 ? ` · <i>faces the ${SUN.kind}</i>` : ''}${c.hidden ? ' · <i>hidden gem</i>' : ''}</small></span><span class="rd" aria-hidden="true"></span></li>`).join('');
   list.forEach(async (c, i) => { const v = await photoFor(c); const el = $(`#sunList [data-sph="${i}"]`); if (v && el) el.style.backgroundImage = `url("${v.url.replace(/"/g, '%22')}")`; });
   SUN.mks.forEach(m => m.remove());
-  SUN.mks = list.map((c, i) => { const el = Object.assign(document.createElement('div'), { className: 'sunpin' + (SUN.sel === i ? ' on' : ''), textContent: i + 1, title: c.name }); el.onclick = e => { e.stopPropagation(); pickSun(i); }; return new maplibregl.Marker({ element: el }).setLngLat([c.lon, c.lat]).addTo(map); });
+  SUN.mks = list.map((c, i) => { const el = Object.assign(document.createElement('div'), { className: 'sunpin' + (SUN.sel === i ? ' on' : ''), innerHTML: `<i>${i + 1}</i>`, title: c.name }); el.onclick = e => { e.stopPropagation(); pickSun(i); }; return new maplibregl.Marker({ element: el }).setLngLat([c.lon, c.lat]).addTo(map); });
   const b = list.reduce((bb, c) => bb.extend([c.lon, c.lat]), new maplibregl.LngLatBounds([from.lon, from.lat], [from.lon, from.lat]));
   clearPad(); try { map.fitBounds(b, { padding: { top: 110, left: 40, right: 40, bottom: Math.min(innerHeight * .6, $('#sunSheet').offsetHeight + 30) }, maxZoom: 14.5, pitch: 30, duration: reduce ? 0 : 1100 }); } catch {}
   $('#sunMore').textContent = SUN.list.length > 4 ? 'Show others' : 'Search further';
 }
-function pickSun(i) { SUN.sel = SUN.sel === i ? -1 : i; $$('#sunList li').forEach((li, k) => { li.classList.toggle('on', k === SUN.sel); li.setAttribute('aria-checked', String(k === SUN.sel)); }); SUN.mks.forEach((m, k) => m.getElement().classList.toggle('on', k === SUN.sel)); if (SUN.sel >= 0) { const c = sunPage()[SUN.sel]; map.easeTo({ center: [c.lon, c.lat], duration: reduce ? 0 : 600 }); } }
+function pickSun(i) { SUN.sel = SUN.sel === i ? -1 : i; $$('#sunList li').forEach((li, k) => { li.classList.toggle('on', k === SUN.sel); li.setAttribute('aria-checked', String(k === SUN.sel)); }); SUN.mks.forEach((m, k) => m.getElement().classList.toggle('on', k === SUN.sel)); if (SUN.sel >= 0) { const c = sunPage()[SUN.sel]; clearPad(); map.easeTo({ center: [c.lon, c.lat], padding: { top: 60, bottom: Math.min(innerHeight * .7, $('#sunSheet').offsetHeight + 10), left: 0, right: 0 }, duration: reduce ? 0 : 600 }); } }
 $('#sunList').onclick = e => { const li = e.target.closest('[data-i]'); if (li) pickSun(+li.dataset.i); };
 $('#sunMore').onclick = () => {
   if (SUN.list.length <= 4) { $('#sunAsk').classList.remove('hidden'); $('#sunPick').classList.add('hidden'); SUN.mks.forEach(m => m.remove()); SUN.mks = []; SUN.r = Math.min(40, SUN.r * 2); syncSunR(); showRadius(SUN.r); return; }
@@ -1572,7 +1625,7 @@ $('#sunGo').onclick = () => {
   if (SUN.kind === 'sunset') { const d = buildDay({ start: S.place, pool: S.pool, mode: S.mode, t0, budget: 60, sunset: S.sunset, endAtSunset: true, fixed: [c] }); tl = d.tl.map(x => { const leave = Math.max(x.leave, (S.sunset || x.leave) + 20 * M); return { ...x, leave, stay: Math.round((leave - x.arrive) / M) }; }); S.t0 = d.t0; }   // stay until the colour fades
   else { tl = timeline(S.place, [c], S.mode, t0).map(s => { const arrive = Math.max(s.arrive, arriveBy), stay = 60; return { ...s, arrive, wait: Math.max(0, Math.round((arriveBy - s.arrive) / M)), stay, leave: arrive + stay * M }; }); S.t0 = t0; }
   $('#tw').textContent = from.name.split(',')[0]; $('#ts').textContent = topLine({ ...S.place, mode: S.mode, diets: [], access: [] });
-  setPlan(tl); setState('results'); err(''); setStart(S.place); render(); drawRoute(); setDetent('half', false); frame();
+  setPlan(tl); setState('results'); err(''); setStart(S.place); render(); drawRoute(); setDetent('peek', false); frame();
 };
 let dockRing = null, dockRAF = 0;
 function dockOrb() {
@@ -1792,7 +1845,7 @@ async function run(p, shuffle) {
   S.t0 = day.t0; S.nothingOpen = !!day.nothingOpen;
   setPlan(day.tl);
   setState('results'); err('');
-  render(); drawRoute(); setDetent('half', false); frame();
+  render(); drawRoute(); setDetent('peek', false); frame();
 }
 const topLine = p => [`${p.r} km`, p.mode === 'drive' ? 'Driving' : 'Transit', ...(p.diets || []).map(d => DN[d]), ...(p.access || []).map(a => AN[a])].join(' · ');
 function setPlan(tl) {
@@ -1975,7 +2028,9 @@ $('#exList').onclick = e => {
   S.exSel = S.exSel === k ? -1 : k; drawExplored();
   if (S.exSel >= 0) map.flyTo({ center: [d.lon, d.lat], zoom: 14, pitch: 45, duration: reduce ? 0 : 1000 });
 };
-function closeExplored() { drawFog(false); doneMks.forEach(m => m.remove()); doneMks = []; setState(S.spots.length ? 'results' : 'home'); if (!S.spots.length) showHome(); else frame(); }
+$('#exMap').onclick = () => document.body.classList.add('pmap');
+$('#pmapBack').onclick = () => document.body.classList.remove('pmap');
+function closeExplored() { document.body.classList.remove('pmap'); drawFog(false); doneMks.forEach(m => m.remove()); doneMks = []; setState(S.spots.length ? 'results' : 'home'); if (!S.spots.length) showHome(); else frame(); }
 $('#exClose').onclick = closeExplored;
 $('#reelBtn').onclick = async () => {
   const since = Date.now() - 31 * 864e5, picks = doneList().filter(d => d.at > since).slice(0, 8).reverse();
@@ -2080,12 +2135,43 @@ map.on('move', declutter);
 const DET = { peek: () => $('#rhd').offsetHeight + 10, half: () => Math.round(innerHeight * .5), full: () => innerHeight - 76 - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-t')) || 0) };
 let det = 'half';
 const wideMQ = matchMedia('(min-width: 900px)');
-function visibleH() { return wideMQ.matches ? 0 : $('#results').offsetHeight; }
+function visibleH() { return wideMQ.matches ? 0 : S.float ? $('#rFloat').offsetHeight + 16 : $('#results').offsetHeight; }
 function setDetent(d, refit = true) {
-  det = d; if (wideMQ.matches) return;
-  $('#results').style.height = DET[d]() + 'px';
+  det = d; floatMode(d === 'peek' && !wideMQ.matches); if (wideMQ.matches) return;
+  if (d !== 'peek') $('#results').style.height = DET[d]() + 'px';
   if (refit && S.spots.length) setTimeout(() => S.sel >= 0 ? focusStop(S.sel) : frame(), 380);
 }
+// the floating mode moves the day's buttons (and the trip bar) out of the sheet and onto the map, and back again
+function floatMode(on) {
+  S.float = on; document.body.classList.toggle('rfloat', on && document.body.classList.contains('results'));
+  const icons = ['imgBtn', 'vidQuick', 'share', 'moreBtn'].map(id => $('#' + id)), rtop = $('#rhd .rtop');
+  if (on) { icons.forEach(b => $('#rfIcons').append(b)); $('#rfActs').append($('#startNav'), $('#tripBar')); $('#tripBar').classList.add('glass'); }
+  else { icons.forEach(b => rtop.append(b)); $('#rBtns').prepend($('#startNav')); $('#rhd').insertBefore($('#tripBar'), $('#tryLater')); $('#tripBar').classList.remove('glass'); }
+}
+function drawFloat() {
+  const sp = S.spots, now = tripIdx();
+  $('#rfTitle').textContent = $('#rTitle').textContent; $('#rfSub').innerHTML = $('#rSub').innerHTML;
+  $('#rfCards').innerHTML = sp.map((s, i) => { const done = !!S.trip?.done.includes(s.id), first = tagsFor(s)[0]; return `<button class="fc${S.sel === i ? ' on' : ''}${done ? ' done' : ''}${i === now ? ' now' : ''}" data-i="${i}" style="--c:${CATC[s.cat] || 'var(--acc)'}" aria-label="Stop ${i + 1}: ${esc(s.name)}"><span class="ph" data-fph="${i}"></span><span class="top"><span class="num">${done ? '✓' : i + 1}</span>${s.arrive ? `<span class="tm">${esc(fmtT(s.arrive))}</span>` : ''}</span><b>${esc(s.name)}</b><small>${esc([first?.[1], s.kind, s.suburb].filter(Boolean).join(' · '))}</small></button>`; }).join('');
+  sp.forEach(async (s, i) => { const v = await photoFor(s); const el = $(`#rfCards [data-fph="${i}"]`); if (v && el) { el.style.backgroundImage = `url("${v.url.replace(/"/g, '%22')}")`; el.parentNode.classList.add('has-ph'); } });
+}
+let floatScrolling = false, floatT = 0;
+function syncFloat(scroll) {
+  $$('#rfCards .fc').forEach(c => c.classList.toggle('on', +c.dataset.i === S.sel));
+  if (scroll && S.sel >= 0) { const c = $(`#rfCards .fc[data-i="${S.sel}"]`); if (c) { floatScrolling = true; c.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', inline: 'center', block: 'nearest' }); setTimeout(() => floatScrolling = false, 700); } }
+}
+// swiping the cards moves the map to the card in the middle
+$('#rfCards').addEventListener('scroll', () => {
+  clearTimeout(floatT); if (floatScrolling) return;
+  floatT = setTimeout(() => {
+    const box = $('#rfCards').getBoundingClientRect(), mid = box.left + box.width / 2; let best = -1, bd = 1e9;
+    $$('#rfCards .fc').forEach(c => { const r = c.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - mid); if (d < bd) { bd = d; best = +c.dataset.i; } });
+    if (best >= 0 && best !== S.sel) select(best, false, true);
+  }, 140);
+}, { passive: true });
+$('#rfCards').onclick = e => { const c = e.target.closest('.fc'); if (!c) return; const i = +c.dataset.i; if (i === S.sel) return setDetent('half'); select(i, true, true); };
+$('#rfOpen').onclick = () => setDetent('half');
+// pull the floating header up to open the full list
+{ let y0 = null; $('#rfHead').addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, { passive: true }); $('#rfHead').addEventListener('touchend', e => { if (y0 != null && y0 - e.changedTouches[0].clientY > 30) setDetent('half'); y0 = null; }, { passive: true }); }
 // drag the header to resize; a tap toggles peek <-> half
 (() => {
   const hd = $('#rhd'), sh = $('#results'); let y0 = 0, h0 = 0, moved = false, down = false;
@@ -2274,7 +2360,7 @@ $('#tbDone').onclick = () => tripDone();
 $('#tbEnd').onclick = () => { const was = S.trip; endTrip(); toast('Trip ended', () => { S.trip = was; saveTrip(); render(); }); };
 function drawTrip() {
   const on = !!S.trip && S.spots.length > 0, i = tripIdx();
-  $('#tripBar').classList.toggle('hidden', !on); $('#rBtns').classList.toggle('hidden', on || !S.spots.length);
+  $('#tripBar').classList.toggle('hidden', !on); $('#rBtns').classList.toggle('hidden', on || !S.spots.length); $('#startNav').classList.toggle('hidden', on || !S.spots.length);
   if (!on) return;
   const fin = i < 0; $('#tripBar').classList.toggle('fin', fin);
   $('#tbDone').classList.toggle('hidden', fin); $('#tbEnd').classList.toggle('hidden', fin);
@@ -2286,6 +2372,7 @@ function drawTrip() {
     $('#tbName').textContent = S.spots[i].name;
     $('#tbGo').textContent = `Navigate in ${NAVS[S.trip.app]}`;
   }
+  if (S.float && i >= 0 && S.sel !== i) setTimeout(() => select(i, true, false), 0);   // the floating cards follow the trip
   saveTrip();
 }
 const IC = {
@@ -2362,7 +2449,7 @@ function render() {
   const later = !sp.length && S.nothingOpen; $('#tryLater').classList.toggle('hidden', !later);
   if (later) { const h = new Date(S.t0).getHours(), tmw = h >= 17 || h < 5; $('#tryLater').textContent = tmw ? 'Plan for tomorrow at 9 am' : 'Plan from 11 am instead'; }
   $('#mGem').classList.toggle('hidden', !S.gemsOn);
-  drawTrip(); drawList();
+  drawTrip(); drawList(); drawFloat();
 }
 // photo tip for outdoor stops: which way to face and when the light is best
 // sunrise/sunset tips only when you're actually there for it: a 10 am lookout gets no golden-hour talk
@@ -2430,10 +2517,9 @@ async function fillDetailPhoto() { const el = $('#list .detail .phc'); if (!el) 
 function select(i, scroll, fly) {
   S.sel = i;
   S.markers.forEach((m, k) => m.getElement().classList.toggle('on', k === i));
-  drawList();
-  if (det === 'peek') setDetent('half', false);
+  drawList(); if (S.float) syncFloat(scroll !== false);
   if (scroll) $(`.card[data-i="${i}"]`)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
-  if (fly) setTimeout(() => focusStop(i), det === 'peek' ? 380 : 0);
+  if (fly) setTimeout(() => focusStop(i), 0);
   sunRay(S.spots[i]); declutter();
 }
 let skipClick = false;
@@ -2529,7 +2615,7 @@ async function flyThrough() {
     map.flyTo({ center: [s.lon, s.lat], zoom: 15.6, pitch: 62, bearing, duration: reduce ? 0 : 2600, essential: true, padding: { bottom: visibleH(), top: 60, left: 0, right: 0 } });
     await new Promise(r => setTimeout(r, reduce ? 900 : 3600));
   }
-  flying = false; setDetent('half', false); select(-1); frame();
+  flying = false; setDetent('peek', false); select(-1); frame();
 }
 
 /* ---------------- share, links, saved days ---------------- */
@@ -2676,7 +2762,7 @@ function loadPlan(pl) {
   $('#pName').textContent = S.place.name.split(',')[0]; $('#tw').textContent = S.place.name.split(',')[0]; $('#ts').textContent = topLine({ ...S.place, r: S.r, mode: S.mode });
   spinning = false; map.stop(); proj(false); clear(); setStart(S.place);
   S.spots = pl.spots; setState('results');
-  const show = () => { render(); drawRoute(); setDetent('half', false); frame(); };
+  const show = () => { render(); drawRoute(); setDetent('peek', false); frame(); };
   map.loaded() && map.getSource('route') ? show() : map.once('idle', show);
 }
 
