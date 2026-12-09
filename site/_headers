@@ -10,3 +10,9 @@
   Cache-Control: no-cache
 /sw.js
   Cache-Control: no-cache
+/share.js
+  Cache-Control: no-cache
+/video.js
+  Cache-Control: no-cache
+/rings.js
+  Cache-Control: no-cache

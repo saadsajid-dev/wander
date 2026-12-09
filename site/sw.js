@@ -1,7 +1,7 @@
 // Wander service worker: the app opens offline (your last plan and trip are saved on the phone),
 // always fetches the newest app when online, and keeps place photos around.
-const SHELL = 'wander-shell-v1', PHOTOS = 'wander-photos-v1';
-const FILES = ['/', '/index.html', '/spots.js', '/plan.js', '/hours.js', '/share.js', '/video.js', '/manifest.webmanifest', '/icon-192.png', '/icon.svg'];
+const SHELL = 'wander-shell-v2', PHOTOS = 'wander-photos-v1';
+const FILES = ['/', '/index.html', '/spots.js', '/plan.js', '/hours.js', '/share.js', '/video.js', '/rings.js', '/manifest.webmanifest', '/icon-192.png', '/icon.svg'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(SHELL).then(c => c.addAll(FILES)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => ![SHELL, PHOTOS].includes(k)).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', e => {

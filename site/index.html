@@ -177,7 +177,6 @@ body.loading #status{bottom:auto;top:calc(80px + var(--safe-t))}
 .card .kic{position:absolute;right:10px;bottom:46px;opacity:.16;color:var(--c);z-index:1}
 .card.has-ph .kic{display:none}
 .card .fv{position:absolute;top:40px;left:10px;font-size:12px;font-weight:700;background:rgba(0,0,0,.5);padding:2px 8px;border-radius:999px}
-.detail .phc{margin:-4px 0 8px;font-size:11px;color:var(--dim)}
 .detail .phc a{color:inherit}
 .ptip{margin:0 0 10px;padding:10px 12px;border-radius:14px;background:rgba(255,197,61,.08);font-size:13px;color:#f3d48a}
 .ptip b{color:var(--gold)}
@@ -200,6 +199,42 @@ body.rating #rate{transform:none;opacity:1;pointer-events:auto}
 #stamp i{width:40px;height:40px;display:grid;place-items:center}
 @keyframes stampHit{0%{transform:rotate(-30deg) scale(2.4);opacity:0}60%{transform:rotate(-10deg) scale(.94);opacity:1}100%{transform:rotate(-12deg) scale(1)}}
 @keyframes stampFade{0%{opacity:1}75%{opacity:1}100%{opacity:0}}
+/* visited-place badge, popped from a map dot */
+.hpin.done,.dmk{position:relative;cursor:pointer}
+.hpin.done::after,.dmk::after{content:"";position:absolute;inset:-12px;border-radius:50%}
+#bpop{position:fixed;inset:0;z-index:13;display:grid;place-items:center;align-content:center;gap:18px;padding:24px;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--c) 22%,rgba(8,9,12,.55)),rgba(8,9,12,.86) 70%);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;pointer-events:none;transition:opacity .35s}
+#bpop.on{opacity:1;pointer-events:auto}
+.bp-wrap{position:relative;width:min(64vw,260px);aspect-ratio:1;margin:12% 0 10%}
+.bp-halo{position:absolute;inset:-14%;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 12%,var(--c) 22%,transparent 34% 62%,color-mix(in srgb,var(--c) 60%,#fff) 72%,transparent 84%);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));mask:radial-gradient(closest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));filter:drop-shadow(0 0 10px var(--c));animation:spin 5s linear infinite;opacity:0}
+.bp-halo.b{inset:-7%;animation-duration:8s;animation-direction:reverse;opacity:0}
+.bp-wave{position:absolute;inset:0;border-radius:50%;border:2px solid var(--c);opacity:0}
+.bp-orb{position:absolute;inset:-30%;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--c) 35%,transparent),transparent 60%);filter:blur(18px);opacity:0}
+.bp-stamp{position:absolute;inset:0;border-radius:50%;border:4px double var(--c);color:var(--c);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:16%;overflow:hidden;background:color-mix(in srgb,var(--c) 14%,#0d0e12);box-shadow:0 0 40px color-mix(in srgb,var(--c) 45%,transparent),inset 0 0 30px color-mix(in srgb,var(--c) 25%,transparent);opacity:0}
+.bp-stamp .ph{position:absolute;inset:0;background:center/cover;opacity:0;transition:opacity .6s}
+.bp-stamp.has-ph .ph{opacity:.4}
+.bp-stamp>*:not(.ph):not(.shine):not(.xn){position:relative}
+.bp-stamp b{font-size:clamp(14px,4.2vw,17px);line-height:1.2;padding-bottom:1px;color:var(--ink);text-transform:uppercase;letter-spacing:.04em;text-shadow:0 1px 10px rgba(0,0,0,.8);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;max-width:100%}
+.bp-stamp small{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.bp-stamp .xn{position:absolute;top:9%;right:14%;font-size:13px;font-weight:800;background:var(--c);color:#111;border-radius:999px;padding:2px 8px}
+.bp-stamp .rt{font-size:18px}
+.bp-stamp .shine{position:absolute;inset:-20%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.28) 50%,transparent 60%);transform:translateX(-120%)}
+.bp-meta{margin:0;text-align:center;color:var(--mut);font-size:14px;opacity:0}
+.bp-meta b{color:var(--ink)}
+.bp-acts{display:flex;gap:10px;opacity:0}
+#bpop.on .bp-orb{animation:bpOrb .9s ease forwards}
+#bpop.on .bp-halo{animation:spin 5s linear infinite,bpIn .8s .15s var(--spring) forwards}
+#bpop.on .bp-halo.b{animation:spin 8s linear infinite reverse,bpIn .8s .25s var(--spring) forwards}
+#bpop.on .bp-stamp{animation:bpStamp .7s .05s cubic-bezier(.2,1.35,.4,1) forwards}
+#bpop.on .bp-wave{animation:bpWave .9s .35s ease-out forwards}
+#bpop.on .bp-stamp .shine{animation:bpShine 1.1s .55s ease forwards}
+#bpop.on .bp-meta,#bpop.on .bp-acts{animation:rise .5s .45s var(--spring) forwards}
+@keyframes bpStamp{0%{opacity:0;transform:rotate(-38deg) scale(2.1);filter:blur(10px)}55%{opacity:1;transform:rotate(-4deg) scale(.95);filter:blur(0)}100%{opacity:1;transform:rotate(var(--rot,-6deg)) scale(1)}}
+@keyframes bpIn{from{opacity:0;scale:.6}to{opacity:1;scale:1}}
+@keyframes bpWave{from{opacity:.9;transform:scale(1)}to{opacity:0;transform:scale(1.6)}}
+@keyframes bpOrb{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:scale(1)}}
+@keyframes bpShine{to{transform:translateX(120%)}}
+@media (prefers-reduced-motion:reduce){#bpop.on .bp-stamp,#bpop.on .bp-halo,#bpop.on .bp-meta,#bpop.on .bp-acts,#bpop.on .bp-orb{animation:none;opacity:1}}
+
 /* intro */
 #intro{position:fixed;inset:0;z-index:20;display:none;background:radial-gradient(120% 80% at 50% 0%,#2a1a12 0%,#0b0c0e 60%);color:var(--ink)}
 body.intro #intro{display:grid;place-items:end center}
@@ -249,8 +284,7 @@ body.intro #intro{display:grid;place-items:end center}
 body.gems #gemsSheet{transform:none;opacity:1;pointer-events:auto}
 #gemGrid{list-style:none;margin:0;padding:0}
 /* stops as big cards, like the interest tiles */
-#list.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:minmax(168px,auto);gap:10px;align-content:start}
-#list.grid .detail,#list.grid .hint{min-height:0}
+#list.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:auto;gap:10px;align-content:start}
 .card{position:relative;display:flex;flex-direction:column;gap:6px;min-height:168px;flex:none;padding:12px;border-radius:18px;background:var(--fill);touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer;transition:transform .18s var(--ease),box-shadow .2s,background .2s,opacity .2s}
 .card .top{display:flex;align-items:center;justify-content:space-between;gap:6px}
 .card .num{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;background:var(--c);color:#14110a}
@@ -266,9 +300,22 @@ body.gems #gemsSheet{transform:none;opacity:1;pointer-events:auto}
 .card.done{opacity:.6}
 .card.now{box-shadow:inset 0 0 0 2px var(--ok)}
 .card.now .num{background:var(--ok);box-shadow:0 0 0 4px rgba(52,211,153,.25)}
-.detail{grid-column:1/-1;padding:14px;border-radius:18px;background:var(--fill);animation:stepIn .25s var(--ease)}
-.detail h4{margin:0 0 6px;font-size:16px;font-weight:700}
-.detail .acts{flex-wrap:wrap}
+.detail{grid-column:1/-1;padding:12px 12px 12px 14px;border-radius:18px;background:color-mix(in srgb,var(--c,var(--acc)) 7%,var(--fill));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c,var(--acc)) 22%,transparent);animation:stepIn .25s var(--ease);min-width:0}
+.detail .dh{display:flex;align-items:center;gap:8px;min-width:0}
+.detail .dn{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:var(--c,var(--acc));color:#111}
+.detail h4{margin:0;flex:1;min-width:0;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.detail .dm{margin:3px 0 0 30px;font-size:12.5px;color:var(--mut)}
+.detail .dm b{color:var(--gold);font-weight:600}
+.detail .why{margin:8px 0 0;font-size:13.5px;line-height:1.4;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.detail .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.detail .tags:empty{display:none}
+.detail .ptip{margin:8px 0 0;padding:7px 10px;font-size:12.5px;line-height:1.35}
+.detail .warn{margin:8px 0 0}
+.detail .acts{margin-top:10px;gap:6px;flex-wrap:nowrap}
+.detail .acts .go{flex:1;min-width:0}
+.detail .acts .ic{width:36px;padding:0}
+.detail .phc{margin:8px 0 0;font-size:10.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.detail .phc:empty{display:none}
 .hint{grid-column:1/-1;margin:2px 0 0;text-align:center;font-size:12.5px;color:var(--dim)}
 /* trip mode */
 .tripbar{margin-top:12px;padding:14px;border-radius:18px;background:color-mix(in srgb,var(--ok) 12%,var(--fill));box-shadow:inset 0 0 0 1px rgba(52,211,153,.3)}
@@ -692,6 +739,7 @@ body.adding #results,body.adding #top{opacity:0!important;pointer-events:none!im
  <label class="photoBtn" id="ratePhotoL"><input type="file" accept="image/*" id="ratePhoto" hidden><span id="ratePhotoT">📷 Add your photo</span></label>
  <button class="cta" id="rateDone">Done</button>
 </section>
+<div id="bpop" role="dialog" aria-modal="true" aria-label="Your badge"><div class="bp-wrap"><div class="bp-orb"></div><div class="bp-halo"></div><div class="bp-halo b"></div><div class="bp-wave"></div><div class="bp-stamp" id="bpStamp"></div></div><p class="bp-meta" id="bpMeta"></p><div class="bp-acts"><button class="mini go" id="bpAgain">Go again</button><button class="mini" id="bpClose">Close</button></div></div>
 <div id="stamp" aria-hidden="true"><div class="stampin"><i id="stampIc"></i><b id="stampName"></b><small id="stampDate"></small></div></div>
 <section id="intro" aria-label="Welcome to Wander">
  <div class="introIn">
@@ -766,6 +814,7 @@ import { overpassQuery, candidates, pick, route, blurb, km, facts } from './spot
 import { placeKey, cloudAt, getWeather, weatherFor, buildDay, sunAzimuth, parseDirection, angleDiff, SUNSET_KINDS, encodePlan, decodePlan } from './plan.js';
 import { storyImage } from './share.js';
 import { recordTour, videoSupported } from './video.js';
+import { ringSetup, ringFrame, ringComposite } from './rings.js';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -898,6 +947,7 @@ function guardHistory() { if (!document.body.classList.contains('home') && !hist
 function goBack() {
   const b = document.body.classList, openM = $$('.menu.on');
   if (openM.length) return openM.forEach(m => m.classList.remove('on'));
+  if ($('#bpop').classList.contains('on')) return closeBadge();
   if (b.contains('intro')) return endIntro();
   if (b.contains('rating')) return closeRating();
   if (b.contains('editing')) return closeEditor();
@@ -1278,12 +1328,30 @@ function homeSun() {
   sunMk = new maplibregl.Marker({ element: sunEl(`${LIGHT.kind === 'sunset' ? 'Sunset' : 'Sunrise'} ${fmtT(LIGHT.t)}`) }).setLngLat(end).addTo(map);
 }
 function homePad() { return innerWidth >= 900 ? { left: 450, top: 40, right: 40, bottom: 40 } : { top: 70, left: 20, right: 20, bottom: Math.min(innerHeight * .62, ($('#start').offsetHeight || 420) + 10) }; }
+// tap a visited dot on the map: its passport badge drops in
+function showBadge(key) {
+  const list = doneList(), k = list.findIndex(d => d.k === key), d = list[k]; if (!d) return;
+  const RT = { love: '❤️', ok: '🙂', skip: '👎' }, pop = $('#bpop'), st = $('#bpStamp');
+  pop.style.setProperty('--c', CATC[d.cat] || '#34d399'); st.style.setProperty('--rot', STAMP_ROT(k) + 'deg');
+  st.className = 'bp-stamp';
+  st.innerHTML = `<div class="ph"></div><span class="shine"></span>${(d.n || 1) > 1 ? `<span class="xn">${d.n}×</span>` : ''}${kic(d.cat, 34)}<b>${esc(d.name)}</b><small>${d.at ? esc(new Date(d.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })) : ''}</small>${d.r ? `<span class="rt">${RT[d.r]}</span>` : ''}`;
+  $('#bpMeta').innerHTML = `${d.kind ? esc(d.kind) + ' · ' : ''}Been here <b>${d.n || 1}×</b>${d.sub ? ' · ' + esc(d.sub) : ''}`;
+  if (!history.state?.b) try { history.pushState({ w: 1, b: 1 }, '', location.href); } catch {}
+  pop.dataset.k = key; pop.classList.remove('on'); void pop.offsetWidth; pop.classList.add('on');
+  photoFor(d).then(v => { if (v && pop.dataset.k === key) { st.querySelector('.ph').style.backgroundImage = `url("${v.url.replace(/"/g, '%22')}")`; st.classList.add('has-ph'); } }).catch(() => {});
+  try { navigator.vibrate?.(12); } catch {}
+}
+function closeBadge() { $('#bpop').classList.remove('on'); }
+$('#bpop').onclick = e => { if (!e.target.closest('.bp-acts button')) closeBadge(); };
+$('#bpClose').onclick = closeBadge;
+$('#bpAgain').onclick = () => { const d = doneList().find(x => x.k === $('#bpop').dataset.k); closeBadge(); if (d) goAgain(d); };
+function badgeDot(el, d) { el.addEventListener('click', e => { e.stopPropagation(); showBadge(d.k); }); el.setAttribute('role', 'button'); el.setAttribute('aria-label', `${d.name}, your badge`); return el; }
 let homeMks = [];
 function clearHomePins() { homeMks.forEach(m => m.remove()); homeMks = []; }
 function homePins() {
   clearHomePins(); if (!HOME) return;
   const dot = (cls, title) => Object.assign(document.createElement('div'), { className: 'hpin ' + cls, title });
-  doneList().filter(d => km(d, HOME) < 25).slice(0, 60).forEach(d => homeMks.push(new maplibregl.Marker({ element: dot('done', d.name) }).setLngLat([d.lon, d.lat]).addTo(map)));
+  doneList().filter(d => km(d, HOME) < 25).slice(0, 60).forEach(d => homeMks.push(new maplibregl.Marker({ element: badgeDot(dot('done', d.name), d) }).setLngLat([d.lon, d.lat]).addTo(map)));
   FEED.slice(0, 20).forEach(g => homeMks.push(new maplibregl.Marker({ element: dot('gem', g.name) }).setLngLat([g.lon, g.lat]).addTo(map)));
 }
 function showHome(first = false) {
@@ -1479,7 +1547,7 @@ function addDone(s) {
 }
 function undoDone(s) {
   const list = doneList(), k = placeKey(s), at = list.findIndex(d => d.k === k); if (at < 0) return;
-  if ((list[at].n || 1) > 1) list[at].n--; else list.splice(at, 1);
+  if ((list[at].n || 1) > 1) list[at].n--; else forgetInTrips(list.splice(at, 1)[0]);
   saveDone(list); S.doneHere.delete(k); drawExplored();
 }
 // your taste from ratings: lookouts you loved count up, places you'd skip count down
@@ -1570,7 +1638,9 @@ function drawExplored() {
   if (list[sel]) { const d = list[sel]; cards.splice(Math.min(list.length, sel - (sel % 3) + 3), 0, `<li class="detail" data-k="${sel}"><h4>${esc(d.name)}</h4><p class="meta">Been here ${d.n || 1}×${d.at ? ` · last on ${esc(new Date(d.at).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }))}` : ''}</p><div class="acts"><button class="mini go" data-x="again">Go again</button><button class="mini" data-x="map">${IC.pin}Show on map</button><span class="sp"></span><button class="mini" data-x="forget">${IC.x}Forget</button></div></li>`); }
   $('#exList').innerHTML = cards.join('') || '<li class="hint" style="grid-column:1/-1">Tap ✓ Done at a stop and it gets stamped here. Every visit counts.</li>';
   hydratePhotos($('#exList'));
-  const trips = tripsList();
+  // only stories of places still in your passport (older data could still hold forgotten ones)
+  const have = new Set(list.map(d => d.k)), names = new Set(list.map(d => d.name));
+  const trips = tripsList().map(t => { const left = t.stops.filter(s => s.k ? have.has(s.k) : names.has(s.name)); return left.length === t.stops.length ? t : { ...t, stops: left, text: left.length ? storyOf(left) : '' }; }).filter(t => t.stops.length);
   $('#tripsWrap').classList.toggle('hidden', !trips.length);
   $('#tripList').innerHTML = trips.slice(0, 20).map(t => `<li><small>${esc(new Date(t.at).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }))}${t.place ? ' · ' + esc(t.place) : ''}</small><p>${esc(t.text || t.stops.map(s => s.name).join(' → '))}</p></li>`).join('');
 }
@@ -1586,7 +1656,7 @@ let doneMks = [];
 function openExplored() {
   S.exSel = -1; drawExplored(); setState('explored'); sunRay(null); drawFog(true); clearHomePins();
   doneMks.forEach(m => m.remove()); const list = doneList();
-  doneMks = list.map(d => new maplibregl.Marker({ element: Object.assign(document.createElement('div'), { className: 'dmk', title: d.name }) }).setLngLat([d.lon, d.lat]).addTo(map));
+  doneMks = list.map(d => new maplibregl.Marker({ element: badgeDot(Object.assign(document.createElement('div'), { className: 'dmk', title: d.name }), d) }).setLngLat([d.lon, d.lat]).addTo(map));
   if (list.length) { const b = new maplibregl.LngLatBounds(); list.forEach(d => b.extend([d.lon, d.lat])); clearPad(); try { map.fitBounds(b, { padding: innerWidth >= 900 ? { left: 460, top: 60, right: 60, bottom: 60 } : { top: 70, left: 40, right: 40, bottom: Math.min(innerHeight * .6, 460) }, maxZoom: 14, pitch: 30, duration: reduce ? 0 : 1200 }); } catch {} }
 }
 $('#exList').onclick = e => {
@@ -1594,7 +1664,7 @@ $('#exList').onclick = e => {
   const k = +el.dataset.k, d = doneList()[k];
   if (x?.dataset.x === 'again') return goAgain(d);
   if (x?.dataset.x === 'map') return map.flyTo({ center: [d.lon, d.lat], zoom: 15, pitch: 50, duration: reduce ? 0 : 1200 });
-  if (x?.dataset.x === 'forget') { const list = doneList(); list.splice(k, 1); saveDone(list); S.exSel = -1; drawExplored(); return toast(`Forgot ${d.name}`, () => { const l = doneList(); l.splice(k, 0, d); saveDone(l); drawExplored(); }); }
+  if (x?.dataset.x === 'forget') { const list = doneList(); list.splice(k, 1); saveDone(list); const was = forgetInTrips(d); S.exSel = -1; drawExplored(); return toast(`Forgot ${d.name}`, () => { const l = doneList(); l.splice(k, 0, d); saveDone(l); saveTrips(was); drawExplored(); }); }
   if (el.classList.contains('detail')) return;
   S.exSel = S.exSel === k ? -1 : k; drawExplored();
   if (S.exSel >= 0) map.flyTo({ center: [d.lon, d.lat], zoom: 14, pitch: 45, duration: reduce ? 0 : 1000 });
@@ -1608,7 +1678,7 @@ $('#reelBtn').onclick = async () => {
   const plan = { place: { name: `Your ${month}`, lat: picks[0].lat, lon: picks[0].lon }, t0: picks[0].at, sunset: null, wx: null, spots: picks.map((d, i) => ({ id: 'r' + i, name: d.name, kind: d.kind, cat: d.cat, lat: d.lat, lon: d.lon, arrive: d.at, leave: d.at, stay: 0 })) };
   drawFog(false); recCancel = false; document.body.classList.add('recording'); $('#recTxt').textContent = 'Making your reel';
   try {
-    video = await recordTour(map, plan, { fmtT: t => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }), cancelled: () => recCancel, onProgress: f => $('#recTxt').textContent = `Making your reel · ${Math.round(f * 100)}%` });
+    video = await recordTour(map, { ...plan, title: `Your ${month}` }, { photo: async x => (await photoFor(x))?.url, fmtT: t => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }), cancelled: () => recCancel, onProgress: f => $('#recTxt').textContent = `Making your reel · ${Math.round(f * 100)}%` });
     $('#vid').src = URL.createObjectURL(video.blob); $('#vid').play().catch(() => {}); document.body.classList.add('video');
   } catch (e) { if (e.message !== 'cancelled') toast('This browser can’t record video'); }
   document.body.classList.remove('recording'); drawFog(document.body.classList.contains('explored'));
@@ -1669,7 +1739,7 @@ setInterval(() => { if (reduce || !sunMk || document.hidden || !map.getLayer('su
 function sunRay(s) {
   const src = map.getSource('sun'); sunMk?.remove(); sunMk = null;
   if (!src) return;
-  if (!s || !S.sunset || !SUNSET_KINDS.has(s.kind)) return src.setData(E);
+  if (!s || !S.sunset || !SUNSET_KINDS.has(s.kind) || !(s.sunsetStop || sunTime(s) && !sunTime(s).morning)) return src.setData(E);
   const az = sunAzimuth(new Date(S.sunset), s.lat, s.lon), len = Math.max(.4, 1.6 * Math.pow(2, 13 - Math.max(11, Math.min(16, map.getZoom()))));
   const end = at(s, len, az);
   src.setData({ type: 'Feature', geometry: { type: 'LineString', coordinates: [[s.lon, s.lat], end] } });
@@ -1872,6 +1942,14 @@ function tripDone() {
   if (j >= 0) select(j, true, true); else saveTripMemory();
 }
 const tripsList = () => { try { return JSON.parse(localStorage.getItem('wander-trips') || '[]'); } catch { return []; } };
+function saveTrips(l) { try { localStorage.setItem('wander-trips', JSON.stringify(l.slice(0, 200))); } catch {} }
+// forgetting a place takes it out of your trip stories too: the story is rewritten from what's left, and a trip with nothing left goes
+function forgetInTrips(d) {
+  const before = tripsList(), same = s => (s.k && s.k === d.k) || (!s.k && s.name === d.name);
+  const after = before.map(t => { const left = t.stops.filter(s => !same(s)); return left.length === t.stops.length ? t : { ...t, stops: left, text: left.length ? storyOf(left) : '' }; }).filter(t => t.stops.length);
+  saveTrips(after); return before;
+}
+function storyOf(stops) { const n = stops.map(s => s.name); return n.length === 1 ? `You went to ${n[0]}.` : `You went to ${n.slice(0, -1).join(', ')} and then ${n[n.length - 1]}.`; }
 async function saveTripMemory() {
   const done = S.spots.filter(s => S.trip?.done.includes(s.id)); if (!done.length) return;
   const when = new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'short' });
@@ -1970,10 +2048,19 @@ function render() {
   drawTrip(); drawList();
 }
 // photo tip for outdoor stops: which way to face and when the light is best
+// sunrise/sunset tips only when you're actually there for it: a 10 am lookout gets no golden-hour talk
+function sunTime(s) {
+  if (!S.wx || !s.arrive) return null;
+  const M = 60000, a = s.arrive, b = s.leave || s.arrive + (s.stay || 30) * M;
+  const near = (t, before, after) => t && a <= t + after * M && b >= t - before * M;
+  if (s.sunsetStop || near(S.wx.sunset || S.sunset, 80, 30)) return { t: S.wx.sunset || S.sunset, morning: false };
+  if (near(S.wx.sunrise, 40, 60)) return { t: S.wx.sunrise, morning: true };
+  return null;
+}
 function photoTip(s) {
   if (!['scenic', 'beaches', 'nature'].includes(s.cat) || !S.wx) return '';
-  const morning = s.arrive && new Date(s.arrive).getHours() < 11 && S.wx.sunrise;
-  const t = morning ? S.wx.sunrise : S.wx.sunset; if (!t) return '';
+  const st = sunTime(s); if (!st) return '';
+  const morning = st.morning, t = st.t;
   const az = sunAzimuth(new Date(t), s.lat, s.lon), cl = S.wxRaw ? cloudAt(S.wxRaw, t) : null, M = 60000;
   const parts = morning
     ? [`Face <b>${compass(az)}</b> for the sunrise`, `blue hour ${fmtT(t - 30 * M)}–${fmtT(t)}`, `golden hour until ${fmtT(t + 45 * M)}`]
@@ -1998,22 +2085,24 @@ function drawList() {
   if (s) {
     const tags = tagsFor(s), been = isDone(s);
     const meta = [s.legMin != null && `${fmtMin(s.legMin)} ${S.mode === 'drive' ? 'drive' : 'trip'}`, s.stay && `${fmtMin(s.stay)} here`, s.wait ? `<b>${fmtMin(s.wait)} free before sunset</b>` : ''].filter(Boolean).join(' · ');
-    const detail = `<li class="detail" data-i="${i}">
-      <h4>${esc(s.name)}</h4>
-      <p class="phc" data-i="${i}"></p>
-      <div class="tags">${tags.map(([c, t]) => `<span class="t ${c}">${esc(t)}</span>`).join('')}</div>
+    const tdone = S.doneHere.has(placeKey(s));
+    const detail = `<li class="detail" data-i="${i}" style="--c:${CATC[s.cat] || 'var(--acc)'}">
+      <div class="dh"><span class="dn">${i + 1}</span><h4>${esc(s.name)}</h4></div>
+      ${meta ? `<p class="dm">${meta}</p>` : ''}
+      ${s.why ? `<p class="why">${esc(s.why)}</p>` : ''}
+      <div class="tags">${tags.slice(1).map(([c, t]) => `<span class="t ${c}">${esc(t)}</span>`).join('')}</div>
       ${photoTip(s)}
-      <p class="why">${esc(s.why)}</p>
       ${s.caution ? `<p class="warn">${esc(s.caution)}</p>` : ''}
-      <p class="meta">${meta}</p>
       <div class="acts">
-       <button class="mini been${S.doneHere.has(placeKey(s)) ? ' on' : ''}" data-act="been">${S.doneHere.has(placeKey(s)) ? '✓ Done' : '✓ Mark done'}</button>
-       ${canEdit ? `<button class="mini" data-act="swap">${IC.swap}Replace</button>` : ''}
-       ${sp.length > 1 ? `<button class="mini" data-act="skip">${IC.x}Remove</button>` : ''}
-       ${S.shared ? `<button class="mini vote${S.shared.mine?.has(s.id) ? ' done' : ''}" data-act="fvote">▲ ${S.shared.votes?.[s.id] || 0}</button>` : ''}
-       ${s.community ? `<button class="mini vote${vs.has(s.community.id) ? ' done' : ''}" data-act="vote">▲ ${s.community.votes}</button>${clip(s.community.link)?.src ? `<button class="mini" data-act="clip">▶ Clip</button>` : clip(s.community.link) ? `<a class="mini" href="${esc(s.community.link)}" target="_blank" rel="noopener">Watch</a>` : ''}` : ''}
-       <span class="sp"></span><a class="mini" href="${pinUrl(s)}" data-dir="${i}" data-kind="pin" target="_blank" rel="noopener" aria-label="Open on a map">${IC.pin}</a><a class="mini go" href="${dirUrl(i ? sp[i - 1] : S.place, s)}" data-dir="${i}" target="_blank" rel="noopener">Directions</a>
-      </div></li>`;
+       <button class="mini been${tdone ? ' on' : ''}" data-act="been">${tdone ? '✓ Done' : '✓ Mark done'}</button>
+       <a class="mini go" href="${dirUrl(i ? sp[i - 1] : S.place, s)}" data-dir="${i}" target="_blank" rel="noopener">Directions</a>
+       ${S.shared ? `<button class="mini vote${S.shared.mine?.has(s.id) ? ' done' : ''}" data-act="fvote" aria-label="Vote">▲ ${S.shared.votes?.[s.id] || 0}</button>` : ''}
+       ${s.community ? `<button class="mini vote${vs.has(s.community.id) ? ' done' : ''}" data-act="vote" aria-label="Upvote this gem">▲ ${s.community.votes}</button>${clip(s.community.link)?.src ? `<button class="mini ic" data-act="clip" aria-label="Play the clip">▶</button>` : clip(s.community.link) ? `<a class="mini ic" href="${esc(s.community.link)}" target="_blank" rel="noopener" aria-label="Watch the clip">▶</a>` : ''}` : ''}
+       ${canEdit ? `<button class="mini ic" data-act="swap" aria-label="Replace this stop" title="Replace">${IC.swap}</button>` : ''}
+       ${sp.length > 1 ? `<button class="mini ic" data-act="skip" aria-label="Remove this stop" title="Remove">${IC.x}</button>` : ''}
+       <a class="mini ic" href="${pinUrl(s)}" data-dir="${i}" data-kind="pin" target="_blank" rel="noopener" aria-label="Open on a map" title="Open on a map">${IC.pin}</a>
+      </div>
+      <p class="phc" data-i="${i}"></p></li>`;
     cards.splice(Math.min(sp.length, (i | 1) + 1), 0, detail);   // right after the selected card's row
   }
   let hint = ''; try { hint = sp.length > 1 && !localStorage.getItem('wander-hint-hold') ? '<li class="hint">Tip: hold a card to move it, or to remove or replace it</li>' : ''; } catch {}
@@ -2180,7 +2269,7 @@ async function makeVideo() {
   recCancel = false; flying = false; select(-1);
   document.body.classList.add('recording'); $('#recTxt').textContent = 'Recording your tour';
   try {
-    video = await recordTour(map, planObj(), { fmtT, cancelled: () => recCancel, onProgress: f => $('#recTxt').textContent = `Recording your tour · ${Math.round(f * 100)}%` });
+    video = await recordTour(map, planObj(), { fmtT, photo: async x => (await photoFor(x))?.url, cancelled: () => recCancel, onProgress: f => $('#recTxt').textContent = `Recording your tour · ${Math.round(f * 100)}%` });
     $('#vid').src = URL.createObjectURL(video.blob); $('#vid').play().catch(() => {});
     document.body.classList.add('video');
   } catch (e) { if (e.message !== 'cancelled') toast('This browser can’t record video. Try the story image.'); }
@@ -2206,7 +2295,7 @@ async function shareImage() {
   if (!S.spots.length) return;
   const url = planUrl(), title = `A day in ${S.place.name.split(',')[0]}`;
   try {
-    const blob = await storyImage(planObj()), file = new File([blob], 'wander-day.png', { type: 'image/png' });
+    const blob = await storyImage(planObj(), { done: S.trip?.done || S.spots.filter(x => S.doneHere.has(placeKey(x))).map(x => x.id), photo: async x => (await photoFor(x))?.url }), file = new File([blob], 'wander-day.png', { type: 'image/png' });
     if (navigator.canShare?.({ files: [file] })) return await navigator.share({ files: [file], title, text: `${title}: ${url}` });
     if (navigator.share) return await navigator.share({ title, url });
     const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'wander-day.png' }); a.click();
@@ -2284,82 +2373,20 @@ map.on('webglcontextlost', () => setTimeout(() => { try { const gl = map.getCanv
    a2 plan: soft AI colours swirling like a voice assistant, with sparkles
    a3 collect: green stardust orbiting, with a stamp pulse */
 const ORB = {};
-function orbSetup(kind) {
-  const dpr = Math.min(3, devicePixelRatio || 1), S = 230, c = document.createElement('canvas'); c.width = S * dpr; c.height = S * dpr;
-  const g = c.getContext('2d'); g.scale(dpr, dpr);
-  const R = 100, cx = S / 2, cy = S / 2, rnd = (a, b) => a + Math.random() * (b - a);
-  const parts = kind === 'a3' ? Array.from({ length: 170 }, () => ({ r: rnd(8, R - 6), a: rnd(0, 7), w: rnd(.2, .9) * (Math.random() < .5 ? -1 : 1), s: rnd(.6, 1.8), e: rnd(.55, 1), h: rnd(140, 170), l: rnd(55, 80) }))
-    : kind === 'a1' ? Array.from({ length: 70 }, () => ({ x: rnd(-R, R), y: rnd(-R, R), v: rnd(.15, .55), s: rnd(.6, 2), h: rnd(20, 48), o: rnd(.3, 1) }))
-    : Array.from({ length: 60 }, () => ({ x: rnd(-R, R), y: rnd(-R, R), t: rnd(0, 7), s: rnd(.5, 1.6) }));
-  const blobs = kind === 'a2' ? [['255,79,216', 1], ['139,92,246', 1.3], ['59,130,246', .9], ['34,211,238', 1.1], ['255,106,61', .7]]
-    : kind === 'a1' ? [['255,197,61', .6], ['255,106,61', .8], ['255,80,120', .5]] : [['52,211,153', .5], ['16,185,129', .7]];
-  ORB[kind] = { c, g, kind, R, cx, cy, parts, blobs, t0: performance.now(), dpr };
-}
-function orbFrame(o, now) {
-  const { g, kind, R, cx, cy, parts, blobs } = o, t = (now - o.t0) / 1000;
-  g.clearRect(0, 0, 230, 230);
-  // the inside
-  g.save(); g.beginPath(); g.arc(cx, cy, R, 0, 7); g.clip();
-  g.fillStyle = kind === 'a1' ? '#140c08' : kind === 'a2' ? '#0b0a14' : '#06120d'; g.fillRect(0, 0, 230, 230);
-  g.globalCompositeOperation = 'lighter';
-  blobs.forEach(([rgb, sp], i) => {
-    const a = t * .35 * sp + i * 2.1;
-    const x = kind === 'a1' ? cx + Math.sin(a) * 34 : cx + Math.cos(a) * 42 + Math.sin(a * 1.7) * 14;
-    const y = kind === 'a1' ? cy + 38 + Math.cos(a * 1.3) * 14 : cy + Math.sin(a * 1.2) * 40;
-    const r = (kind === 'a2' ? 70 : 64) + Math.sin(t * 1.4 + i) * 10;
-    const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${rgb},.75)`); gr.addColorStop(1, `rgba(${rgb},0)`);
-    g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
-  });
-  if (kind === 'a1') {
-    // the sun on the horizon and embers rising
-    const sy = cy + 26 + Math.sin(t * .6) * 3, sg = g.createRadialGradient(cx, sy, 0, cx, sy, 34); sg.addColorStop(0, 'rgba(255,230,150,1)'); sg.addColorStop(.55, 'rgba(255,197,61,.9)'); sg.addColorStop(1, 'rgba(255,140,60,0)');
-    g.fillStyle = sg; g.beginPath(); g.arc(cx, sy, 34, 0, 7); g.fill();
-    g.globalCompositeOperation = 'source-over'; g.fillStyle = 'rgba(20,12,8,.86)'; g.fillRect(0, cy + 40, 230, 120);
-    g.globalCompositeOperation = 'lighter';
-    for (let k = 0; k < 4; k++) { g.fillStyle = `rgba(255,130,70,${.5 - k * .1})`; g.fillRect(cx - 70 + k * 14 + Math.sin(t * 2 + k) * 4, cy + 46 + k * 9, 140 - k * 28, 2); }
-    parts.forEach(p => { p.y -= p.v; if (p.y < -R) { p.y = R; p.x = (Math.random() * 2 - 1) * R * .8; } const tw = .5 + .5 * Math.sin(t * 3 + p.x); g.fillStyle = `hsla(${p.h},100%,65%,${p.o * tw})`; g.beginPath(); g.arc(cx + p.x + Math.sin(t + p.y * .05) * 4, cy + p.y, p.s, 0, 7); g.fill(); });
-  } else if (kind === 'a2') {
-    parts.forEach(p => { const tw = Math.max(0, Math.sin(t * 2.2 + p.t)); if (tw < .2) return; g.fillStyle = `rgba(255,255,255,${tw * .9})`; g.beginPath(); g.arc(cx + p.x * .9 + Math.sin(t * .5 + p.t) * 6, cy + p.y * .9 + Math.cos(t * .4 + p.t) * 6, p.s * tw, 0, 7); g.fill(); });
-  } else {
-    // stardust in orbit, and a stamp pulse every few seconds
-    parts.forEach(p => { p.a += p.w * .012; const x = cx + Math.cos(p.a) * p.r, y = cy + Math.sin(p.a) * p.r * p.e, tw = .55 + .45 * Math.sin(t * 3 + p.r); g.fillStyle = `hsla(${p.h},85%,${p.l}%,${tw})`; g.beginPath(); g.arc(x, y, p.s, 0, 7); g.fill(); });
-    const ph = (t % 3.2) / 3.2; g.strokeStyle = `rgba(110,231,183,${(1 - ph) * .7})`; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, 10 + ph * (R - 12), 0, 7); g.stroke();
-    const core = g.createRadialGradient(cx, cy, 0, cx, cy, 22); core.addColorStop(0, 'rgba(180,255,220,.9)'); core.addColorStop(1, 'rgba(52,211,153,0)'); g.fillStyle = core; g.beginPath(); g.arc(cx, cy, 22, 0, 7); g.fill();
-  }
-  g.restore();
-  // the ring
-  g.save(); g.lineWidth = 3;
-  if (kind === 'a2' && g.createConicGradient) { const cg = g.createConicGradient(t * .8, cx, cy); ['#ff4fd8', '#8b5cf6', '#3b82f6', '#22d3ee', '#ffc53d', '#ff6a3d', '#ff4fd8'].forEach((col, i, a) => cg.addColorStop(i / (a.length - 1), col)); g.strokeStyle = cg; }
-  else if (kind === 'a1') { const lg = g.createLinearGradient(0, cy - R, 0, cy + R); lg.addColorStop(0, '#ffc53d'); lg.addColorStop(1, '#ff6a3d'); g.strokeStyle = lg; }
-  else g.strokeStyle = '#34d399';
-  g.shadowColor = kind === 'a3' ? '#34d399' : kind === 'a1' ? '#ff8a3d' : '#a78bfa'; g.shadowBlur = 16;
-  g.beginPath(); g.arc(cx, cy, R + 4, 0, 7); g.stroke();
-  if (kind === 'a3') { g.lineWidth = 1.5; g.beginPath(); g.arc(cx, cy, R + 10, 0, 7); g.stroke(); }
-  g.restore();
-}
+function orbSetup(kind) { ORB[kind] = ringSetup(kind); }
+const orbFrame = ringFrame;
 // the morph: the old fill swirls out and fades while the new one spins in, and a streak of light runs round the ring
 let orbRAF = 0, orbCur = 'a1', orbPrev = null, orbT = 0;
-const MORPH = 750, ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const MORPH = 750;
 function orbTo(kind) { if (kind === orbCur) return; orbPrev = orbCur; orbCur = kind; orbT = performance.now(); if (reduce) orbPrev = null; }
 function orbPaint(now) {
   const main = $('#orbC'); if (!main) return;
-  const o = ORB[orbCur], dpr = o.dpr, S = 230, g = main.getContext('2d');
-  if (main.width !== S * dpr) { main.width = S * dpr; main.height = S * dpr; }
+  const o = ORB[orbCur], px = o.c.width, g = main.getContext('2d');
+  if (main.width !== px) { main.width = px; main.height = px; }
   orbFrame(o, now);
   let p = 1; if (orbPrev) { p = Math.min(1, (now - orbT) / MORPH); if (p < 1) orbFrame(ORB[orbPrev], now); else orbPrev = null; }
-  const e = ease(p);
-  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, main.width, main.height);
-  const put = (src, alpha, scale, rot) => { g.save(); g.globalAlpha = alpha; g.translate(main.width / 2, main.height / 2); g.rotate(rot); g.scale(scale, scale); g.drawImage(src, -main.width / 2, -main.height / 2); g.restore(); };
-  if (orbPrev) put(ORB[orbPrev].c, 1 - e, 1 + .1 * e, e * .9);
-  put(o.c, orbPrev ? e : 1, orbPrev ? .9 + .1 * e : 1, orbPrev ? -(1 - e) * .9 : 0);
-  if (orbPrev) {
-    // light streak racing round the ring, brightest mid-change
-    const R = (o.R + 4) * dpr, cx = main.width / 2, a = -Math.PI / 2 + e * Math.PI * 2, glow = Math.sin(p * Math.PI);
-    g.save(); g.globalCompositeOperation = 'lighter'; g.lineCap = 'round';
-    for (let k = 0; k < 14; k++) { g.strokeStyle = `rgba(255,255,255,${glow * (1 - k / 14) * .9})`; g.lineWidth = (5 - k * .3) * dpr; g.beginPath(); g.arc(cx, cx, R, a - (k + 1) * .07, a - k * .07); g.stroke(); }
-    const hg = g.createRadialGradient(cx, cx, R * .2, cx, cx, R * 1.1); hg.addColorStop(0, 'rgba(255,255,255,0)'); hg.addColorStop(.85, `rgba(255,255,255,${glow * .12})`); hg.addColorStop(1, 'rgba(255,255,255,0)');
-    g.fillStyle = hg; g.fillRect(0, 0, main.width, main.height); g.restore();
-  }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, px, px);
+  ringComposite(g, px / 2, px / 2, px, o, orbPrev ? ORB[orbPrev] : null, p);
 }
 function orbLoop(now) {
   if (!document.body.classList.contains('intro')) { orbRAF = 0; return; }
