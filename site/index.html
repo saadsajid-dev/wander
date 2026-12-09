@@ -202,7 +202,7 @@ body.intro #intro{display:grid;place-items:end center}
 .slide p{margin:0;color:var(--mut);font-size:15.5px;max-width:340px}
 .art{flex:none;width:230px;height:230px;margin-bottom:8px;display:block}
 .introIn .cta{width:100%}
-.brand{font-family:var(--disp);font-weight:800;font-size:20px;letter-spacing:-.03em;position:relative;display:inline-block}
+.brand{color:var(--ink);cursor:pointer;font-family:var(--disp);font-weight:800;font-size:20px;letter-spacing:-.03em;position:relative;display:inline-block}
 .brand i{position:absolute;top:-3px;right:-9px;width:8px;height:8px;border-radius:50%;background:var(--gold);box-shadow:0 0 10px var(--gold)}
 .brand.big{font-size:44px}
 .brand.big i{width:14px;height:14px;top:0;right:-16px}
@@ -554,7 +554,7 @@ body.adding #results,body.adding #top{opacity:0!important;pointer-events:none!im
 <!-- 1 · start -->
 <section id="start" class="sheet glass" aria-label="Start">
  <div class="grab" aria-hidden="true"></div>
- <div class="hhead"><span class="brand">wander<i></i></span></div>
+ <div class="hhead"><button class="brand" id="brandBtn" aria-label="Replay the Wander intro">wander<i></i></button></div>
  <p class="hk" id="hGreet">Hello</p>
  <h2 class="q">Where to today?</h2>
  <p class="hnear hidden" id="tnNear">Near <b id="tnPlace"></b> · <button class="link" id="tnChange">Change</button></p>
@@ -728,6 +728,7 @@ body.adding #results,body.adding #top{opacity:0!important;pointer-events:none!im
  <button data-m="gem" class="hidden" id="mGem"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Add a hidden gem</button>
  <button data-m="edit"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Change the plan</button>
  <button data-m="explored"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Been there</button>
+ <button data-m="intro"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 8.5l5 3.5-5 3.5z" fill="currentColor"/></svg>Replay intro</button>
  <button data-m="new"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Back to home</button>
 </div>
 
@@ -882,6 +883,7 @@ function guardHistory() { if (!document.body.classList.contains('home') && !hist
 function goBack() {
   const b = document.body.classList, openM = $$('.menu.on');
   if (openM.length) return openM.forEach(m => m.classList.remove('on'));
+  if (b.contains('intro')) return endIntro();
   if (b.contains('rating')) return closeRating();
   if (b.contains('editing')) return closeEditor();
   if ($('#ready')?.classList.contains('on') || b.contains('video')) return $('#vDone')?.click();
@@ -2011,7 +2013,7 @@ if (!videoSupported()) $('#vidBtn').remove();
 document.addEventListener('click', e => { if (!e.target.closest('.menu,#moreBtn,#share,#startNav,a[data-dir]') && !skipClick) $$('.menu').forEach(m => m.classList.remove('on')); });
 $('#menu').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; $('#menu').classList.remove('on');
-  ({ fly: flyThrough, video: makeVideo, save: saveDay, gem: startAdd, edit: () => $('#back').click(), new: newSearch, explored: openExplored })[b.dataset.m]();
+  ({ fly: flyThrough, video: makeVideo, save: saveDay, gem: startAdd, edit: () => $('#back').click(), new: newSearch, explored: openExplored, intro: playIntro })[b.dataset.m]();
 };
 function newSearch() { S.shared = null; if (location.search) history.replaceState(null, '', location.pathname); S.trip = null; saveTrip(); S.place = null; clear(); sunRay(null); S.startMk?.remove(); S.handle?.remove(); S.handle = null; if (map.getSource('radius')) map.getSource('radius').setData(E); setState('home'); history.replaceState(null, '', location.pathname); if (HOME) showHome(); else { proj(true); map.flyTo({ zoom: 3, pitch: 0, duration: reduce ? 0 : 1500 }); } }
 
@@ -2258,7 +2260,9 @@ $('#introNext').onclick = () => { if (introI < 2) return showIntroSlide(introI +
 $('#introSkip').onclick = endIntro;
 let introX = null; $('#intro').addEventListener('touchstart', e => introX = e.touches[0].clientX, { passive: true });
 $('#intro').addEventListener('touchend', e => { if (introX == null) return; const dx = e.changedTouches[0].clientX - introX; if (dx < -40 && introI < 2) showIntroSlide(introI + 1); if (dx > 40 && introI > 0) showIntroSlide(introI - 1); introX = null; });
-try { if (!localStorage.getItem('wander-intro') && !location.search && !location.hash) setTimeout(() => { document.body.classList.add('intro'); startOrbs(); }, 50); } catch {}
+function playIntro() { showIntroSlide(0); document.body.classList.add('intro'); startOrbs(); }
+$('#brandBtn').onclick = playIntro;
+try { const force = new URLSearchParams(location.search).has('intro'); if (force || (!localStorage.getItem('wander-intro') && !location.search && !location.hash)) setTimeout(playIntro, 50); if (force) history.replaceState(null, '', location.pathname); } catch {}
 const HINTS = ['Where to? Or describe your day', 'Try: sunset and halal food, 2 hours', 'Try: a quiet walk near water', 'Try: coffee and a lookout this morning', 'Try: beach day with lunch, 5 hours'];
 let hintI = 0; setInterval(() => { const q = $('#q'); if (!q || q.value || document.activeElement === q || !document.body.classList.contains('home')) return; hintI = (hintI + 1) % HINTS.length; q.placeholder = HINTS[hintI]; }, 4200);
 const sharedId = new URLSearchParams(location.search).get('p');
