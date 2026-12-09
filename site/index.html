@@ -238,7 +238,7 @@ body.adding #results,body.adding #top{opacity:0!important;pointer-events:none!im
 #gErr{margin:8px 2px 0;font-size:13px;color:#ff9b8a}#gErr:empty{display:none}
 #toast{position:fixed;z-index:10;left:50%;top:calc(72px + var(--safe-t));transform:translate(-50%,-160%);padding:10px 16px;border-radius:999px;font-size:14px;font-weight:500;transition:transform .35s var(--ease);max-width:calc(100% - 32px);text-align:center}
 #toast.show{transform:translate(-50%,0)}
-#toast:not(.show){opacity:0}
+#toast:not(.show){opacity:0;pointer-events:none;visibility:hidden}
 </style>
 </head>
 <body class="home">
@@ -395,11 +395,13 @@ const map = new maplibregl.Map({ container: 'map', style: STYLES[0], center: [13
 map.on('error', e => { if (!ready && styleIdx < STYLES.length - 1) { styleIdx++; map.setStyle(STYLES[styleIdx]); } });
 map.on('style.load', () => {
   ready = true;
-  try { map.setProjection({ type: 'globe' }); } catch {}
-  try { map.setSky({ 'sky-color': '#0b0c0e', 'horizon-color': '#1e2733', 'fog-color': '#0f1013', 'sky-horizon-blend': .6, 'horizon-fog-blend': .7, 'fog-ground-blend': .55, 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 6, .6, 10, 0] }); } catch {}
+  proj(!S.place);
+  try { map.setSky({ 'sky-color': '#16202b', 'horizon-color': '#2a3a4a', 'fog-color': '#1a222c', 'sky-horizon-blend': .6, 'horizon-fog-blend': .7, 'fog-ground-blend': .55, 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 6, .6, 10, 0] }); } catch {}
   tint(); buildings(); addLayers(); if (S.place) showRadius();
   if (S.spots.length) drawRoute();
 });
+// globe only for the zoomed-out world view; flat map once a place is chosen, so a tilted camera never shows the earth curving away (the blank band at the top)
+function proj(globe) { try { map.setProjection({ type: globe ? 'globe' : 'mercator' }); } catch {} }
 // push whatever basemap loaded towards a neutral graphite palette
 function tint() {
   for (const l of map.getStyle().layers) {
@@ -593,7 +595,7 @@ function fitCircle(dur = 900, opt = {}) {
 function onPlace(place, label) {
   S.place = { ...place, label: label ?? place.name };
   $('#q').value = ''; $('#q').blur(); $('#sugg').classList.add('hidden'); err('');
-  spinning = false; map.stop();
+  spinning = false; map.stop(); proj(false);
   $('#pName').textContent = S.place.name.split(',')[0];
   setState('plan'); syncControls(); setStart(S.place); showRadius();
   requestAnimationFrame(() => fitCircle(1800));
@@ -730,7 +732,7 @@ async function run(p, shuffle) {
   clear(); sunRay(null);
   S.place = { ...S.place, ...p }; setStart(p); showRadius(p.r);
   $('#tw').textContent = p.name.split(',')[0]; $('#ts').textContent = topLine(p);
-  fitCircle(1400, { r: p.r, bottom: 110, pitch: 45 }); scan(true);
+  fitCircle(1400, { r: p.r, bottom: 110, pitch: 30 }); scan(true);
   say('Checking the weather and the light…');
   const wx = await getWeather(p.lat, p.lon); p.wx = weatherFor(wx, p.t0, p.budget);
   const steps = ['Reading the map around ' + p.name.split(',')[0] + '…', p.wx?.rain ? 'Rain on the way, favouring indoor spots…' : 'Finding lookouts, falls and quiet corners…', 'Checking which spots are hidden gems…', 'Fitting it into your time…'];
@@ -970,7 +972,7 @@ $('#menu').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; $('#menu').classList.remove('on');
   ({ fly: flyThrough, video: makeVideo, save: saveDay, gem: startAdd, edit: () => $('#back').click(), new: newSearch })[b.dataset.m]();
 };
-function newSearch() { S.place = null; clear(); sunRay(null); S.startMk?.remove(); S.handle?.remove(); S.handle = null; if (map.getSource('radius')) map.getSource('radius').setData(E); setState('home'); history.replaceState(null, '', location.pathname); map.flyTo({ zoom: 3, pitch: 0, duration: reduce ? 0 : 1500 }); $('#q').focus(); }
+function newSearch() { S.place = null; clear(); sunRay(null); S.startMk?.remove(); S.handle?.remove(); S.handle = null; if (map.getSource('radius')) map.getSource('radius').setData(E); setState('home'); history.replaceState(null, '', location.pathname); proj(true); map.flyTo({ zoom: 3, pitch: 0, duration: reduce ? 0 : 1500 }); $('#q').focus(); }
 
 /* ---------------- 3D preview ---------------- */
 let flying = false;
@@ -1069,7 +1071,7 @@ function loadPlan(pl) {
   if (!pl?.spots?.length) return;
   S.place = { ...pl.place, label: pl.place.name, diets: pl.diets, access: pl.access }; S.r = pl.r; S.mode = pl.mode; S.t0 = pl.t0; S.sunset = pl.sunset; S.wx = pl.wx; S.pool = []; S.skipped = new Set();
   $('#pName').textContent = S.place.name.split(',')[0]; $('#tw').textContent = S.place.name.split(',')[0]; $('#ts').textContent = topLine({ ...S.place, r: S.r, mode: S.mode });
-  spinning = false; map.stop(); clear(); setStart(S.place);
+  spinning = false; map.stop(); proj(false); clear(); setStart(S.place);
   S.spots = pl.spots; setState('results');
   const show = () => { render(); drawRoute(); setDetent('half', false); frame(); };
   map.loaded() && map.getSource('route') ? show() : map.once('idle', show);
