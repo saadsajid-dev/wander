@@ -100,6 +100,39 @@ body.gem #gemView{transform:none;opacity:1;pointer-events:auto}
 #gemView .why{margin:4px 2px 0}
 .gvMeta{margin:0 2px;color:var(--mut);font-size:14px}
 .hero{padding:4px 2px 14px}
+/* stops as big cards, like the interest tiles */
+#list.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
+.card{position:relative;display:flex;flex-direction:column;gap:6px;min-height:122px;padding:12px;border-radius:18px;background:var(--fill);touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer;transition:transform .18s var(--ease),box-shadow .2s,background .2s,opacity .2s}
+.card .top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.card .num{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:13px;background:var(--c);color:#14110a}
+.card .tm{font-size:13px}
+.card b{font-size:15px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card small{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .t{align-self:flex-start;margin-top:auto}
+.card.on{background:color-mix(in srgb,var(--c) 16%,var(--fill));box-shadow:inset 0 0 0 2px var(--c)}
+.card.lift{transform:scale(1.05);box-shadow:0 16px 36px rgba(0,0,0,.55),inset 0 0 0 2px var(--c);z-index:4}
+.card.dragging{transition:box-shadow .2s;z-index:4}
+.card.target{box-shadow:inset 0 0 0 2px var(--ink);background:var(--fill2)}
+.card.done .num{background:var(--ok)}
+.card.done{opacity:.6}
+.card.now{box-shadow:inset 0 0 0 2px var(--ok)}
+.card.now .num{background:var(--ok);box-shadow:0 0 0 4px rgba(52,211,153,.25)}
+.detail{grid-column:1/-1;padding:14px;border-radius:18px;background:var(--fill);animation:stepIn .25s var(--ease)}
+.detail h4{margin:0 0 6px;font-size:16px;font-weight:700}
+.detail .acts{flex-wrap:wrap}
+.hint{grid-column:1/-1;margin:2px 0 0;text-align:center;font-size:12.5px;color:var(--dim)}
+/* trip mode */
+.tripbar{margin-top:12px;padding:14px;border-radius:18px;background:color-mix(in srgb,var(--ok) 12%,var(--fill));box-shadow:inset 0 0 0 1px rgba(52,211,153,.3)}
+.tb-top{display:flex;align-items:center;justify-content:space-between}
+.tb-k{font-size:12.5px;font-weight:700;color:var(--ok);text-transform:uppercase;letter-spacing:.04em}
+.tb-n{display:block;margin:4px 0 0;font-size:19px;font-weight:700;letter-spacing:-.01em}
+.tripbar .rbtns{margin-top:12px}
+.tripbar .cta{height:48px}
+.vbtn.ok{background:var(--ok);color:#06281b;height:48px}
+.tripbar.fin{background:color-mix(in srgb,var(--gold) 14%,var(--fill));box-shadow:inset 0 0 0 1px rgba(255,197,61,.35)}
+.tripbar.fin .tb-k{color:var(--gold)}
+.menu .danger{color:#ff8a7a}
+#navMenu button.last span::after{content:"Last used";margin-left:8px;font-size:11px;font-weight:700;color:var(--ok)}
 .appdot{flex:none;width:17px;height:17px;border-radius:6px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
 .menu .mhead{margin:4px 12px 6px;font-size:12.5px;font-weight:600;color:var(--dim)}
 /* sunset label at the end of the sun line */
@@ -484,10 +517,21 @@ body.adding #results,body.adding #top{opacity:0!important;pointer-events:none!im
    <button class="ibtn" id="share" aria-label="Share"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
    <button class="ibtn" id="moreBtn" aria-label="More"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.9" fill="currentColor"/><circle cx="12" cy="12" r="1.9" fill="currentColor"/><circle cx="19" cy="12" r="1.9" fill="currentColor"/></svg></button>
   </div>
-  <div class="rbtns" id="rBtns"><a class="cta" id="startNav" target="_blank" rel="noopener"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l7.5 18-7.5-4-7.5 4z" fill="currentColor" transform="rotate(45 12 12)"/></svg>Start in Google Maps</a><button class="vbtn" id="vidBtn" aria-label="Make a 3D video of your day"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg>3D video</button></div>
+  <div class="tripbar hidden" id="tripBar">
+   <div class="tb-top"><span class="tb-k" id="tbK"></span><button class="link" id="tbEnd">End trip</button></div>
+   <b class="tb-n" id="tbName"></b>
+   <div class="rbtns"><button class="cta" id="tbGo"></button><button class="vbtn ok" id="tbDone">✓ Done</button></div>
+  </div>
+  <div class="rbtns" id="rBtns"><button class="cta" id="startNav"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l7.5 18-7.5-4-7.5 4z" fill="currentColor" transform="rotate(45 12 12)"/></svg><span>Start trip</span></button><button class="vbtn" id="vidBtn" aria-label="Make a 3D video of your day"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg>3D video</button></div>
  </div>
- <ul id="list"></ul>
+ <ul id="list" class="grid"></ul>
 </section>
+<div id="stopMenu" class="glass menu" role="menu" aria-label="Stop options">
+ <button data-a="done"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="smDone">Mark done</span></button>
+ <button data-a="swap" id="smSwap"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Replace with another place</span></button>
+ <button data-a="dir"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l7.5 18-7.5-4-7.5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" transform="rotate(45 12 12)"/></svg><span>Directions</span></button>
+ <button data-a="remove" class="danger"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><span>Remove</span></button>
+</div>
 <div id="navMenu" class="glass menu" role="menu" aria-label="Open directions in">
  <p class="mhead">Open directions in</p>
  <button data-app="google"><i class="appdot" style="background:#34a853"></i><span>Google Maps<small>All stops in one route</small></span></button>
@@ -513,7 +557,6 @@ body.adding #results,body.adding #top{opacity:0!important;pointer-events:none!im
  <button data-m="gem" class="hidden" id="mGem"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Add a hidden gem</button>
  <button data-m="edit"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Change the plan</button>
  <button data-m="explored"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Places you’ve explored</button>
- <button data-m="navapp"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l7.5 18-7.5-4-7.5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" transform="rotate(45 12 12)"/></svg><span id="navAppTxt">Directions app</span></button>
  <button data-m="new"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>New search</button>
 </div>
 
@@ -1076,6 +1119,7 @@ async function run(p, shuffle) {
   clearInterval(tick); scan(false);
   S.pool = data.pool || data.spots || []; S.skipped = new Set();
   if (S.must) { mustStop(S.must); S.must = null; }
+  S.trip = null; saveTrip();
   const missing = p.vibes.filter(v => !S.pool.some(c => c.cat === v));
   if (missing.length && S.pool.length) {
     const what = missing.map(v => v === 'food' && p.diets.length ? `${p.diets.map(d => DN[d]).join(' / ').toLowerCase()} food` : (VN[v] === 'Scenery' ? 'scenic spots' : VN[v].toLowerCase() + ' spots')).join(' or ');
@@ -1120,26 +1164,6 @@ function reorder(from, to) {
   const list = S.spots.map(baseOf), [x] = list.splice(from, 1); list.splice(to, 0, x);
   replan(list); toast(`${x.name} is now stop ${to + 1}`);
 }
-// drag a stop by its handle; the others slide out of the way
-$('#list').addEventListener('pointerdown', e => {
-  const h = e.target.closest('.grip'); if (!h) return;
-  e.preventDefault(); e.stopPropagation();
-  const li = h.closest('.stop'), list = $('#list'), items = [...list.querySelectorAll('.stop')], from = items.indexOf(li);
-  const r0 = li.getBoundingClientRect(), y0 = e.clientY, mids = items.map(x => { const r = x.getBoundingClientRect(); return r.top + r.height / 2; });
-  let to = from; li.classList.add('dragging'); list.classList.add('sorting');
-  try { h.setPointerCapture(e.pointerId); } catch {}
-  const move = ev => {
-    const dy = ev.clientY - y0, y = r0.top + r0.height / 2 + dy; li.style.transform = `translateY(${dy}px)`;
-    to = mids.filter((m, k) => k !== from && m < y).length;
-    items.forEach((x, k) => { if (x === li) return; const sh = from < to && k > from && k <= to ? -r0.height : from > to && k >= to && k < from ? r0.height : 0; x.style.transform = sh ? `translateY(${sh}px)` : ''; });
-  };
-  const up = () => {
-    h.removeEventListener('pointermove', move); h.removeEventListener('pointerup', up); h.removeEventListener('pointercancel', up);
-    items.forEach(x => x.style.transform = ''); li.classList.remove('dragging'); list.classList.remove('sorting');
-    if (to !== from) reorder(from, to);
-  };
-  h.addEventListener('pointermove', move); h.addEventListener('pointerup', up); h.addEventListener('pointercancel', up);
-});
 
 /* ---------------- been here: progress you can see ---------------- */
 const doneList = () => { try { return JSON.parse(localStorage.getItem('wander-done') || '[]'); } catch { return []; } };
@@ -1151,6 +1175,14 @@ const MILESTONES = [
   { t: '5 hidden gems', ok: x => x.gems >= 5 }, { t: '10 suburbs', ok: x => x.subs >= 10 }, { t: '25 places', ok: x => x.n >= 25 }, { t: '50 places', ok: x => x.n >= 50 }, { t: '100 places', ok: x => x.n >= 100 },
 ];
 function tally(list = doneList()) { return { n: list.length, gems: list.filter(d => d.gem).length, sun: list.filter(d => d.sun).length, subs: new Set(list.map(d => d.sub).filter(Boolean)).size }; }
+function addDone(s) {
+  const list = doneList(), k = placeKey(s); if (list.some(d => d.k === k)) return;
+  const before = MILESTONES.filter(m => m.ok(tally(list))).length;
+  list.unshift({ k, name: s.name, lat: s.lat, lon: s.lon, kind: s.kind, gem: !!(s.hidden || s.community), sun: !!s.sunsetStop, sub: s.suburb || S.place?.name?.split(',')[0] || '', at: Date.now() });
+  try { localStorage.setItem('wander-done', JSON.stringify(list.slice(0, 2000))); } catch {}
+  const won = MILESTONES.filter(m => m.ok(tally(list))); if (won.length > before) setTimeout(() => toast(`Milestone: ${won[won.length - 1].t}!`), 1600);
+  drawExplored();
+}
 function toggleDone(i) {
   const s = S.spots[i], k = placeKey(s), list = doneList(), at = list.findIndex(d => d.k === k);
   const before = MILESTONES.filter(m => m.ok(tally(list))).length;
@@ -1161,7 +1193,7 @@ function toggleDone(i) {
   if (at >= 0) toast('Unmarked');
   else if (won.length > before) toast(`Milestone: ${won[won.length - 1].t}! ${x.n} explored`);
   else toast(`Nice. ${x.n} place${x.n === 1 ? '' : 's'} explored`);
-  render(); select(i, false, false); drawExplored();
+  render(); drawExplored();
 }
 function drawExplored() {
   const list = doneList(), x = tally(list);
@@ -1299,15 +1331,13 @@ function focusStop(i) {
 const NAVS = { google: 'Google Maps', apple: 'Apple Maps', waze: 'Waze' };
 let NAV = null; try { NAV = localStorage.getItem('wander-nav'); if (!NAVS[NAV]) NAV = null; } catch {}
 const app = () => NAV || 'google';
-function dirUrl(a, b, mode = S.mode, via = []) {
-  const k = app();
+function dirUrl(a, b, mode = S.mode, via = [], k = app()) {
   if (k === 'apple') return `https://maps.apple.com/?saddr=${a.lat},${a.lon}&daddr=${b.lat},${b.lon}&dirflg=${mode === 'transit' ? 'r' : 'd'}`;
   if (k === 'waze') return `https://waze.com/ul?ll=${b.lat},${b.lon}&navigate=yes`;
   const wp = via.slice(0, 8).map(s => `${s.lat},${s.lon}`).join('|');
   return `https://www.google.com/maps/dir/?api=1&origin=${a.lat},${a.lon}&destination=${b.lat},${b.lon}${wp ? '&waypoints=' + encodeURIComponent(wp) : ''}&travelmode=${mode === 'transit' ? 'transit' : 'driving'}`;
 }
-function pinUrl(s) {
-  const k = app();
+function pinUrl(s, k = app()) {
   if (k === 'apple') return `https://maps.apple.com/?ll=${s.lat},${s.lon}&q=${encodeURIComponent(s.name || 'Place')}`;
   if (k === 'waze') return `https://waze.com/ul?ll=${s.lat},${s.lon}`;
   return `https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lon}`;
@@ -1315,26 +1345,67 @@ function pinUrl(s) {
 const gmapsDir = (a, b, mode) => dirUrl(a, b, mode);
 const gmapsAt = pinUrl;
 let navPending = null;
-function pickNav(link, btn) { navPending = link; openMenu('#navMenu', btn); }
+// which app? asked each time you start a trip or open directions (the last one used is marked)
+function pickNav(cb, btn) {
+  navPending = cb; $$('#navMenu [data-app]').forEach(b => b.classList.toggle('last', b.dataset.app === NAV));
+  openMenu('#navMenu', btn);
+}
 $('#navMenu').onclick = e => {
   const b = e.target.closest('[data-app]'); if (!b) return; $('#navMenu').classList.remove('on');
   NAV = b.dataset.app; try { localStorage.setItem('wander-nav', NAV); } catch {}
-  const pending = navPending; navPending = null;
-  if (S.spots.length) render();
-  if (gemOpen && document.body.classList.contains('gem')) $('#gvDir').href = dirUrl(HOME, gemOpen);
-  syncNavTxt();
-  if (pending) { const url = pending(); if (url) window.open(url, '_blank', 'noopener'); }
-  else toast(`Directions will open in ${NAVS[NAV]}`);
+  const cb = navPending; navPending = null;
+  const url = cb && cb(NAV); if (url) window.open(url, '_blank', 'noopener');
 };
-function syncNavTxt() { $('#navAppTxt').innerHTML = `Directions app<small>${NAV ? NAVS[NAV] : 'Ask me'}</small>`; }
-syncNavTxt();
-// the first time any directions link is tapped, ask which app to use
+// any directions link outside a trip asks which app to use
 document.addEventListener('click', e => {
-  const a = e.target.closest('a[data-dir]'); if (!a || NAV) return;
+  const a = e.target.closest('a[data-dir]'); if (!a) return;
   e.preventDefault(); e.stopPropagation();
   const i = +a.dataset.dir, kind = a.dataset.kind;
-  pickNav(() => kind === 'start' ? startUrl() : kind === 'gem' ? dirUrl(HOME, gemOpen) : kind === 'pin' ? pinUrl(S.spots[i]) : dirUrl(i ? S.spots[i - 1] : S.place, S.spots[i]), a);
+  const url = k => kind === 'gem' ? dirUrl(HOME, gemOpen, S.mode, [], k) : kind === 'pin' ? pinUrl(S.spots[i], k) : dirUrl(i ? S.spots[i - 1] : S.place, S.spots[i], S.mode, [], k);
+  if (S.trip && kind !== 'gem') return window.open(url(S.trip.app), '_blank', 'noopener');
+  pickNav(url, a);
 }, true);
+
+/* ---------------- trip mode: one stop at a time, tick it off, next tap goes to the next ---------------- */
+S.trip = null;
+const tripIdx = () => S.trip ? S.spots.findIndex(s => !S.trip.done.includes(s.id)) : -1;
+function saveTrip() { try { S.trip ? localStorage.setItem('wander-trip', JSON.stringify({ ...S.trip, plan: encodePlan(planObj()), at: Date.now() })) : localStorage.removeItem('wander-trip'); } catch {} }
+// Google Maps takes the rest of the route in one go; Apple Maps and Waze go to the next stop
+function legUrl(i, k) {
+  const sp = S.spots, from = i ? sp[i - 1] : S.place;
+  return k === 'google' && S.mode !== 'transit' && i < sp.length - 1 ? dirUrl(from, sp[sp.length - 1], 'drive', sp.slice(i, -1).filter(s => !S.trip?.done.includes(s.id)), k) : dirUrl(from, sp[i], S.mode, [], k);
+}
+function startTrip(btn) {
+  pickNav(k => { S.trip = { app: k, done: [] }; saveTrip(); render(); toast(`Trip started in ${NAVS[k]}. Tap Done at each stop.`); return legUrl(0, k); }, btn);
+}
+function tripGo() { const i = tripIdx(); if (i >= 0) window.open(legUrl(i, S.trip.app), '_blank', 'noopener'); }
+function tripDone() {
+  const i = tripIdx(); if (i < 0) return;
+  const s = S.spots[i]; S.trip.done.push(s.id); addDone(s); saveTrip(); render();
+  const j = tripIdx();
+  if (j >= 0) { select(j, true, true); toast(`${s.name} done. Next: ${S.spots[j].name}`); }
+}
+function endTrip() { S.trip = null; saveTrip(); render(); }
+$('#startNav').onclick = e => startTrip(e.currentTarget);
+$('#tbGo').onclick = () => { if (tripIdx() < 0) return endTrip(); tripGo(); };
+$('#tbDone').onclick = () => tripDone();
+$('#tbEnd').onclick = () => { endTrip(); toast('Trip ended'); };
+function drawTrip() {
+  const on = !!S.trip && S.spots.length > 0, i = tripIdx();
+  $('#tripBar').classList.toggle('hidden', !on); $('#rBtns').classList.toggle('hidden', on || !S.spots.length);
+  if (!on) return;
+  const fin = i < 0; $('#tripBar').classList.toggle('fin', fin);
+  $('#tbDone').classList.toggle('hidden', fin); $('#tbEnd').classList.toggle('hidden', fin);
+  if (fin) {
+    $('#tbK').textContent = 'Trip complete'; $('#tbName').textContent = `${S.trip.done.length} place${S.trip.done.length === 1 ? '' : 's'} explored. Nice one!`;
+    $('#tbGo').textContent = 'Finish';
+  } else {
+    $('#tbK').textContent = `Stop ${S.trip.done.length + 1} of ${S.trip.done.length + S.spots.length - S.spots.filter(s => S.trip.done.includes(s.id)).length}`;
+    $('#tbName').textContent = S.spots[i].name;
+    $('#tbGo').textContent = `Navigate in ${NAVS[S.trip.app]}`;
+  }
+  saveTrip();
+}
 const IC = {
   grip: '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.6" fill="currentColor"/><circle cx="15" cy="6" r="1.6" fill="currentColor"/><circle cx="9" cy="12" r="1.6" fill="currentColor"/><circle cx="15" cy="12" r="1.6" fill="currentColor"/><circle cx="9" cy="18" r="1.6" fill="currentColor"/><circle cx="15" cy="18" r="1.6" fill="currentColor"/></svg>',
   pin: '<svg width="15" height="15" viewBox="0 0 24 26" aria-hidden="true"><path d="M12 25s9-8.4 9-15A9 9 0 003 10c0 6.6 9 15 9 15z" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="10" r="3" fill="currentColor"/></svg>',
@@ -1354,59 +1425,118 @@ function tagsFor(s) {
 }
 // Google Maps takes the whole route; Apple Maps and Waze go to the first stop (each stop has its own Directions)
 function startUrl() { const sp = S.spots; if (!sp.length) return ''; return S.mode === 'transit' || app() !== 'google' ? dirUrl(S.place, sp[0]) : dirUrl(S.place, sp[sp.length - 1], 'drive', sp.slice(0, -1)); }
+const CATC = { scenic: '#ffc53d', nature: '#34d399', beaches: '#60a5fa', food: '#ff6a3d', culture: '#c084fc' };
 function render() {
-  const sp = S.spots, end = sp.length ? sp[sp.length - 1].leave : null, w = S.wx, canEdit = (S.pool || []).length > 0, vs = voted();
+  const sp = S.spots, end = sp.length ? sp[sp.length - 1].leave : null, w = S.wx;
   $('#rTitle').textContent = sp.length === 1 ? (S.endAtSunset ? 'Your sunset spot' : 'Your spot') : sp.length ? `${sp.length} stops` : 'Nothing found';
   $('#rSub').innerHTML = sp.length ? [S.t0 && end && esc(`${fmtT(S.t0)} – ${fmtT(end)}`), w?.sunset && `<b>sunset ${esc(fmtT(w.sunset))}</b>`, w && esc(w.text + (w.temp != null ? ` ${w.temp}°` : ''))].filter(Boolean).join(' · ')
     : esc((S.place?.diets || []).length || (S.place?.access || []).length ? 'Few places list this info. Try a bigger area.' : 'Try a bigger area or more interests.');
-  const nav = $('#startNav');
-  $('#rBtns').classList.toggle('hidden', !sp.length);
-  if (sp.length) {
-    nav.href = startUrl(); nav.dataset.dir = 0; nav.dataset.kind = 'start';
-    nav.lastChild.textContent = !NAV ? 'Start directions' : S.mode === 'transit' || app() !== 'google' ? `First stop in ${NAVS[app()]}` : 'Start in Google Maps';
-  }
+  $('#startNav').lastChild.textContent = sp.length === 1 ? 'Go there' : 'Start trip';
   $('#mGem').classList.toggle('hidden', !S.gemsOn);
-  $('#list').innerHTML = sp.length ? sp.map((s, i) => {
-    const tags = tagsFor(s), first = tags[0];
+  drawTrip(); drawList();
+}
+function drawList() {
+  const sp = S.spots, canEdit = (S.pool || []).length > 0, vs = voted(), now = tripIdx();
+  if (!sp.length) { $('#list').innerHTML = '<li class="empty">No places matched here.</li>'; return; }
+  const cards = sp.map((s, i) => {
+    const tags = tagsFor(s), first = tags[0], been = isDone(s), tdone = !!S.trip?.done.includes(s.id);
+    return `<li class="card${S.sel === i ? ' on' : ''}${tdone ? ' done' : ''}${i === now ? ' now' : ''}" data-i="${i}" style="--c:${CATC[s.cat] || 'var(--acc)'}">
+      <div class="top"><span class="num">${tdone ? '✓' : i + 1}</span>${s.arrive ? `<span class="tm">${esc(fmtT(s.arrive))}</span>` : ''}</div>
+      <b>${esc(s.name)}</b><small>${esc(s.kind || '')}${s.suburb ? ' · ' + esc(s.suburb) : ''}</small>
+      ${been && !tdone ? '<span class="t been">✓ Been here</span>' : first ? `<span class="t ${first[0]}">${esc(first[1])}</span>` : ''}
+    </li>`;
+  });
+  const i = S.sel, s = sp[i];
+  if (s) {
+    const tags = tagsFor(s), been = isDone(s);
     const meta = [s.legMin != null && `${fmtMin(s.legMin)} ${S.mode === 'drive' ? 'drive' : 'trip'}`, s.stay && `${fmtMin(s.stay)} here`, s.wait ? `<b>${fmtMin(s.wait)} free before sunset</b>` : ''].filter(Boolean).join(' · ');
-    const been = isDone(s);
-    return `<li class="stop" data-i="${i}">
-     <div class="srow">${sp.length > 1 ? `<span class="grip" aria-label="Drag to reorder" title="Drag to reorder">${IC.grip}</span>` : '<span style="width:8px"></span>'}
-     <button class="sr" data-act="open"><span class="n${been ? ' done' : s.hidden ? ' g' : ''}">${been ? '✓' : i + 1}</span><span class="nm"><b>${esc(s.name)}</b><small>${first ? `<span class="t ${first[0]}">${esc(first[1])}</span>` : ''}${been ? '<span class="t been">Been here</span>' : ''}<span>${esc(s.facts || s.kind)}</span></small></span>${s.arrive ? `<span class="tm">${esc(fmtT(s.arrive))}</span>` : ''}</button>
-     ${sp.length > 1 ? `<button class="xbtn" data-act="skip" aria-label="Remove ${esc(s.name)}">${IC.x}</button>` : ''}</div>
-     <div class="more">
-      <div class="tags">${tags.slice(1).map(([c, t]) => `<span class="t ${c}">${esc(t)}</span>`).join('')}</div>
+    const detail = `<li class="detail" data-i="${i}">
+      <h4>${esc(s.name)}</h4>
+      <div class="tags">${tags.map(([c, t]) => `<span class="t ${c}">${esc(t)}</span>`).join('')}</div>
       <p class="why">${esc(s.why)}</p>
       ${s.caution ? `<p class="warn">${esc(s.caution)}</p>` : ''}
       <p class="meta">${meta}</p>
       <div class="acts">
        <button class="mini been${been ? ' on' : ''}" data-act="been">${been ? '✓ Been here' : '✓ Mark done'}</button>
-       ${canEdit ? `<button class="mini" data-act="swap" aria-label="Swap for another place">${IC.swap}Swap</button>` : ''}
+       ${canEdit ? `<button class="mini" data-act="swap">${IC.swap}Replace</button>` : ''}
+       ${sp.length > 1 ? `<button class="mini" data-act="skip">${IC.x}Remove</button>` : ''}
        ${s.community ? `<button class="mini vote${vs.has(s.community.id) ? ' done' : ''}" data-act="vote">▲ ${s.community.votes}</button>${clip(s.community.link)?.src ? `<button class="mini" data-act="clip">▶ Clip</button>` : clip(s.community.link) ? `<a class="mini" href="${esc(s.community.link)}" target="_blank" rel="noopener">Watch</a>` : ''}` : ''}
-       <span class="sp"></span><a class="mini" href="${pinUrl(s)}" data-dir="${i}" data-kind="pin" target="_blank" rel="noopener" aria-label="Open in ${NAVS[app()]}">${IC.pin}</a><a class="mini go" href="${dirUrl(i ? sp[i - 1] : S.place, s)}" data-dir="${i}" target="_blank" rel="noopener">Directions</a>
-      </div>
-     </div></li>`; }).join('') : '<li class="empty">No places matched here.</li>';
+       <span class="sp"></span><a class="mini" href="${pinUrl(s)}" data-dir="${i}" data-kind="pin" target="_blank" rel="noopener" aria-label="Open on a map">${IC.pin}</a><a class="mini go" href="${dirUrl(i ? sp[i - 1] : S.place, s)}" data-dir="${i}" target="_blank" rel="noopener">Directions</a>
+      </div></li>`;
+    cards.splice(Math.min(sp.length, (i | 1) + 1), 0, detail);   // right after the selected card's row
+  }
+  let hint = ''; try { hint = sp.length > 1 && !localStorage.getItem('wander-hint-hold') ? '<li class="hint">Tip: hold a card to move it, or to remove or replace it</li>' : ''; } catch {}
+  $('#list').innerHTML = cards.join('') + hint;
 }
 function select(i, scroll, fly) {
   S.sel = i;
   S.markers.forEach((m, k) => m.getElement().classList.toggle('on', k === i));
-  $$('.stop').forEach(c => c.classList.toggle('on', +c.dataset.i === i));
+  drawList();
   if (det === 'peek') setDetent('half', false);
-  if (scroll) $(`.stop[data-i="${i}"]`)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
+  if (scroll) $(`.card[data-i="${i}"]`)?.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
   if (fly) setTimeout(() => focusStop(i), det === 'peek' ? 380 : 0);
   sunRay(S.spots[i]); declutter();
 }
+let skipClick = false;
 $('#list').addEventListener('click', e => {
-  const li = e.target.closest('.stop'); if (!li || e.target.closest('a,.grip')) return;
-  const i = +li.dataset.i, act = e.target.closest('[data-act]')?.dataset.act;
+  if (skipClick) return;
+  const el = e.target.closest('.card,.detail'); if (!el || e.target.closest('a')) return;
+  const i = +el.dataset.i, act = e.target.closest('[data-act]')?.dataset.act;
   if (act === 'swap') return swap(i);
   if (act === 'skip') return skip(i);
   if (act === 'been') return toggleDone(i);
   if (act === 'vote') return vote(i, e.target.closest('.vote'));
-  if (act === 'clip') { const ex = li.querySelector('.clip'); if (ex) return ex.remove(); li.querySelector('.acts').insertAdjacentHTML('beforebegin', clipFrame(clip(S.spots[i].community.link))); return; }
-  if (S.sel === i && act === 'open') { S.sel = -1; li.classList.remove('on'); S.markers[i]?.getElement().classList.remove('on'); sunRay(null); return; }
-  select(i, true, true);
+  if (act === 'clip') { const ex = el.querySelector('.clip'); if (ex) return ex.remove(); el.querySelector('.acts').insertAdjacentHTML('beforebegin', clipFrame(clip(S.spots[i].community.link))); return; }
+  if (el.classList.contains('detail')) return;
+  if (S.sel === i) { S.sel = -1; S.markers[i]?.getElement().classList.remove('on'); sunRay(null); drawList(); return; }
+  select(i, false, true);
 });
+// hold a card: lift it; drag to move it, or let go to get Remove / Replace / Done
+let press = null;
+$('#list').addEventListener('contextmenu', e => { if (e.target.closest('.card')) e.preventDefault(); });
+$('#list').addEventListener('touchmove', e => { if (press?.lifted) e.preventDefault(); }, { passive: false });
+$('#list').addEventListener('pointerdown', e => {
+  const card = e.target.closest('.card'); if (!card || e.button > 0 || S.spots.length < 1) return;
+  const p = press = { card, i: +card.dataset.i, x: e.clientX, y: e.clientY, id: e.pointerId, lifted: false, moved: false, to: +card.dataset.i };
+  p.timer = setTimeout(() => { if (press !== p) return; p.lifted = true; card.classList.add('lift'); try { navigator.vibrate?.(12); } catch {} }, 380);
+});
+addEventListener('pointermove', e => {
+  const p = press; if (!p || e.pointerId !== p.id) return;
+  const dx = e.clientX - p.x, dy = e.clientY - p.y;
+  if (!p.lifted) { if (Math.hypot(dx, dy) > 8) { clearTimeout(p.timer); press = null; } return; }   // that was a scroll
+  if (!p.moved && Math.hypot(dx, dy) < 6) return;
+  p.moved = true; p.card.classList.add('dragging'); p.card.style.transform = `translate(${dx}px,${dy}px) scale(1.05)`;
+  let best = p.i, bd = 1e9;
+  $$('#list .card').forEach(c => { if (c === p.card) return; const r = c.getBoundingClientRect(), d = Math.hypot(r.left + r.width / 2 - e.clientX, r.top + r.height / 2 - e.clientY); if (d < bd) { bd = d; best = +c.dataset.i; } });
+  p.to = bd < 110 ? best : p.i;
+  $$('#list .card').forEach(c => c.classList.toggle('target', +c.dataset.i === p.to && p.to !== p.i));
+});
+const endPress = e => {
+  const p = press; if (!p || (e.pointerId != null && e.pointerId !== p.id)) return;
+  clearTimeout(p.timer); press = null;
+  p.card.classList.remove('lift', 'dragging'); p.card.style.transform = ''; $$('#list .card.target').forEach(c => c.classList.remove('target'));
+  if (!p.lifted) return;
+  if (e.type === 'pointerup') { skipClick = true; setTimeout(() => skipClick = false, 400); }
+  try { localStorage.setItem('wander-hint-hold', '1'); } catch {}
+  if (p.moved) { if (p.to !== p.i) reorder(p.i, p.to); return; }
+  if (e.type === 'pointerup') openStopMenu(p.i, p.card);
+};
+addEventListener('pointerup', endPress); addEventListener('pointercancel', endPress);
+let menuStop = -1;
+function openStopMenu(i, el) {
+  menuStop = i; const s = S.spots[i];
+  $('#smDone').textContent = isDone(s) ? 'Unmark done' : 'Mark done';
+  $('#smSwap').classList.toggle('hidden', !(S.pool || []).length);
+  openMenu('#stopMenu', el);
+}
+$('#stopMenu').onclick = e => {
+  const b = e.target.closest('[data-a]'); if (!b) return; $('#stopMenu').classList.remove('on');
+  const i = menuStop, a = b.dataset.a;
+  if (a === 'done') return toggleDone(i);
+  if (a === 'swap') return swap(i);
+  if (a === 'remove') return skip(i);
+  if (a === 'dir') { const url = k => dirUrl(i ? S.spots[i - 1] : S.place, S.spots[i], S.mode, [], k); return S.trip ? window.open(url(S.trip.app), '_blank', 'noopener') : pickNav(url, $(`.card[data-i="${i}"]`) || $('#moreBtn')); }
+};
 $('#back').onclick = () => { setState('plan'); syncControls(); showStep('time'); clearMarkers(); if (map.getSource('route')) map.getSource('route').setData(E); sunRay(null); showRadius(); fitCircle(); };
 addEventListener('keydown', e => {
   if (!document.body.classList.contains('results') || e.target.closest('input')) return;
@@ -1418,12 +1548,12 @@ addEventListener('keydown', e => {
 $('#moreBtn').onclick = e => openMenu('#menu', e.currentTarget);
 $('#vidBtn').onclick = () => makeVideo();
 if (!videoSupported()) $('#vidBtn').remove();
-document.addEventListener('click', e => { if (!e.target.closest('.menu,#moreBtn,#share')) $$('.menu').forEach(m => m.classList.remove('on')); });
+document.addEventListener('click', e => { if (!e.target.closest('.menu,#moreBtn,#share,#startNav,a[data-dir]') && !skipClick) $$('.menu').forEach(m => m.classList.remove('on')); });
 $('#menu').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; $('#menu').classList.remove('on');
-  ({ fly: flyThrough, video: makeVideo, save: saveDay, gem: startAdd, edit: () => $('#back').click(), new: newSearch, explored: openExplored, navapp: () => pickNav(null, $('#moreBtn')) })[b.dataset.m]();
+  ({ fly: flyThrough, video: makeVideo, save: saveDay, gem: startAdd, edit: () => $('#back').click(), new: newSearch, explored: openExplored })[b.dataset.m]();
 };
-function newSearch() { S.place = null; clear(); sunRay(null); S.startMk?.remove(); S.handle?.remove(); S.handle = null; if (map.getSource('radius')) map.getSource('radius').setData(E); setState('home'); history.replaceState(null, '', location.pathname); if (HOME) showHome(); else { proj(true); map.flyTo({ zoom: 3, pitch: 0, duration: reduce ? 0 : 1500 }); } }
+function newSearch() { S.trip = null; saveTrip(); S.place = null; clear(); sunRay(null); S.startMk?.remove(); S.handle?.remove(); S.handle = null; if (map.getSource('radius')) map.getSource('radius').setData(E); setState('home'); history.replaceState(null, '', location.pathname); if (HOME) showHome(); else { proj(true); map.flyTo({ zoom: 3, pitch: 0, duration: reduce ? 0 : 1500 }); } }
 
 /* ---------------- 3D preview ---------------- */
 let flying = false;
@@ -1451,7 +1581,7 @@ function openMenu(id, btn) {
   const m = $(id), r = btn.getBoundingClientRect();
   $$('.menu').forEach(x => x !== m && x.classList.remove('on'));
   m.classList.toggle('on');
-  if (m.classList.contains('on')) { const h = m.offsetHeight; m.style.top = (r.top - h - 8 > 10 ? r.top - h - 8 : r.bottom + 8) + 'px'; m.style.right = Math.max(12, innerWidth - r.right) + 'px'; }
+  if (m.classList.contains('on')) { const h = m.offsetHeight, w = m.offsetWidth; m.style.top = (r.top - h - 8 > 10 ? r.top - h - 8 : r.bottom + 8) + 'px'; m.style.right = Math.max(12, Math.min(innerWidth - r.right, innerWidth - w - 12)) + 'px'; }
 }
 $('#share').onclick = e => { if (S.spots.length) { $('#sVideo').classList.toggle('hidden', !videoSupported()); openMenu('#shareMenu', e.currentTarget); } };
 $('#shareMenu').onclick = async e => {
@@ -1563,7 +1693,10 @@ async function vote(i, btn) {
 /* ---------------- start ---------------- */
 syncControls(); syncSaved(); drawExplored();
 fetch('/api/status').then(r => r.json()).then(j => { S.gemsOn = !!j.gems; if (document.body.classList.contains('home')) loadGemFeed(); }).catch(() => {});
-if (location.hash.startsWith('#plan=')) loadPlan(decodePlan(location.hash.slice(6))); else showHome(true);
+let resumed = null; try { const t = JSON.parse(localStorage.getItem('wander-trip') || 'null'); if (t && Date.now() - t.at < 12 * 3600000) resumed = t; } catch {}
+if (location.hash.startsWith('#plan=')) loadPlan(decodePlan(location.hash.slice(6)));
+else if (resumed) { loadPlan(decodePlan(resumed.plan)); S.trip = { app: resumed.app, done: resumed.done || [] }; setTimeout(render, 600); }
+else showHome(true);
 try { navigator.permissions?.query({ name: 'geolocation' }).then(st => { if (st.state === 'granted') navigator.geolocation.getCurrentPosition(pos => { HERE = { lat: pos.coords.latitude, lon: pos.coords.longitude, at: Date.now() }; drawHeading(); }, () => {}, { maximumAge: 60000, timeout: 10000 }); }).catch(() => {}); } catch {}
 </script>
 </body>
