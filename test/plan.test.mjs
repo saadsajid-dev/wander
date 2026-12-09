@@ -74,6 +74,12 @@ const fc = [mk('museum', 'Museum', -.01, .01, 'culture', 12), mk('hist', 'Histor
 const fcDay = buildDay({ start, pool: fc, t0: L('17:30'), budget: 120, sunset });
 assert.ok(fcDay.tl.some(s => s.cat === 'food') && fcDay.tl.some(s => s.cat === 'culture'), 'food and culture both covered: ' + fcDay.tl.map(s => s.id));
 assert.ok(fcDay.tl[fcDay.tl.length - 1].leave <= L('19:30') + 20 * 60000, 'and it still fits in about 2 h');
+// scenery + food, a couple of hours from 7:30 pm (sunset 7:58): lookout before dark, then dinner — not just dinner
+const eve = [mk('karachi', 'Restaurant', .01, -.03, 'food', 12), mk('grill', 'Restaurant', .005, .01, 'food', 9), mk('look', 'Lookout', .03, .02, 'scenic', 9), mk('summit', 'Summit', .025, -.02, 'scenic', 8.5)];
+const eveDay = buildDay({ start, pool: eve, t0: L('19:30'), budget: 120, sunset });
+assert.ok(eveDay.tl.length >= 2 && eveDay.tl.some(s => s.cat === 'scenic') && eveDay.tl.some(s => s.cat === 'food'), 'both interests in the evening: ' + eveDay.tl.map(s => s.id));
+assert.equal(eveDay.tl[0].cat, 'scenic', 'the outdoor stop comes first, before dark');
+assert.ok(eveDay.tl[0].arrive <= sunset + 20 * 60000, 'and arrives before dark');
 // three interests in 1 h: one stop each
 const three = buildDay({ start, pool, t0: L('12:00'), budget: 60, sunset });
 assert.equal(new Set(three.tl.map(s => s.cat)).size >= 4, true, 'each interest covered in a short trip: ' + three.tl.map(s => s.cat));

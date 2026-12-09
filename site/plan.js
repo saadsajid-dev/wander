@@ -135,38 +135,49 @@ export function buildDay({ start, pool, mode = 'drive', t0 = Date.now(), budget 
     if (anchor) { end = sunset + 15 * MIN; s0 = Math.max(t0, end - budget * MIN); }
   }
   const cats = catsAll, mixed = cats.size > 1, slots = n - (anchor ? 1 : 0);
-  const uncovered = new Set(cats); if (anchor) uncovered.delete(anchor.cat);
-  const seq = [], used = new Set(anchor ? [anchor.id] : []), kinds = {}, groups = {}, meals = new Set();
-  let cur = start, t = s0, food = 0, snack = 0, lastFood = -1e15;
   const kindCap = mixed ? 1 : 2, groupCap = mixed ? (slots >= 6 ? 2 : 1) : 99;
-  while (seq.length < slots) {
-    let best = null, bv = -1e9;
-    const must = slots - seq.length <= uncovered.size;                                        // the remaining slots are needed for interests not yet covered
-    for (const c of pool) {
-      if (used.has(c.id) || (must && !uncovered.has(c.cat))) continue;
-      const lm = legMin(cur, c, mode), arrive = t + lm * MIN, leave = arrive + Math.min(dwell(c), cap) * MIN, g = group(c), last = seq[seq.length - 1];
-      if (anchor ? leave + legMin(c, anchor, mode) * MIN > sunset - 15 * MIN : leave > end + 10 * MIN) continue;
-      if (sunset && OUTDOOR_CATS.has(c.cat) && arrive > sunset + 20 * MIN) continue;          // nothing outdoors after dark
-      if ((kinds[c.kind] || 0) >= kindCap || (g !== 'food' && (groups[g] || 0) >= groupCap)) continue;
-      let v = val(c) - lm * .2 + (uncovered.has(c.cat) ? 3 : 0);
-      if (last && group(last) === g) { if (mixed && !must) continue; v -= 3; }               // variety
-      if (anchor && seq.length === slots - 1 && g === group(anchor)) v -= 5;                   // don't end on two lookouts
-      if (g === 'food' && mixed) {
-        const m = meal(arrive), isSnack = SNACK.has(c.kind), cm = clockMin(arrive);
-        if (arrive - lastFood < 100 * MIN) continue;                                           // space meals out
-        const ok = (m && !meals.has(m) && !isSnack) || (isSnack && !snack && cm >= 870 && cm < 1050 && seq.length > 0) || (!food && seq.length > 0 && slots - seq.length <= Math.ceil(slots / 2));
-        if (!ok && !must) continue;
-        if (seq.length === 0 && slots > 2 && !m) continue;                                     // don't open a long day with food
-        v += m && !meals.has(m) ? 4 : 1.5;
+  // one greedy pass through the day; `opener` forces the first stop
+  const pass = opener => {
+    const uncovered = new Set(cats); if (anchor) uncovered.delete(anchor.cat);
+    const seq = [], used = new Set(anchor ? [anchor.id] : []), kinds = {}, groups = {}, meals = new Set();
+    let cur = start, t = s0, food = 0, snack = 0, lastFood = -1e15, score = 0;
+    while (seq.length < slots) {
+      let best = null, bv = -1e9;
+      const must = slots - seq.length <= uncovered.size;                                      // the remaining slots are needed for interests not yet covered
+      for (const c of (opener && !seq.length ? [opener] : pool)) {
+        if (used.has(c.id) || (must && !uncovered.has(c.cat) && !(opener && !seq.length))) continue;
+        const lm = legMin(cur, c, mode), arrive = t + lm * MIN, leave = arrive + Math.min(dwell(c), cap) * MIN, g = group(c), last = seq[seq.length - 1];
+        if (anchor ? leave + legMin(c, anchor, mode) * MIN > sunset - 15 * MIN : leave > end + 10 * MIN) continue;
+        if (sunset && OUTDOOR_CATS.has(c.cat) && arrive > sunset + 20 * MIN) continue;        // nothing outdoors after dark
+        if ((kinds[c.kind] || 0) >= kindCap || (g !== 'food' && (groups[g] || 0) >= groupCap)) continue;
+        let v = val(c) - lm * .2 + (uncovered.has(c.cat) ? 3 : 0);
+        if (last && group(last) === g) { if (mixed && !must) continue; v -= 3; }             // variety
+        if (anchor && seq.length === slots - 1 && g === group(anchor)) v -= 5;                 // don't end on two lookouts
+        if (g === 'food' && mixed) {
+          const m = meal(arrive), isSnack = SNACK.has(c.kind), cm = clockMin(arrive);
+          if (arrive - lastFood < 100 * MIN) continue;                                         // space meals out
+          const ok = (m && !meals.has(m) && !isSnack) || (isSnack && !snack && cm >= 870 && cm < 1050 && seq.length > 0) || (!food && seq.length > 0 && slots - seq.length <= Math.ceil(slots / 2));
+          if (!ok && !must && !(opener && !seq.length)) continue;
+          if (seq.length === 0 && slots > 2 && !m) continue;                                   // don't open a long day with food
+          v += m && !meals.has(m) ? 4 : 1.5;
+        }
+        if (v > bv) { bv = v; best = { c, arrive, leave }; }
       }
-      if (v > bv) { bv = v; best = { c, arrive, leave }; }
+      if (!best) { if (opener && !seq.length) return null; break; }
+      const { c } = best; seq.push(c); used.add(c.id); kinds[c.kind] = (kinds[c.kind] || 0) + 1; groups[group(c)] = (groups[group(c)] || 0) + 1; score += bv;
+      if (c.cat === 'food') { lastFood = best.leave; food++; if (SNACK.has(c.kind)) snack++; else { const m = meal(best.arrive); if (m) meals.add(m); } }
+      cur = c; t = best.leave; uncovered.delete(c.cat);
     }
-    if (!best) break;
-    const { c } = best; seq.push(c); used.add(c.id); kinds[c.kind] = (kinds[c.kind] || 0) + 1; groups[group(c)] = (groups[group(c)] || 0) + 1;
-    if (c.cat === 'food') lastFood = best.leave;
-    if (c.cat === 'food') { food++; if (SNACK.has(c.kind)) snack++; else { const m = meal(best.arrive); if (m) meals.add(m); } }
-    cur = c; t = best.leave; uncovered.delete(c.cat);
+    return { seq, used, uncovered, cur, t, score };
+  };
+  // greedy can paint itself into a corner (dinner first, then it's too dark for the lookout),
+  // so also try starting with each interest's best few places and keep the plan that covers the most
+  const rank = r => (cats.size - r.uncovered.size) * 1000 + r.seq.length * 40 + r.score;
+  let bestRun = pass(null);
+  for (const cat of cats) for (const o of pool.filter(c => c.cat === cat && c !== anchor).sort((a, b) => val(b) - val(a)).slice(0, 3)) {
+    const r = pass(o); if (r && rank(r) > rank(bestRun)) bestRun = r;
   }
+  const { seq, used, uncovered } = bestRun; let { cur, t } = bestRun;
   // an interest that still has no stop (nothing fitted the time): add its best place anyway
   for (const cat of uncovered) {
     if (sunset && OUTDOOR_CATS.has(cat) && t > sunset + 10 * MIN) continue;               // not outdoors after dark, even to cover an interest
