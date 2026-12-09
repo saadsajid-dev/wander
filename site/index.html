@@ -100,6 +100,7 @@ body.gem #gemView{transform:none;opacity:1;pointer-events:auto}
 #gemView .why{margin:4px 2px 0}
 .gvMeta{margin:0 2px;color:var(--mut);font-size:14px}
 .hero{padding:4px 2px 14px}
+.wfoot button.later{color:var(--gold);font-weight:700}
 .t.w{background:rgba(255,138,122,.16);color:#ff9b8a}
 /* home: big tiles, same style as the interest picker and the stop cards */
 .hk{margin:0 2px;font-size:13px;font-weight:600;color:var(--mut)}
@@ -761,7 +762,7 @@ function startTime() {
 }
 function summarise() {
   const when = F.day ? `Tomorrow ${fmtT(startTime())}` : F.start ? `Start ${fmtT(startTime())}` : 'Now';
-  $('#sWhen').textContent = when;
+  $('#sWhen').textContent = when; $('#sWhen').classList.toggle('later', when !== 'Now');
   $('#sWhere').textContent = `${F.mode === 'drive' ? 'Drive' : 'Transit'} · ${F.r} km`;
     const more = [F.gems && 'Hidden gems', ...F.access.map(a => AN[a])].filter(Boolean);
   $('#sMore').textContent = F.access.length ? F.access.map(a => AN[a]).join(', ') : 'Filters';
@@ -977,7 +978,7 @@ async function osm(p) {
   }
   throw Object.assign(new Error('osm'), { log: log.join(' · ') });
 }
-$('#locate').onclick = () => { startCompass(); locateMe(); };
+$('#locate').onclick = () => { startCompass(); F.day = 0; F.start = null; locateMe(); };
 /* ---------------- home: tonight's light, moods, gems near you ---------------- */
 let HOME = null; try { HOME = JSON.parse(localStorage.getItem('wander-home')) || null; } catch {}
 const LIGHT = { t: null, kind: 'sunset', az: 0, wx: null, at: null };
@@ -1023,7 +1024,7 @@ function drawTonight() {
 }
 $('#hTiles').onclick = e => {
   const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k;
-  const begin = () => { S.preset = S.preset || null; if (HOME) return onPlace({ ...HOME }); locateMe(); };
+  const begin = () => { F.day = 0; F.start = null; S.preset = S.preset || null; if (HOME) return onPlace({ ...HOME }); locateMe(); };
   if (k === 'explore') { startCompass(); S.sunMode = false; S.justExplore = false; S.preset = null; return begin(); }
   if (k === 'sunset') { startCompass(); S.sunMode = true; Object.assign(F, { sunset: true, day: 0, start: null }); if (!F.vibes.includes('scenic')) F.vibes = ['scenic', ...F.vibes]; saveF(); S.preset = null; return begin(); }
   if (k === 'been') return openExplored();
@@ -1179,7 +1180,7 @@ async function run(p, shuffle) {
   S.endAtSunset = !!p.endAtSunset;
   if (S.endAtSunset && !(S.sunset > Date.now() + 15 * 60000)) { S.endAtSunset = false; toast('The sun has already set, so this plan doesn’t end at sunset'); }
   const day = buildDay({ start: S.place, pool: S.pool, mode: S.mode, t0: S.t0, budget: S.budget, sunset: S.sunset, endAtSunset: S.endAtSunset, shuffle, done: doneKeys() });
-  S.t0 = day.t0;
+  S.t0 = day.t0; S.nothingOpen = !!day.nothingOpen;
   setPlan(day.tl);
   setState('results'); err('');
   render(); drawRoute(); setDetent('half', false); frame();
@@ -1522,9 +1523,9 @@ function startUrl() { const sp = S.spots; if (!sp.length) return ''; return S.mo
 const CATC = { scenic: '#ffc53d', nature: '#34d399', beaches: '#60a5fa', food: '#ff6a3d', culture: '#c084fc' };
 function render() {
   const sp = S.spots, end = sp.length ? sp[sp.length - 1].leave : null, w = S.wx;
-  $('#rTitle').textContent = sp.length === 1 ? (S.endAtSunset ? 'Your sunset spot' : 'Your spot') : sp.length ? `${sp.length} stops` : 'Nothing found';
-  $('#rSub').innerHTML = sp.length ? [S.t0 && end && esc(`${fmtT(S.t0)} – ${fmtT(end)}`), w?.sunset && `<b>sunset ${esc(fmtT(w.sunset))}</b>`, w && esc(w.text + (w.temp != null ? ` ${w.temp}°` : ''))].filter(Boolean).join(' · ')
-    : esc((S.place?.diets || []).length || (S.place?.access || []).length ? 'Few places list this info. Try a bigger area.' : 'Try a bigger area or more interests.');
+  $('#rTitle').textContent = sp.length === 1 ? (S.endAtSunset ? 'Your sunset spot' : 'Your spot') : sp.length ? `${sp.length} stops` : S.nothingOpen ? 'Nothing open then' : 'Nothing found';
+  $('#rSub').innerHTML = sp.length ? [S.t0 && end && esc(`${sameDay(S.t0) ? '' : new Date(S.t0).toLocaleDateString(undefined, { weekday: 'short' }) + ' '}${fmtT(S.t0)} – ${fmtT(end)}`), w?.sunset && `<b>sunset ${esc(fmtT(w.sunset))}</b>`, w && esc(w.text + (w.temp != null ? ` ${w.temp}°` : ''))].filter(Boolean).join(' · ')
+    : esc(S.nothingOpen ? `Places nearby are closed at ${fmtT(S.t0)}, and it’s dark for outdoor spots. Try a later start.` : (S.place?.diets || []).length || (S.place?.access || []).length ? 'Few places list this info. Try a bigger area.' : 'Try a bigger area or more interests.');
   $('#startNav').lastChild.textContent = sp.length === 1 ? 'Go there' : 'Start trip';
   $('#mGem').classList.toggle('hidden', !S.gemsOn);
   drawTrip(); drawList();

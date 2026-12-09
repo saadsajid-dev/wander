@@ -27,7 +27,7 @@ function parseRules(spec) {
     const days = m[1] ? daySet(m[1]) : [0, 1, 2, 3, 4, 5, 6];
     const rest = m[2].trim();
     if (/^(off|closed)$/i.test(rest)) { days.forEach(d => week[d] = []); continue; }
-    if (/^open$/i.test(rest) || rest === '00:00-24:00') { days.forEach(d => week[d] = [[0, 1440]]); continue; }
+    if (/^open$/i.test(rest) || rest === '00:00-24:00' || rest === '00:00-00:00') { days.forEach(d => week[d] = [[0, 1440]]); continue; }
     const spans = [];
     for (const part of rest.split(/\s*,\s*/)) {
       const t = part.match(/^(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})\+?$/) || part.match(/^(\d{1,2}):(\d{2})\+$/);
@@ -67,4 +67,17 @@ export function openAt(spec, t) {
 export function openFor(spec, arrive, mins = 30) {
   const a = openAt(spec, arrive); if (a !== true) return a;
   return openAt(spec, arrive + Math.max(10, mins) * 60000 - 60000);
+}
+
+// When a place lists no hours, assume the usual hours for its kind (a café at 4 am is a safe "no").
+const TYPICAL = {
+  'Café': 'Mo-Su 07:00-16:00', Restaurant: 'Mo-Su 11:30-22:00', Takeaway: 'Mo-Su 10:30-23:00', 'Food court': 'Mo-Su 10:00-21:00',
+  Market: 'Mo-Su 08:00-14:00', 'Ice cream': 'Mo-Su 11:00-22:00', Pub: 'Mo-Su 11:00-24:00', Bar: 'Mo-Su 16:00-24:00',
+  Museum: 'Mo-Su 10:00-17:00', Gallery: 'Mo-Su 10:00-17:00', Zoo: 'Mo-Su 09:00-17:00', Aquarium: 'Mo-Su 09:30-17:00', 'Theme park': 'Mo-Su 10:00-17:00',
+};
+export const typical = kind => TYPICAL[kind] || '';
+// open from arrival for the visit, using the listed hours or, failing that, the usual hours for the kind
+export function likelyOpenFor(place, arrive, mins = 30) {
+  const listed = openFor(place.oh, arrive, mins);
+  return listed !== null ? listed : openFor(typical(place.kind), arrive, mins);
 }
