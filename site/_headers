@@ -4,3 +4,7 @@
   Cache-Control: no-cache
 /spots.js
   Cache-Control: no-cache
+/plan.js
+  Cache-Control: no-cache
+/hours.js
+  Cache-Control: no-cache

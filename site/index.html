@@ -100,6 +100,7 @@ body.gem #gemView{transform:none;opacity:1;pointer-events:auto}
 #gemView .why{margin:4px 2px 0}
 .gvMeta{margin:0 2px;color:var(--mut);font-size:14px}
 .hero{padding:4px 2px 14px}
+.t.w{background:rgba(255,138,122,.16);color:#ff9b8a}
 /* home: big tiles, same style as the interest picker and the stop cards */
 .hk{margin:0 2px;font-size:13px;font-weight:600;color:var(--mut)}
 .hnear{margin:2px 2px 14px;font-size:14px;color:var(--mut)}
@@ -1405,16 +1406,30 @@ function focusStop(i) {
 const NAVS = { google: 'Google Maps', apple: 'Apple Maps', waze: 'Waze' };
 let NAV = null; try { NAV = localStorage.getItem('wander-nav'); if (!NAVS[NAV]) NAV = null; } catch {}
 const app = () => NAV || 'google';
+// what to hand the maps app: the place's name with its street and suburb (maps apps find and route to the real place,
+// its entrance or car park, and Apple Maps handles text far better than raw coordinates); coordinates stay as the fallback
+// for places with no name, and Waze gets both
+const enc = encodeURIComponent;
+function placeText(p) {
+  if (!p || !p.name || p.named === false || /^Unnamed /.test(p.name) || p === S.place || p.name === 'Your location') return '';
+  if (p.community || p.votes != null) return '';   // community gems often aren't on any map by that name: use the pin
+  const area = [p.addr, p.suburb].filter(Boolean).join(', ');
+  return area ? `${p.name}, ${area}` : `${p.name}${S.place?.name ? ', ' + S.place.name.split(',').slice(-2).join(',').trim() : ''}`;
+}
+// starting where you are right now: let the maps app use your live location
+const fromHere = a => !a || (HERE && Date.now() - HERE.at < 30 * 60000 && km(HERE, a) < .4);
 function dirUrl(a, b, mode = S.mode, via = [], k = app()) {
-  if (k === 'apple') return `https://maps.apple.com/?saddr=${a.lat},${a.lon}&daddr=${b.lat},${b.lon}&dirflg=${mode === 'transit' ? 'r' : 'd'}`;
-  if (k === 'waze') return `https://waze.com/ul?ll=${b.lat},${b.lon}&navigate=yes`;
-  const wp = via.slice(0, 8).map(s => `${s.lat},${s.lon}`).join('|');
-  return `https://www.google.com/maps/dir/?api=1&origin=${a.lat},${a.lon}&destination=${b.lat},${b.lon}${wp ? '&waypoints=' + encodeURIComponent(wp) : ''}&travelmode=${mode === 'transit' ? 'transit' : 'driving'}`;
+  const bt = placeText(b), at_ = placeText(a), ll = `${b.lat},${b.lon}`;
+  if (k === 'apple') return `https://maps.apple.com/?${fromHere(a) ? '' : `saddr=${enc(at_ || `${a.lat},${a.lon}`)}&`}daddr=${enc(bt || ll)}${bt ? `&sll=${ll}` : ''}&dirflg=${mode === 'transit' ? 'r' : 'd'}`;
+  if (k === 'waze') return `https://waze.com/ul?${bt ? `q=${enc(bt)}&` : ''}ll=${ll}&navigate=yes`;
+  const wp = via.slice(0, 8).map(s => placeText(s) || `${s.lat},${s.lon}`).join('|');
+  return `https://www.google.com/maps/dir/?api=1${fromHere(a) ? '' : `&origin=${enc(at_ || `${a.lat},${a.lon}`)}`}&destination=${enc(bt || ll)}${wp ? '&waypoints=' + enc(wp) : ''}&travelmode=${mode === 'transit' ? 'transit' : 'driving'}`;
 }
 function pinUrl(s, k = app()) {
-  if (k === 'apple') return `https://maps.apple.com/?ll=${s.lat},${s.lon}&q=${encodeURIComponent(s.name || 'Place')}`;
-  if (k === 'waze') return `https://waze.com/ul?ll=${s.lat},${s.lon}`;
-  return `https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lon}`;
+  const t = placeText(s), ll = `${s.lat},${s.lon}`;
+  if (k === 'apple') return `https://maps.apple.com/?${t ? `q=${enc(t)}&` : ''}ll=${ll}`;
+  if (k === 'waze') return `https://waze.com/ul?${t ? `q=${enc(t)}&` : ''}ll=${ll}`;
+  return `https://www.google.com/maps/search/?api=1&query=${enc(t || ll)}`;
 }
 const gmapsDir = (a, b, mode) => dirUrl(a, b, mode);
 const gmapsAt = pinUrl;
@@ -1493,6 +1508,7 @@ const IC = {
 const voted = () => { try { return new Set(JSON.parse(localStorage.getItem('wander-votes') || '[]')); } catch { return new Set(); } };
 function tagsFor(s) {
   return [
+    s.closed && ['w', 'May be closed then'],
     ...(s.diets || []).map(d => [/^Likely/.test(d) ? 'dq' : 'dg', d]),
     ...(s.access || []).map(a => ['a', a]),
     s.sunsetStop && ['s', `Sunset ${fmtT(S.sunset)}`],

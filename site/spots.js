@@ -110,6 +110,7 @@ export function fromGeoapify(features) {
     if (p.website && !tags.website) tags.website = p.website;
     if (p.catering?.cuisine && !tags.cuisine) tags.cuisine = p.catering.cuisine;
     tags._suburb = p.suburb || p.district || p.city || '';
+    if (p.street) tags._addr = [p.housenumber, p.street].filter(Boolean).join(' ');
     const type = { n: 'node', w: 'way', r: 'relation' }[raw.osm_type] || 'node';
     return { type, id: raw.osm_id || p.place_id, lat: p.lat, lon: p.lon, tags };
   }).filter(e => e.lat != null && e.lon != null);
@@ -203,7 +204,8 @@ export function candidates(elements, centre, radiusKm, { gems = true, vibes = []
       lat: +lat.toFixed(6), lon: +lon.toFixed(6), kind: k[0], cat, best: k[3], hidden, fame, chain,
       score: +score.toFixed(2), dist: +d.toFixed(2), ele: t.ele ? Math.round(+t.ele) || null : null,
       suburb: t._suburb || t['addr:suburb'] || '', cuisine: nice(t.cuisine), artist: t.artist_name || '',
-      heritage: !!t.heritage, hours: !!t.opening_hours, diet,
+      heritage: !!t.heritage, hours: !!t.opening_hours, oh: String(t.opening_hours || '').slice(0, 240), diet,
+      addr: t._addr || [t['addr:housenumber'], t['addr:street']].filter(Boolean).join(' '),
       diets: dietLabels(diets.includes('halal') ? diet : Object.fromEntries(Object.entries(diet).filter(([, v]) => v !== 'likely'))),
       access: access.filter(a => !ACCESS[a].soft).map(a => ACCESS[a].label).concat(access.includes('free') && t.fee === 'no' ? ['Free'] : []),
       dir: t.direction ?? t['viewpoint:direction'] ?? null,
