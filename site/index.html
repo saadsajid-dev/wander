@@ -100,6 +100,28 @@ body.gem #gemView{transform:none;opacity:1;pointer-events:auto}
 #gemView .why{margin:4px 2px 0}
 .gvMeta{margin:0 2px;color:var(--mut);font-size:14px}
 .hero{padding:4px 2px 14px}
+/* home: big tiles, same style as the interest picker and the stop cards */
+.hk{margin:0 2px;font-size:13px;font-weight:600;color:var(--mut)}
+.hnear{margin:2px 2px 14px;font-size:14px;color:var(--mut)}
+.hnear .link{font-size:14px;padding:0 2px}
+.htiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.htile{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:112px;padding:14px;border-radius:20px;background:color-mix(in srgb,var(--c) 11%,var(--fill));text-align:left;color:var(--ink);transition:transform .15s,background .2s;overflow:hidden}
+.htile:active{transform:scale(.98)}
+.htile .hi{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--c);margin-bottom:auto}
+.htile b{font-size:16px;font-weight:700;letter-spacing:-.01em;margin-top:10px}
+.htile small{font-size:12.5px;color:var(--mut);line-height:1.3}
+.htile.wide{grid-column:1/-1;min-height:0;flex-direction:row;align-items:center;gap:14px;padding:16px;background:var(--acc);color:#fff}
+.htile.wide .hi{margin:0;background:rgba(255,255,255,.2);color:#fff;width:44px;height:44px;border-radius:14px}
+.htile.wide b{margin:0;font-size:18px}
+.htile.wide small{color:rgba(255,255,255,.85);font-size:13.5px}
+.htile.wide span{display:flex;flex-direction:column;gap:2px}
+.htile .cnt{position:absolute;top:12px;right:14px;font-size:22px;font-weight:800;color:var(--c);letter-spacing:-.02em}
+/* explored: places as cards, with how many times */
+.xcount{font-size:12px;font-weight:800;color:var(--ok);background:rgba(52,211,153,.14);padding:2px 8px;border-radius:999px}
+#exList{list-style:none;margin:0;padding:0}
+#gemsSheet{z-index:7;max-height:86vh;overflow-y:auto}
+body.gems #gemsSheet{transform:none;opacity:1;pointer-events:auto}
+#gemGrid{list-style:none;margin:0;padding:0}
 /* stops as big cards, like the interest tiles */
 #list.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
 .card{position:relative;display:flex;flex-direction:column;gap:6px;min-height:122px;padding:12px;border-radius:18px;background:var(--fill);touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer;transition:transform .18s var(--ease),box-shadow .2s,background .2s,opacity .2s}
@@ -410,18 +432,10 @@ body.adding #results,body.adding #top{opacity:0!important;pointer-events:none!im
 <!-- 1 · start -->
 <section id="start" class="sheet glass" aria-label="Start">
  <div class="grab" aria-hidden="true"></div>
- <div class="tonight" id="tonight">
-  <button class="xbtn" id="tnX" aria-label="Hide the sunset card for today"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
-  <p class="tn-k" id="tnK">Sunset tonight</p>
-  <h1 class="tn-t sm" id="tnT">Catch the best light near you</h1>
-  <p class="tn-s" id="tnS">Wander builds your day so it ends at a lookout right on sunset.</p>
-  <p class="tn-h" id="tnH">The dashed line on the map points to the sunset</p>
-  <button class="cta" id="tnGo">Find my sunset spot</button>
-  <button class="tn-alt" id="tnAlt">Just explore instead</button>
-  <p class="tn-near hidden" id="tnNear">Near <b id="tnPlace"></b> · <button class="link" id="tnChange">Change</button></p>
- </div>
- <button class="prow hidden" id="exploredRow"><span class="ic"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span><b>Explored</b><span id="exTxt"></span><svg class="chev" width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
- <div id="gemsWrap" class="hidden"><p class="sec">Gems near you <small>· pinned from TikTok and Instagram</small></p><div class="gemfeed" id="gemFeed"></div></div>
+ <p class="hk" id="hGreet">Hello</p>
+ <h2 class="q">Where to today?</h2>
+ <p class="hnear hidden" id="tnNear">Near <b id="tnPlace"></b> · <button class="link" id="tnChange">Change</button></p>
+ <div class="htiles" id="hTiles"></div>
  <p class="hintline hidden" id="needPlace"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Now pick where you’re starting, above</p>
 </section>
 
@@ -436,10 +450,17 @@ body.adding #results,body.adding #top{opacity:0!important;pointer-events:none!im
 
 <section id="explored" class="sheet glass" aria-label="Places you’ve explored">
  <div class="grab" aria-hidden="true"></div>
- <div class="ptitle"><h2>Explored</h2><button class="ibtn" id="exClose" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
+ <div class="ptitle"><h2>Been there</h2><button class="ibtn" id="exClose" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
  <div class="stats" id="exStats"></div>
  <div class="badges" id="exBadges"></div>
- <ul class="done-list" id="exList"></ul>
+ <ul class="grid" id="exList" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"></ul>
+</section>
+
+<section id="gemsSheet" class="sheet glass" aria-label="Hidden gems near you">
+ <div class="grab" aria-hidden="true"></div>
+ <div class="ptitle"><h2>Hidden gems</h2><button class="ibtn" id="gsClose" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div>
+ <p class="qs">Spots people pinned from TikTok and Instagram clips</p>
+ <ul id="gemGrid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"></ul>
 </section>
 
 <!-- 2 · plan -->
@@ -556,7 +577,7 @@ body.adding #results,body.adding #top{opacity:0!important;pointer-events:none!im
  <button data-m="save"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Save this day</button>
  <button data-m="gem" class="hidden" id="mGem"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Add a hidden gem</button>
  <button data-m="edit"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Change the plan</button>
- <button data-m="explored"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Places you’ve explored</button>
+ <button data-m="explored"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Been there</button>
  <button data-m="new"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>New search</button>
 </div>
 
@@ -815,11 +836,11 @@ function drawHeading() {
 }
 // "the sunset is to your left" — only on the home card, when we know which way you face
 function sunHint() {
-  const el = $('#tnH'); if (!el || el.classList.contains('hidden')) return;
-  const L = LIGHT.at === HOME ? LIGHT : {};
-  if (heading == null || !atHere() || !L.t) { el.textContent = 'The dashed line on the map points to the sunset'; return; }
-  const d = ((L.az - heading + 540) % 360) - 180, a = Math.abs(d);
-  el.textContent = a < 30 ? 'The sunset is straight ahead of you' : a > 150 ? 'The sunset is behind you' : `The sunset is to your ${d > 0 ? 'right' : 'left'}`;
+  const el = $('#ht-sunset'); if (!el) return;
+  const L = LIGHT.at === HOME ? LIGHT : {}; if (!L.t) return;
+  let dir = `sets in the ${compass(L.az)}`;
+  if (heading != null && atHere()) { const d = ((L.az - heading + 540) % 360) - 180, a = Math.abs(d); dir = a < 30 ? 'straight ahead of you' : a > 150 ? 'behind you' : `to your ${d > 0 ? 'right' : 'left'}`; }
+  el.textContent = `in ${fmtIn(L.t - Date.now())} · ${dir}`;
 }
 function showRadius(r = F.r) {
   if (!S.place || !map.getSource('radius')) return;
@@ -956,31 +977,47 @@ async function loadLight() {
   drawTonight(); homeSun();
   if (document.body.classList.contains('home') && HOME && !S.place) map.easeTo({ ...homeCam(), duration: reduce ? 0 : 900 });
 }
-const sunOffToday = () => { try { return localStorage.getItem('wander-sun-off') === new Date().toDateString(); } catch { return false; } };
-// the sunset card shows only in the hours before sunset (and can be hidden for the day); otherwise a plain Explore card
-const sunCard = () => { const L = LIGHT.at === HOME ? LIGHT : {}; return !!(L.t && L.kind === 'sunset' && L.t - Date.now() <= 3 * 3600000 && L.t > Date.now() + 10 * 60000 && !sunOffToday()); };
+// sunset line on the home map: in the hours before sunset
+const sunCard = () => { const L = LIGHT.at === HOME ? LIGHT : {}; return !!(L.t && L.kind === 'sunset' && L.t - Date.now() <= 3 * 3600000 && L.t > Date.now() + 10 * 60000); };
+const HI = {
+  go: '<path d="M12 2.5l7.5 18-7.5-4-7.5 4z" fill="currentColor" transform="rotate(45 12 12)"/>',
+  sun: '<path d="M4 18h16M7 14a5 5 0 0110 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M12 3v5M9 6l3 3 3-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  been: '<path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
+  gem: '<path d="M6 4h12l3 5-9 11L3 9z M3 9h18M9 4l3 16M15 4l-3 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+  saved: '<path d="M6 3h12v18l-6-4-6 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+  dice: '<rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="9" r="1.4" fill="currentColor"/><circle cx="15" cy="15" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/>',
+};
 function drawTonight() {
-  const L = LIGHT.at === HOME ? LIGHT : {}, now = Date.now(), sun = sunCard();
-  $('#tonight').classList.toggle('plain', !sun);
-  ['#tnX', '#tnH', '#tnAlt'].forEach(id => $(id).classList.toggle('hidden', !sun));
-  if (!sun) {
-    $('#tnNear').classList.toggle('hidden', !HOME); if (HOME) $('#tnPlace').textContent = HOME.name;
-    $('#tnK').textContent = 'Explore'; $('#tnT').classList.add('sm'); $('#tnT').textContent = HOME ? `What’s good around ${HOME.name}?` : 'What’s good around you?';
-    $('#tnS').textContent = L.t && L.kind === 'sunset' && L.t > now ? `Tell us how long you’ve got. Sunset is at ${fmtT(L.t)}.` : 'Tell us how long you’ve got and what you’re into.';
-    $('#tnGo').textContent = HOME ? 'Start exploring' : 'Explore near me'; sunHint(); return;
-  }
+  const L = LIGHT.at === HOME ? LIGHT : {}, now = Date.now(), h = new Date().getHours(), x = tally();
+  $('#hGreet').textContent = h < 5 ? 'Up late?' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
   $('#tnNear').classList.toggle('hidden', !HOME); if (HOME) $('#tnPlace').textContent = HOME.name;
-  if (!L.t) {
-    $('#tnK').textContent = 'Sunset tonight'; $('#tnT').classList.add('sm'); $('#tnT').textContent = 'Catch the best light near you';
-    $('#tnS').textContent = 'Wander builds your day so it ends at a lookout right on sunset.'; $('#tnGo').textContent = 'Find my sunset spot'; return;
-  }
-  const set = L.kind === 'sunset';
-  $('#tnK').textContent = set ? (sameDay(L.t) ? 'Sunset tonight' : 'Next sunset') : `Sunrise ${sameDay(L.t) ? 'this morning' : 'tomorrow'}`;
-  $('#tnT').classList.remove('sm'); $('#tnT').textContent = fmtT(L.t);
-  $('#tnS').textContent = [`in ${fmtIn(L.t - now)}`, L.wx && L.wx.text + (L.wx.temp != null ? ` ${L.wx.temp}°` : ''), `${set ? 'sets' : 'rises'} in the ${compass(L.az)}`].filter(Boolean).join(' · ');
-  $('#tnGo').textContent = set ? 'Find my sunset spot' : 'Find a sunrise spot';
+  const sunUp = L.t && L.kind === 'sunset' && L.t > now + 10 * 60000;
+  const t = (k, c, icon, title, sub, extra = '') => `<button class="htile${k === 'explore' ? ' wide' : ''}" data-k="${k}" style="--c:${c}"><span class="hi"><svg width="${k === 'explore' ? 22 : 18}" height="${k === 'explore' ? 22 : 18}" viewBox="0 0 24 24" aria-hidden="true">${icon}</svg></span>${k === 'explore' ? `<span><b>${title}</b><small>${sub}</small></span>` : `<b>${title}</b><small id="ht-${k}">${sub}</small>`}${extra}</button>`;
+  const tiles = [t('explore', 'var(--acc)', HI.go, 'Start exploring', HOME ? `Around ${esc(HOME.name)}: pick your time and interests` : 'Around you: pick your time and interests')];
+  if (sunUp) tiles.push(t('sunset', '#ffc53d', HI.sun, `Sunset ${esc(fmtT(L.t))}`, `in ${fmtIn(L.t - now)} · find a spot facing it`));
+  tiles.push(t('been', '#34d399', HI.been, 'Been there', x.n ? `${x.n} place${x.n === 1 ? '' : 's'} · ${x.visits} visit${x.visits === 1 ? '' : 's'}` : 'Places you tick off show up here', x.n ? `<span class="cnt">${x.n}</span>` : ''));
+  if (S.gemsOn && FEED.length) tiles.push(t('gems', '#c084fc', HI.gem, 'Hidden gems', `${FEED.length} near you, from TikTok and Instagram`, `<span class="cnt">${FEED.length}</span>`));
+  const saved = savedList().length; if (saved) tiles.push(t('saved', '#60a5fa', HI.saved, 'Saved days', `${saved} saved plan${saved === 1 ? '' : 's'}`));
+  tiles.push(t('surprise', '#a3a8b1', HI.dice, 'Surprise me', '2 hours, a mix of everything'));
+  $('#hTiles').innerHTML = tiles.join('');
   sunHint();
 }
+$('#hTiles').onclick = e => {
+  const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k;
+  const begin = () => { S.preset = S.preset || null; if (HOME) return onPlace({ ...HOME }); locateMe(); };
+  if (k === 'explore') { startCompass(); S.sunMode = false; S.justExplore = false; S.preset = null; return begin(); }
+  if (k === 'sunset') { startCompass(); S.sunMode = true; Object.assign(F, { sunset: true, day: 0, start: null }); if (!F.vibes.includes('scenic')) F.vibes = ['scenic', ...F.vibes]; saveF(); S.preset = null; return begin(); }
+  if (k === 'been') return openExplored();
+  if (k === 'gems') return openGems();
+  if (k === 'saved') return showSaved();
+  if (k === 'surprise') { const all = ['scenic', 'nature', 'beaches', 'food', 'culture'].sort(() => Math.random() - .5); Object.assign(F, { vibes: all.slice(0, 2 + Math.floor(Math.random() * 2)), mins: 120, day: 0, start: null }); saveF(); syncControls(); S.sunMode = false; S.preset = 'shuffle'; return begin(); }
+};
+function openGems() {
+  setState('gems'); sunRay(null);
+  $('#gemGrid').innerHTML = FEED.map((g, i) => { const c = clip(g.link); return `<li class="card" data-i="${i}" style="--c:#c084fc"><div class="top"><span class="plat">${c?.p ? '▶ ' + c.p : 'Community'}</span><span class="tm">▲ ${g.votes}</span></div><b>${esc(g.name)}</b><small>${g.km < 1 ? Math.round(g.km * 1000) + ' m' : g.km.toFixed(1) + ' km'} away</small></li>`; }).join('');
+}
+$('#gemGrid').onclick = e => { const c = e.target.closest('[data-i]'); if (c) openGem(FEED[+c.dataset.i]); };
+$('#gsClose').onclick = () => { setState('home'); showHome(); };
 setInterval(() => { if (document.body.classList.contains('home')) { if (LIGHT.t && LIGHT.t < Date.now()) loadLight(); else drawTonight(); } }, 60000);
 // on the home map: a line from where you are towards the setting (or rising) sun
 function homeSun() {
@@ -1004,17 +1041,6 @@ function homeCam() {
   clearPad(); return { center: c, zoom: 12.4, pitch: 35, bearing: 0, padding: homePad() };
 }
 
-$('#tnGo').onclick = () => {
-  startCompass();
-  if (!sunCard()) { S.sunMode = false; S.preset = null; if (HOME) return onPlace({ ...HOME }); return locateMe(); }
-  S.sunMode = true;
-  const L = LIGHT.at === HOME ? LIGHT : {};
-  if (L.t && L.kind === 'sunrise') Object.assign(F, { sunset: false, day: sameDay(L.t) ? 0 : 1, start: hhmm(L.t - 30 * 60000), mins: Math.min(F.mins, 60) });
-  else Object.assign(F, { sunset: true, day: 0, start: null });
-  if (!F.vibes.includes('scenic')) F.vibes = ['scenic', ...F.vibes];
-  saveF(); S.preset = null; if (HOME) return onPlace({ ...HOME }); locateMe(); };
-$('#tnAlt').onclick = () => { startCompass(); S.sunMode = false; S.justExplore = true; S.preset = null; if (HOME) return onPlace({ ...HOME }); locateMe(); };
-$('#tnX').onclick = () => { try { localStorage.setItem('wander-sun-off', new Date().toDateString()); } catch {} drawTonight(); homeSun(); toast('Sunset card hidden for today'); };
 $('#tnChange').onclick = () => { S.preset = null; $('#q').focus(); toast('Search a place, or tap the arrow for your location'); };
 
 
@@ -1034,14 +1060,12 @@ const clipFrame = c => `<div class="clip"><iframe src="${esc(c.src)}" title="${e
 const GEM_KIND = { lookout: ['Lookout', 'scenic'], beach: ['Beach', 'beaches'], waterfall: ['Waterfall', 'nature'], nature: ['Park', 'nature'], food: ['Restaurant', 'food'], cafe: ['Café', 'food'], streetart: ['Street art', 'culture'], other: ['Attraction', 'culture'] };
 let FEED = [];
 async function loadGemFeed() {
-  if (!HOME || !S.gemsOn) { $('#gemsWrap').classList.add('hidden'); return; }
+  if (!HOME || !S.gemsOn) { FEED = []; return drawTonight(); }
   const h = HOME;
   try { const j = await (await fetch(`/api/gems?lat=${h.lat.toFixed(4)}&lon=${h.lon.toFixed(4)}&r=30`)).json(); if (h !== HOME) return; FEED = (j.gems || []).map(g => ({ ...g, km: km(h, g) })).filter(g => g.km <= 30).sort((a, b) => (b.votes - a.votes) || (a.km - b.km)).slice(0, 12); } catch { FEED = []; }
-  $('#gemsWrap').classList.toggle('hidden', !FEED.length);
-  $('#gemFeed').innerHTML = FEED.map((g, i) => { const c = clip(g.link); return `<button class="gcard" data-i="${i}"><span class="plat">${c?.p ? '▶ ' + c.p : 'Community'}</span><b>${esc(g.name)}</b><small>${g.km < 1 ? Math.round(g.km * 1000) + ' m' : g.km.toFixed(1) + ' km'} away · ▲ ${g.votes}</small></button>`; }).join('');
+  drawTonight();
 }
 let gemMk = null, gemOpen = null;
-$('#gemFeed').onclick = e => { const b = e.target.closest('.gcard'); if (b) openGem(FEED[+b.dataset.i]); };
 function openGem(g) {
   gemOpen = g; const c = clip(g.link), k = (GEM_KIND[g.type] || GEM_KIND.other)[0];
   $('#gvName').textContent = g.name;
@@ -1119,7 +1143,7 @@ async function run(p, shuffle) {
   clearInterval(tick); scan(false);
   S.pool = data.pool || data.spots || []; S.skipped = new Set();
   if (S.must) { mustStop(S.must); S.must = null; }
-  S.trip = null; saveTrip();
+  S.trip = null; saveTrip(); S.doneHere = new Set();
   const missing = p.vibes.filter(v => !S.pool.some(c => c.cat === v));
   if (missing.length && S.pool.length) {
     const what = missing.map(v => v === 'food' && p.diets.length ? `${p.diets.map(d => DN[d]).join(' / ').toLowerCase()} food` : (VN[v] === 'Scenery' ? 'scenic spots' : VN[v].toLowerCase() + ' spots')).join(' or ');
@@ -1169,51 +1193,76 @@ function reorder(from, to) {
 const doneList = () => { try { return JSON.parse(localStorage.getItem('wander-done') || '[]'); } catch { return []; } };
 const doneKeys = () => new Set(doneList().map(d => d.k));
 const isDone = s => doneKeys().has(placeKey(s));
+const timesBeen = s => doneList().find(d => d.k === placeKey(s))?.n || 0;
 const MILESTONES = [
   { t: 'First place', ok: x => x.n >= 1 }, { t: 'First hidden gem', ok: x => x.gems >= 1 }, { t: 'First sunset spot', ok: x => x.sun >= 1 },
   { t: '5 places', ok: x => x.n >= 5 }, { t: '3 suburbs', ok: x => x.subs >= 3 }, { t: '10 places', ok: x => x.n >= 10 },
   { t: '5 hidden gems', ok: x => x.gems >= 5 }, { t: '10 suburbs', ok: x => x.subs >= 10 }, { t: '25 places', ok: x => x.n >= 25 }, { t: '50 places', ok: x => x.n >= 50 }, { t: '100 places', ok: x => x.n >= 100 },
 ];
-function tally(list = doneList()) { return { n: list.length, gems: list.filter(d => d.gem).length, sun: list.filter(d => d.sun).length, subs: new Set(list.map(d => d.sub).filter(Boolean)).size }; }
+function tally(list = doneList()) { return { n: list.length, visits: list.reduce((a, d) => a + (d.n || 1), 0), gems: list.filter(d => d.gem).length, sun: list.filter(d => d.sun).length, subs: new Set(list.map(d => d.sub).filter(Boolean)).size }; }
+// every completion counts: the second time you finish a place it shows 2×
+S.doneHere = new Set();   // places ticked in the plan on screen, so a second tap can undo it
+function saveDone(list) { try { localStorage.setItem('wander-done', JSON.stringify(list.slice(0, 2000))); } catch {} }
 function addDone(s) {
-  const list = doneList(), k = placeKey(s); if (list.some(d => d.k === k)) return;
-  const before = MILESTONES.filter(m => m.ok(tally(list))).length;
-  list.unshift({ k, name: s.name, lat: s.lat, lon: s.lon, kind: s.kind, gem: !!(s.hidden || s.community), sun: !!s.sunsetStop, sub: s.suburb || S.place?.name?.split(',')[0] || '', at: Date.now() });
-  try { localStorage.setItem('wander-done', JSON.stringify(list.slice(0, 2000))); } catch {}
-  const won = MILESTONES.filter(m => m.ok(tally(list))); if (won.length > before) setTimeout(() => toast(`Milestone: ${won[won.length - 1].t}!`), 1600);
+  const list = doneList(), k = placeKey(s), before = MILESTONES.filter(m => m.ok(tally(list))).length, at = list.findIndex(d => d.k === k);
+  const d = at >= 0 ? list.splice(at, 1)[0] : { k, name: s.name, lat: s.lat, lon: s.lon, kind: s.kind, cat: s.cat, gem: !!(s.hidden || s.community), sun: !!s.sunsetStop, sub: s.suburb || S.place?.name?.split(',')[0] || '', n: 0 };
+  d.n = (d.n || 1) + (at >= 0 ? 1 : 0) || 1; if (at < 0) d.n = 1; d.at = Date.now(); list.unshift(d); saveDone(list); S.doneHere.add(k);
+  const x = tally(list), won = MILESTONES.filter(m => m.ok(x));
   drawExplored();
+  return { d, x, milestone: won.length > before ? won[won.length - 1].t : null };
+}
+function undoDone(s) {
+  const list = doneList(), k = placeKey(s), at = list.findIndex(d => d.k === k); if (at < 0) return;
+  if ((list[at].n || 1) > 1) list[at].n--; else list.splice(at, 1);
+  saveDone(list); S.doneHere.delete(k); drawExplored();
 }
 function toggleDone(i) {
-  const s = S.spots[i], k = placeKey(s), list = doneList(), at = list.findIndex(d => d.k === k);
-  const before = MILESTONES.filter(m => m.ok(tally(list))).length;
-  if (at >= 0) list.splice(at, 1);
-  else list.unshift({ k, name: s.name, lat: s.lat, lon: s.lon, kind: s.kind, gem: !!(s.hidden || s.community), sun: !!s.sunsetStop, sub: s.suburb || S.place?.name?.split(',')[0] || '', at: Date.now() });
-  try { localStorage.setItem('wander-done', JSON.stringify(list.slice(0, 2000))); } catch {}
-  const x = tally(list), won = MILESTONES.filter(m => m.ok(x));
-  if (at >= 0) toast('Unmarked');
-  else if (won.length > before) toast(`Milestone: ${won[won.length - 1].t}! ${x.n} explored`);
-  else toast(`Nice. ${x.n} place${x.n === 1 ? '' : 's'} explored`);
-  render(); drawExplored();
+  const s = S.spots[i];
+  if (S.doneHere.has(placeKey(s))) { undoDone(s); toast('Unmarked'); return render(); }
+  const r = addDone(s);
+  toast(r.milestone ? `Milestone: ${r.milestone}!` : r.d.n > 1 ? `Done. That’s ${r.d.n}× at ${s.name}` : `Nice. ${r.x.n} place${r.x.n === 1 ? '' : 's'} explored`);
+  render();
 }
 function drawExplored() {
   const list = doneList(), x = tally(list);
-  $('#exploredRow').classList.toggle('hidden', !x.n);
-  $('#exTxt').textContent = `${x.n} place${x.n === 1 ? '' : 's'}${x.gems ? ` · ${x.gems} gem${x.gems === 1 ? '' : 's'}` : ''}`;
-  $('#exStats').innerHTML = [[x.n, 'places'], [x.gems, 'hidden gems'], [x.subs, x.subs === 1 ? 'suburb' : 'suburbs']].map(([v, l]) => `<div class="stat"><b>${v}</b><small>${l}</small></div>`).join('');
+  if (document.body.classList.contains('home')) drawTonight();
+  $('#exStats').innerHTML = [[x.n, x.n === 1 ? 'place' : 'places'], [x.visits, x.visits === 1 ? 'visit' : 'visits'], [x.gems, x.gems === 1 ? 'hidden gem' : 'hidden gems']].map(([v, l]) => `<div class="stat"><b>${v}</b><small>${l}</small></div>`).join('');
   const won = MILESTONES.filter(m => m.ok(x)), next = MILESTONES.find(m => !m.ok(x));
   $('#exBadges').innerHTML = won.map(m => `<span class="badge">★ ${esc(m.t)}</span>`).join('') + (next ? `<span class="badge next">Next: ${esc(next.t)}</span>` : '');
-  $('#exList').innerHTML = list.map((d, k) => `<li data-k="${k}"><b>${esc(d.name)}</b><small>${esc(d.kind || '')}${d.at ? ' · ' + new Date(d.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : ''}</small></li>`).join('') || '<li><small>Tick “Mark done” on a stop when you’ve been there.</small></li>';
+  const sel = S.exSel;
+  const cards = list.map((d, k) => `<li class="card${sel === k ? ' on' : ''}" data-k="${k}" style="--c:${CATC[d.cat] || '#34d399'}"><div class="top"><span class="xcount">${d.n || 1}×</span><span class="tm">${d.at ? esc(new Date(d.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })) : ''}</span></div><b>${esc(d.name)}</b><small>${esc(d.kind || '')}${d.sub ? ' · ' + esc(d.sub) : ''}</small></li>`);
+  if (list[sel]) { const d = list[sel]; cards.splice(Math.min(list.length, (sel | 1) + 1), 0, `<li class="detail" data-k="${sel}"><h4>${esc(d.name)}</h4><p class="meta">Been here ${d.n || 1}×${d.at ? ` · last on ${esc(new Date(d.at).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }))}` : ''}</p><div class="acts"><button class="mini go" data-x="again">Go again</button><button class="mini" data-x="map">${IC.pin}Show on map</button><span class="sp"></span><button class="mini" data-x="forget">${IC.x}Forget</button></div></li>`); }
+  $('#exList').innerHTML = cards.join('') || '<li class="hint" style="grid-column:1/-1">Tap ✓ Done at a stop, or Mark done, and it shows up here. Every visit counts.</li>';
 }
 let doneMks = [];
 function openExplored() {
-  drawExplored(); setState('explored'); sunRay(null);
+  S.exSel = -1; drawExplored(); setState('explored'); sunRay(null);
   doneMks.forEach(m => m.remove()); const list = doneList();
   doneMks = list.map(d => new maplibregl.Marker({ element: Object.assign(document.createElement('div'), { className: 'dmk', title: d.name }) }).setLngLat([d.lon, d.lat]).addTo(map));
   if (list.length) { const b = new maplibregl.LngLatBounds(); list.forEach(d => b.extend([d.lon, d.lat])); clearPad(); try { map.fitBounds(b, { padding: innerWidth >= 900 ? { left: 460, top: 60, right: 60, bottom: 60 } : { top: 70, left: 40, right: 40, bottom: Math.min(innerHeight * .6, 460) }, maxZoom: 14, pitch: 30, duration: reduce ? 0 : 1200 }); } catch {} }
 }
-$('#exList').onclick = e => { const li = e.target.closest('[data-k]'); if (!li) return; const d = doneList()[+li.dataset.k]; map.flyTo({ center: [d.lon, d.lat], zoom: 15, pitch: 50, duration: reduce ? 0 : 1200 }); };
+$('#exList').onclick = e => {
+  const x = e.target.closest('[data-x]'), el = e.target.closest('[data-k]'); if (!el) return;
+  const k = +el.dataset.k, d = doneList()[k];
+  if (x?.dataset.x === 'again') return goAgain(d);
+  if (x?.dataset.x === 'map') return map.flyTo({ center: [d.lon, d.lat], zoom: 15, pitch: 50, duration: reduce ? 0 : 1200 });
+  if (x?.dataset.x === 'forget') { const list = doneList(); list.splice(k, 1); saveDone(list); S.exSel = -1; drawExplored(); return toast(`Forgot ${d.name}`); }
+  if (el.classList.contains('detail')) return;
+  S.exSel = S.exSel === k ? -1 : k; drawExplored();
+  if (S.exSel >= 0) map.flyTo({ center: [d.lon, d.lat], zoom: 14, pitch: 45, duration: reduce ? 0 : 1000 });
+};
 function closeExplored() { doneMks.forEach(m => m.remove()); doneMks = []; setState(S.spots.length ? 'results' : 'home'); if (!S.spots.length) showHome(); else frame(); }
-$('#exploredRow').onclick = openExplored; $('#exClose').onclick = closeExplored;
+$('#exClose').onclick = closeExplored;
+// a place you've been: a one-stop trip there from where you are
+function goAgain(d) {
+  const from = HERE && Date.now() - HERE.at < 30 * 60000 ? { name: 'Your location', lat: HERE.lat, lon: HERE.lon } : HOME;
+  if (!from) { toast('Tap the arrow in the search bar so we know where you are'); return; }
+  doneMks.forEach(m => m.remove()); doneMks = [];
+  const spot = { id: 'again-' + d.k, name: d.name, lat: d.lat, lon: d.lon, kind: d.kind, cat: d.cat || 'scenic', facts: d.kind, why: `You’ve been here ${d.n || 1}×. Back for more.` };
+  const day = buildDay({ start: from, pool: [spot], mode: F.mode, t0: Date.now(), budget: 60, fixed: [spot] });
+  loadPlan({ place: { name: from.name, lat: from.lat, lon: from.lon }, r: F.r, mode: F.mode, diets: [], access: [], t0: Date.now(), sunset: null, wx: null, spots: day.tl });
+  setTimeout(() => startTrip($('#startNav')), 900);
+}
 
 // radar sweep drawn on the map itself, so it shares the radius circle's centre, size and 3D tilt
 let scanRAF = 0;
@@ -1345,6 +1394,10 @@ function pinUrl(s, k = app()) {
 const gmapsDir = (a, b, mode) => dirUrl(a, b, mode);
 const gmapsAt = pinUrl;
 let navPending = null;
+// on a phone, opening Waze / Apple Maps / Google Maps in a new tab leaves a blank white tab in front of Wander when you come back,
+// so hand the link to the app from this tab instead (the trip is saved, so even a reload carries on)
+const phone = matchMedia('(pointer:coarse)').matches;
+function openNav(url) { if (!url) return; if (phone) location.href = url; else window.open(url, '_blank', 'noopener'); }
 // which app? asked each time you start a trip or open directions (the last one used is marked)
 function pickNav(cb, btn) {
   navPending = cb; $$('#navMenu [data-app]').forEach(b => b.classList.toggle('last', b.dataset.app === NAV));
@@ -1354,7 +1407,7 @@ $('#navMenu').onclick = e => {
   const b = e.target.closest('[data-app]'); if (!b) return; $('#navMenu').classList.remove('on');
   NAV = b.dataset.app; try { localStorage.setItem('wander-nav', NAV); } catch {}
   const cb = navPending; navPending = null;
-  const url = cb && cb(NAV); if (url) window.open(url, '_blank', 'noopener');
+  openNav(cb && cb(NAV));
 };
 // any directions link outside a trip asks which app to use
 document.addEventListener('click', e => {
@@ -1362,7 +1415,7 @@ document.addEventListener('click', e => {
   e.preventDefault(); e.stopPropagation();
   const i = +a.dataset.dir, kind = a.dataset.kind;
   const url = k => kind === 'gem' ? dirUrl(HOME, gemOpen, S.mode, [], k) : kind === 'pin' ? pinUrl(S.spots[i], k) : dirUrl(i ? S.spots[i - 1] : S.place, S.spots[i], S.mode, [], k);
-  if (S.trip && kind !== 'gem') return window.open(url(S.trip.app), '_blank', 'noopener');
+  if (S.trip && kind !== 'gem') return openNav(url(S.trip.app));
   pickNav(url, a);
 }, true);
 
@@ -1378,16 +1431,16 @@ function legUrl(i, k) {
 function startTrip(btn) {
   pickNav(k => { S.trip = { app: k, done: [] }; saveTrip(); render(); toast(`Trip started in ${NAVS[k]}. Tap Done at each stop.`); return legUrl(0, k); }, btn);
 }
-function tripGo() { const i = tripIdx(); if (i >= 0) window.open(legUrl(i, S.trip.app), '_blank', 'noopener'); }
+function tripGo() { const i = tripIdx(); if (i >= 0) openNav(legUrl(i, S.trip.app)); }
 function tripDone() {
   const i = tripIdx(); if (i < 0) return;
-  const s = S.spots[i]; S.trip.done.push(s.id); addDone(s); saveTrip(); render();
+  const s = S.spots[i]; S.trip.done.push(s.id); const r = addDone(s); if (r.milestone) setTimeout(() => toast(`Milestone: ${r.milestone}!`), 1800); saveTrip(); render();
   const j = tripIdx();
   if (j >= 0) { select(j, true, true); toast(`${s.name} done. Next: ${S.spots[j].name}`); }
 }
 function endTrip() { S.trip = null; saveTrip(); render(); }
 $('#startNav').onclick = e => startTrip(e.currentTarget);
-$('#tbGo').onclick = () => { if (tripIdx() < 0) return endTrip(); tripGo(); };
+$('#tbGo').onclick = () => { if (tripIdx() < 0) { endTrip(); return openExplored(); } tripGo(); };
 $('#tbDone').onclick = () => tripDone();
 $('#tbEnd').onclick = () => { endTrip(); toast('Trip ended'); };
 function drawTrip() {
@@ -1398,7 +1451,7 @@ function drawTrip() {
   $('#tbDone').classList.toggle('hidden', fin); $('#tbEnd').classList.toggle('hidden', fin);
   if (fin) {
     $('#tbK').textContent = 'Trip complete'; $('#tbName').textContent = `${S.trip.done.length} place${S.trip.done.length === 1 ? '' : 's'} explored. Nice one!`;
-    $('#tbGo').textContent = 'Finish';
+    $('#tbGo').textContent = 'See where you’ve been';
   } else {
     $('#tbK').textContent = `Stop ${S.trip.done.length + 1} of ${S.trip.done.length + S.spots.length - S.spots.filter(s => S.trip.done.includes(s.id)).length}`;
     $('#tbName').textContent = S.spots[i].name;
@@ -1443,7 +1496,7 @@ function drawList() {
     return `<li class="card${S.sel === i ? ' on' : ''}${tdone ? ' done' : ''}${i === now ? ' now' : ''}" data-i="${i}" style="--c:${CATC[s.cat] || 'var(--acc)'}">
       <div class="top"><span class="num">${tdone ? '✓' : i + 1}</span>${s.arrive ? `<span class="tm">${esc(fmtT(s.arrive))}</span>` : ''}</div>
       <b>${esc(s.name)}</b><small>${esc(s.kind || '')}${s.suburb ? ' · ' + esc(s.suburb) : ''}</small>
-      ${been && !tdone ? '<span class="t been">✓ Been here</span>' : first ? `<span class="t ${first[0]}">${esc(first[1])}</span>` : ''}
+      ${been && !tdone ? `<span class="t been">✓ Been here${timesBeen(s) > 1 ? ' ' + timesBeen(s) + '×' : ''}</span>` : first ? `<span class="t ${first[0]}">${esc(first[1])}</span>` : ''}
     </li>`;
   });
   const i = S.sel, s = sp[i];
@@ -1457,7 +1510,7 @@ function drawList() {
       ${s.caution ? `<p class="warn">${esc(s.caution)}</p>` : ''}
       <p class="meta">${meta}</p>
       <div class="acts">
-       <button class="mini been${been ? ' on' : ''}" data-act="been">${been ? '✓ Been here' : '✓ Mark done'}</button>
+       <button class="mini been${S.doneHere.has(placeKey(s)) ? ' on' : ''}" data-act="been">${S.doneHere.has(placeKey(s)) ? '✓ Done' : '✓ Mark done'}</button>
        ${canEdit ? `<button class="mini" data-act="swap">${IC.swap}Replace</button>` : ''}
        ${sp.length > 1 ? `<button class="mini" data-act="skip">${IC.x}Remove</button>` : ''}
        ${s.community ? `<button class="mini vote${vs.has(s.community.id) ? ' done' : ''}" data-act="vote">▲ ${s.community.votes}</button>${clip(s.community.link)?.src ? `<button class="mini" data-act="clip">▶ Clip</button>` : clip(s.community.link) ? `<a class="mini" href="${esc(s.community.link)}" target="_blank" rel="noopener">Watch</a>` : ''}` : ''}
@@ -1525,7 +1578,7 @@ addEventListener('pointerup', endPress); addEventListener('pointercancel', endPr
 let menuStop = -1;
 function openStopMenu(i, el) {
   menuStop = i; const s = S.spots[i];
-  $('#smDone').textContent = isDone(s) ? 'Unmark done' : 'Mark done';
+  $('#smDone').textContent = S.doneHere.has(placeKey(s)) ? 'Unmark done' : 'Mark done';
   $('#smSwap').classList.toggle('hidden', !(S.pool || []).length);
   openMenu('#stopMenu', el);
 }
@@ -1535,7 +1588,7 @@ $('#stopMenu').onclick = e => {
   if (a === 'done') return toggleDone(i);
   if (a === 'swap') return swap(i);
   if (a === 'remove') return skip(i);
-  if (a === 'dir') { const url = k => dirUrl(i ? S.spots[i - 1] : S.place, S.spots[i], S.mode, [], k); return S.trip ? window.open(url(S.trip.app), '_blank', 'noopener') : pickNav(url, $(`.card[data-i="${i}"]`) || $('#moreBtn')); }
+  if (a === 'dir') { const url = k => dirUrl(i ? S.spots[i - 1] : S.place, S.spots[i], S.mode, [], k); return S.trip ? openNav(url(S.trip.app)) : pickNav(url, $(`.card[data-i="${i}"]`) || $('#moreBtn')); }
 };
 $('#back').onclick = () => { setState('plan'); syncControls(); showStep('time'); clearMarkers(); if (map.getSource('route')) map.getSource('route').setData(E); sunRay(null); showRadius(); fitCircle(); };
 addEventListener('keydown', e => {
@@ -1631,7 +1684,7 @@ async function shareImage() {
   } catch (e) { if (e?.name !== 'AbortError') { try { await navigator.clipboard.writeText(url); toast('Link copied'); } catch { toast('Couldn’t share from this browser'); } } }
 };
 const savedList = () => { try { return JSON.parse(localStorage.getItem('wander-saved') || '[]'); } catch { return []; } };
-function syncSaved() { $('#savedBtn').classList.toggle('hidden', !savedList().length); }
+function syncSaved() { $('#savedBtn').classList.toggle('hidden', !savedList().length); if (document.body.classList.contains('home')) drawTonight(); }
 function saveDay() {
   if (!S.spots.length) return;
   const list = savedList(); list.unshift({ title: `${S.place.name.split(',')[0]} · ${S.spots.length} stops`, when: S.t0 || Date.now(), plan: encodePlan(planObj()) });
@@ -1650,7 +1703,7 @@ $('#savedItems').onclick = e => {
 };
 function loadPlan(pl) {
   if (!pl?.spots?.length) return;
-  S.place = { ...pl.place, label: pl.place.name, diets: pl.diets, access: pl.access }; S.r = pl.r; S.mode = pl.mode; S.t0 = pl.t0; S.sunset = pl.sunset; S.endAtSunset = pl.spots.some(s => s.sunsetStop); S.wx = pl.wx; S.pool = []; S.skipped = new Set();
+  S.place = { ...pl.place, label: pl.place.name, diets: pl.diets, access: pl.access }; S.r = pl.r; S.mode = pl.mode; S.t0 = pl.t0; S.sunset = pl.sunset; S.endAtSunset = pl.spots.some(s => s.sunsetStop); S.doneHere = new Set(); S.wx = pl.wx; S.pool = []; S.skipped = new Set();
   $('#pName').textContent = S.place.name.split(',')[0]; $('#tw').textContent = S.place.name.split(',')[0]; $('#ts').textContent = topLine({ ...S.place, r: S.r, mode: S.mode });
   spinning = false; map.stop(); proj(false); clear(); setStart(S.place);
   S.spots = pl.spots; setState('results');
@@ -1693,6 +1746,9 @@ async function vote(i, btn) {
 /* ---------------- start ---------------- */
 syncControls(); syncSaved(); drawExplored();
 fetch('/api/status').then(r => r.json()).then(j => { S.gemsOn = !!j.gems; if (document.body.classList.contains('home')) loadGemFeed(); }).catch(() => {});
+addEventListener('pageshow', e => { if (e.persisted) { try { map.resize(); map.triggerRepaint(); } catch {} } });
+document.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') return; try { map.resize(); map.triggerRepaint(); } catch {} });
+map.on('webglcontextlost', () => setTimeout(() => { try { const gl = map.getCanvas().getContext('webgl2') || map.getCanvas().getContext('webgl'); if (!gl || gl.isContextLost()) location.reload(); } catch { location.reload(); } }, 2500));
 let resumed = null; try { const t = JSON.parse(localStorage.getItem('wander-trip') || 'null'); if (t && Date.now() - t.at < 12 * 3600000) resumed = t; } catch {}
 if (location.hash.startsWith('#plan=')) loadPlan(decodePlan(location.hash.slice(6)));
 else if (resumed) { loadPlan(decodePlan(resumed.plan)); S.trip = { app: resumed.app, done: resumed.done || [] }; setTimeout(render, 600); }
