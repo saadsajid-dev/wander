@@ -100,6 +100,8 @@ body.gem #gemView{transform:none;opacity:1;pointer-events:auto}
 #gemView .why{margin:4px 2px 0}
 .gvMeta{margin:0 2px;color:var(--mut);font-size:14px}
 .hero{padding:4px 2px 14px}
+.appdot{flex:none;width:17px;height:17px;border-radius:6px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
+.menu .mhead{margin:4px 12px 6px;font-size:12.5px;font-weight:600;color:var(--dim)}
 /* sunset label at the end of the sun line */
 .sunpill{display:flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:999px;background:rgba(24,20,10,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 6px 20px rgba(0,0,0,.45),0 0 0 1px rgba(255,197,61,.4);font-size:12.5px;font-weight:700;color:#ffd57a;white-space:nowrap;pointer-events:none}
 .sunpill i{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle,#fff6d0 0 28%,#ffc53d 30% 58%,rgba(255,197,61,0) 62%);box-shadow:0 0 14px #ffc53d}
@@ -486,6 +488,12 @@ body.adding #results,body.adding #top{opacity:0!important;pointer-events:none!im
  </div>
  <ul id="list"></ul>
 </section>
+<div id="navMenu" class="glass menu" role="menu" aria-label="Open directions in">
+ <p class="mhead">Open directions in</p>
+ <button data-app="google"><i class="appdot" style="background:#34a853"></i><span>Google Maps<small>All stops in one route</small></span></button>
+ <button data-app="apple"><i class="appdot" style="background:#0a84ff"></i><span>Apple Maps<small>One stop at a time</small></span></button>
+ <button data-app="waze"><i class="appdot" style="background:#33ccff"></i><span>Waze<small>Driving, one stop at a time</small></span></button>
+</div>
 <div id="shareMenu" class="glass menu" role="menu">
  <button data-s="video" id="sVideo"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 10l5-3v10l-5-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>3D video<small>A fly-through of your day, for stories</small></span></button>
  <button data-s="image"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 15l3-3 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Story image<small>The route and times on one picture</small></span></button>
@@ -505,6 +513,7 @@ body.adding #results,body.adding #top{opacity:0!important;pointer-events:none!im
  <button data-m="gem" class="hidden" id="mGem"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Add a hidden gem</button>
  <button data-m="edit"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Change the plan</button>
  <button data-m="explored"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Places you’ve explored</button>
+ <button data-m="navapp"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l7.5 18-7.5-4-7.5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" transform="rotate(45 12 12)"/></svg><span id="navAppTxt">Directions app</span></button>
  <button data-m="new"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>New search</button>
 </div>
 
@@ -996,7 +1005,7 @@ function openGem(g) {
   $('#gvMeta').textContent = [k, `${g.km.toFixed(1)} km from ${HOME.name}`, `▲ ${g.votes}`].join(' · ');
   $('#gvNote').textContent = g.note || (c?.p ? `Pinned by someone who found it on ${c.p}.` : 'Pinned by someone who’s been there.');
   $('#gvClip').innerHTML = c?.src ? clipFrame(c) : c ? `<a class="link" href="${esc(g.link)}" target="_blank" rel="noopener">Watch on ${esc(c.p || 'the web')} ↗</a>` : '';
-  $('#gvDir').href = gmapsDir(HOME, g);
+  $('#gvDir').href = dirUrl(HOME, g); $('#gvDir').dataset.dir = 0; $('#gvDir').dataset.kind = 'gem';
   setState('gem'); sunRay(null);
   gemMk?.remove(); gemMk = new maplibregl.Marker({ element: Object.assign(document.createElement('div'), { className: 'mk gem', style: '--c:#ffc53d', innerHTML: '<span class="pin">★</span>' }) }).setLngLat([g.lon, g.lat]).addTo(map);
   map.flyTo({ center: [g.lon, g.lat], zoom: 14.5, pitch: 50, padding: { ...homePad(), bottom: innerWidth >= 900 ? 40 : Math.min(innerHeight * .55, 300) }, duration: reduce ? 0 : 1400, essential: true });
@@ -1286,8 +1295,46 @@ function focusStop(i) {
   const s = S.spots[i]; if (!s) return;
   map.easeTo({ center: [s.lon, s.lat], zoom: Math.max(map.getZoom(), 13.5), pitch: 55, padding: { bottom: wideMQ.matches ? 0 : visibleH(), top: 70, left: wideMQ.matches ? 440 : 0, right: 0 }, duration: reduce ? 0 : 1000 });
 }
-const gmapsDir = (a, b, mode = S.mode) => `https://www.google.com/maps/dir/?api=1&origin=${a.lat},${a.lon}&destination=${b.lat},${b.lon}&travelmode=${mode === 'transit' ? 'transit' : 'driving'}`;
-const gmapsAt = s => `https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lon}`;
+/* directions open in the app you choose: Google Maps, Apple Maps or Waze (asked the first time, changeable in the ⋯ menu) */
+const NAVS = { google: 'Google Maps', apple: 'Apple Maps', waze: 'Waze' };
+let NAV = null; try { NAV = localStorage.getItem('wander-nav'); if (!NAVS[NAV]) NAV = null; } catch {}
+const app = () => NAV || 'google';
+function dirUrl(a, b, mode = S.mode, via = []) {
+  const k = app();
+  if (k === 'apple') return `https://maps.apple.com/?saddr=${a.lat},${a.lon}&daddr=${b.lat},${b.lon}&dirflg=${mode === 'transit' ? 'r' : 'd'}`;
+  if (k === 'waze') return `https://waze.com/ul?ll=${b.lat},${b.lon}&navigate=yes`;
+  const wp = via.slice(0, 8).map(s => `${s.lat},${s.lon}`).join('|');
+  return `https://www.google.com/maps/dir/?api=1&origin=${a.lat},${a.lon}&destination=${b.lat},${b.lon}${wp ? '&waypoints=' + encodeURIComponent(wp) : ''}&travelmode=${mode === 'transit' ? 'transit' : 'driving'}`;
+}
+function pinUrl(s) {
+  const k = app();
+  if (k === 'apple') return `https://maps.apple.com/?ll=${s.lat},${s.lon}&q=${encodeURIComponent(s.name || 'Place')}`;
+  if (k === 'waze') return `https://waze.com/ul?ll=${s.lat},${s.lon}`;
+  return `https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lon}`;
+}
+const gmapsDir = (a, b, mode) => dirUrl(a, b, mode);
+const gmapsAt = pinUrl;
+let navPending = null;
+function pickNav(link, btn) { navPending = link; openMenu('#navMenu', btn); }
+$('#navMenu').onclick = e => {
+  const b = e.target.closest('[data-app]'); if (!b) return; $('#navMenu').classList.remove('on');
+  NAV = b.dataset.app; try { localStorage.setItem('wander-nav', NAV); } catch {}
+  const pending = navPending; navPending = null;
+  if (S.spots.length) render();
+  if (gemOpen && document.body.classList.contains('gem')) $('#gvDir').href = dirUrl(HOME, gemOpen);
+  syncNavTxt();
+  if (pending) { const url = pending(); if (url) window.open(url, '_blank', 'noopener'); }
+  else toast(`Directions will open in ${NAVS[NAV]}`);
+};
+function syncNavTxt() { $('#navAppTxt').innerHTML = `Directions app<small>${NAV ? NAVS[NAV] : 'Ask me'}</small>`; }
+syncNavTxt();
+// the first time any directions link is tapped, ask which app to use
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[data-dir]'); if (!a || NAV) return;
+  e.preventDefault(); e.stopPropagation();
+  const i = +a.dataset.dir, kind = a.dataset.kind;
+  pickNav(() => kind === 'start' ? startUrl() : kind === 'gem' ? dirUrl(HOME, gemOpen) : kind === 'pin' ? pinUrl(S.spots[i]) : dirUrl(i ? S.spots[i - 1] : S.place, S.spots[i]), a);
+}, true);
 const IC = {
   grip: '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.6" fill="currentColor"/><circle cx="15" cy="6" r="1.6" fill="currentColor"/><circle cx="9" cy="12" r="1.6" fill="currentColor"/><circle cx="15" cy="12" r="1.6" fill="currentColor"/><circle cx="9" cy="18" r="1.6" fill="currentColor"/><circle cx="15" cy="18" r="1.6" fill="currentColor"/></svg>',
   pin: '<svg width="15" height="15" viewBox="0 0 24 26" aria-hidden="true"><path d="M12 25s9-8.4 9-15A9 9 0 003 10c0 6.6 9 15 9 15z" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="10" r="3" fill="currentColor"/></svg>',
@@ -1305,6 +1352,8 @@ function tagsFor(s) {
     s.community ? ['c', clip(s.community.link)?.p ? `Spotted on ${clip(s.community.link).p}` : 'Community pick'] : s.hidden && ['g', 'Hidden gem'],
   ].filter(Boolean);
 }
+// Google Maps takes the whole route; Apple Maps and Waze go to the first stop (each stop has its own Directions)
+function startUrl() { const sp = S.spots; if (!sp.length) return ''; return S.mode === 'transit' || app() !== 'google' ? dirUrl(S.place, sp[0]) : dirUrl(S.place, sp[sp.length - 1], 'drive', sp.slice(0, -1)); }
 function render() {
   const sp = S.spots, end = sp.length ? sp[sp.length - 1].leave : null, w = S.wx, canEdit = (S.pool || []).length > 0, vs = voted();
   $('#rTitle').textContent = sp.length === 1 ? (S.endAtSunset ? 'Your sunset spot' : 'Your spot') : sp.length ? `${sp.length} stops` : 'Nothing found';
@@ -1313,8 +1362,8 @@ function render() {
   const nav = $('#startNav');
   $('#rBtns').classList.toggle('hidden', !sp.length);
   if (sp.length) {
-    if (S.mode === 'transit') { nav.href = gmapsDir(S.place, sp[0], 'transit'); nav.lastChild.textContent = 'Go to first stop'; }
-    else { const last = sp[sp.length - 1], wp = sp.slice(0, -1).slice(0, 8).map(s => `${s.lat},${s.lon}`).join('|'); nav.href = `https://www.google.com/maps/dir/?api=1&origin=${S.place.lat},${S.place.lon}&destination=${last.lat},${last.lon}${wp ? '&waypoints=' + encodeURIComponent(wp) : ''}&travelmode=driving`; nav.lastChild.textContent = 'Start in Google Maps'; }
+    nav.href = startUrl(); nav.dataset.dir = 0; nav.dataset.kind = 'start';
+    nav.lastChild.textContent = !NAV ? 'Start directions' : S.mode === 'transit' || app() !== 'google' ? `First stop in ${NAVS[app()]}` : 'Start in Google Maps';
   }
   $('#mGem').classList.toggle('hidden', !S.gemsOn);
   $('#list').innerHTML = sp.length ? sp.map((s, i) => {
@@ -1334,7 +1383,7 @@ function render() {
        <button class="mini been${been ? ' on' : ''}" data-act="been">${been ? '✓ Been here' : '✓ Mark done'}</button>
        ${canEdit ? `<button class="mini" data-act="swap" aria-label="Swap for another place">${IC.swap}Swap</button>` : ''}
        ${s.community ? `<button class="mini vote${vs.has(s.community.id) ? ' done' : ''}" data-act="vote">▲ ${s.community.votes}</button>${clip(s.community.link)?.src ? `<button class="mini" data-act="clip">▶ Clip</button>` : clip(s.community.link) ? `<a class="mini" href="${esc(s.community.link)}" target="_blank" rel="noopener">Watch</a>` : ''}` : ''}
-       <span class="sp"></span><a class="mini" href="${gmapsAt(s)}" target="_blank" rel="noopener" aria-label="Open in Google Maps">${IC.pin}</a><a class="mini go" href="${gmapsDir(i ? sp[i - 1] : S.place, s)}" target="_blank" rel="noopener">Directions</a>
+       <span class="sp"></span><a class="mini" href="${pinUrl(s)}" data-dir="${i}" data-kind="pin" target="_blank" rel="noopener" aria-label="Open in ${NAVS[app()]}">${IC.pin}</a><a class="mini go" href="${dirUrl(i ? sp[i - 1] : S.place, s)}" data-dir="${i}" target="_blank" rel="noopener">Directions</a>
       </div>
      </div></li>`; }).join('') : '<li class="empty">No places matched here.</li>';
 }
@@ -1372,7 +1421,7 @@ if (!videoSupported()) $('#vidBtn').remove();
 document.addEventListener('click', e => { if (!e.target.closest('.menu,#moreBtn,#share')) $$('.menu').forEach(m => m.classList.remove('on')); });
 $('#menu').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; $('#menu').classList.remove('on');
-  ({ fly: flyThrough, video: makeVideo, save: saveDay, gem: startAdd, edit: () => $('#back').click(), new: newSearch, explored: openExplored })[b.dataset.m]();
+  ({ fly: flyThrough, video: makeVideo, save: saveDay, gem: startAdd, edit: () => $('#back').click(), new: newSearch, explored: openExplored, navapp: () => pickNav(null, $('#moreBtn')) })[b.dataset.m]();
 };
 function newSearch() { S.place = null; clear(); sunRay(null); S.startMk?.remove(); S.handle?.remove(); S.handle = null; if (map.getSource('radius')) map.getSource('radius').setData(E); setState('home'); history.replaceState(null, '', location.pathname); if (HOME) showHome(); else { proj(true); map.flyTo({ zoom: 3, pitch: 0, duration: reduce ? 0 : 1500 }); } }
 
