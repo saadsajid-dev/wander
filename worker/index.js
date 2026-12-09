@@ -28,7 +28,9 @@ async function geo(url, request, env) {
   if (!q && !(isFinite(lat) && isFinite(lon))) return json({ ok: false, error: 'Give a place or coordinates.' }, 400);
   if (env.GEOAPIFY_KEY) {
     // Geoapify autocomplete: matches as you type ("syd" -> Sydney), biased towards the visitor's rough location
-    const cf = request.cf || {}, bias = cf.longitude ? `&bias=proximity:${cf.longitude},${cf.latitude}` : '';
+    // nearby first: around where you're planning from (sent by the app), else the visitor's rough location
+    const near = (url.searchParams.get('near') || '').split(',').map(Number), cf = request.cf || {};
+    const bias = near.length === 2 && near.every(isFinite) ? `&bias=proximity:${near[1]},${near[0]}` : cf.longitude ? `&bias=proximity:${cf.longitude},${cf.latitude}` : '';
     const u = q ? `https://api.geoapify.com/v1/geocode/autocomplete?text=${encodeURIComponent(q)}&limit=6&lang=en&format=json${bias}&apiKey=${env.GEOAPIFY_KEY}`
       : `https://api.geoapify.com/v1/geocode/reverse?lat=${lat}&lon=${lon}&lang=en&format=json&apiKey=${env.GEOAPIFY_KEY}`;
     const r = await timed(u, {}, 8000);
@@ -41,7 +43,7 @@ async function geo(url, request, env) {
     }
   }
   const nominatim = q
-    ? `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&addressdetails=1&q=${encodeURIComponent(q)}`
+    ? `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&addressdetails=1&q=${encodeURIComponent(q)}${(() => { const n = (url.searchParams.get('near') || '').split(',').map(Number); return n.length === 2 && n.every(isFinite) ? `&viewbox=${n[1] - 1},${n[0] + 1},${n[1] + 1},${n[0] - 1}` : ''; })()}`
     : `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&addressdetails=1&lat=${lat}&lon=${lon}`;
   const r = await timed(nominatim, { headers: { 'user-agent': UA, 'accept-language': 'en' } }, 10000);
   if (!r.ok) return json({ ok: false, error: 'Place search is busy. Try again.' }, 502);

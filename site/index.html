@@ -63,6 +63,31 @@ body.loading #search,body.results #search,body.adding #search{opacity:0;pointer-
 #sugg b{font-weight:600;color:var(--ink)}
 #sugg small{display:block;color:var(--dim);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #sugg .ai{color:var(--gold)}
+#sugg .mi svg{width:16px;height:16px;color:var(--acc)}
+#sugg .sp-row{display:flex;gap:8px;overflow-x:auto;padding:6px 4px 10px;scrollbar-width:none}
+#sugg .sp-row::-webkit-scrollbar{display:none}
+#sugg .sp{flex:none;display:flex;flex-direction:column;align-items:center;gap:5px;width:66px;padding:0;background:none;border-radius:14px;text-align:center}
+#sugg .sp:hover{background:none}
+#sugg .sp i{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--fill2);color:var(--ink);position:relative;transition:transform .15s}
+#sugg .sp:active i{transform:scale(.92)}
+#sugg .sp.home i{background:rgba(96,165,250,.18);color:#60a5fa}
+#sugg .sp.work i{background:rgba(255,197,61,.16);color:var(--gold)}
+#sugg .sp.star i{background:rgba(255,106,61,.16);color:var(--acc)}
+#sugg .sp.add i{background:none;box-shadow:inset 0 0 0 1.5px var(--line2,rgba(255,255,255,.18));color:var(--mut)}
+#sugg .sp em{font-style:normal;font-size:12px;font-weight:600;color:var(--ink);max-width:66px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sugg .sp small{margin-top:-4px;font-size:10.5px;color:var(--dim)}
+#sugg .sp .x{position:absolute;top:-4px;right:-4px;width:20px;height:20px;border-radius:50%;background:#3a3c43;color:#fff;display:none;place-items:center;font-size:12px;font-weight:700}
+#sugg.editing .sp .x{display:grid}
+#sugg.editing .sp i{animation:wob .28s ease-in-out infinite alternate}
+@keyframes wob{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
+#sugg .sec{display:flex;align-items:center;justify-content:space-between;margin:2px 12px 4px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+#sugg .sec .link{font-size:12.5px;letter-spacing:0;text-transform:none;font-weight:600;padding:0;width:auto;display:inline;color:var(--acc)}
+#sugg .namebox{display:flex;gap:8px;padding:4px 6px 8px}
+#sugg .namebox input{flex:1;min-width:0;height:44px;border-radius:12px;border:0;background:var(--fill2);color:var(--ink);padding:0 12px;font-size:16px;outline:none}
+#sugg .namebox button{width:auto;height:44px;padding:0 16px;justify-content:center;background:var(--acc);color:#fff;font-weight:700}
+#sugg .presets{display:flex;flex-wrap:wrap;gap:6px;padding:0 6px 8px}
+#sugg .presets button{width:auto;padding:7px 12px;border-radius:999px;background:var(--fill2);color:var(--ink);font-size:13px;font-weight:600}
+#search.picking{box-shadow:0 0 0 2px var(--acc)}
 #sugg .ai b{color:var(--ink)}
 
 /* ---------- bottom sheets ---------- */
@@ -498,7 +523,9 @@ body.loading #status{display:flex}
 .rtop h2{font-size:20px;font-weight:700}
 .rtop p{margin:2px 0 0;color:var(--mut);font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .rtop p b{color:var(--gold);font-weight:600}
-.rtop .ibtn{background:var(--fill2);width:38px;height:38px;border-radius:50%}
+.rtop .ibtn{background:var(--fill2);width:38px;height:38px;border-radius:50%;flex:none}
+.rtop{gap:6px}
+@media(max-width:380px){.rtop .ibtn{width:34px;height:34px}}
 #results .cta{margin-top:0;height:48px}
 #results .rbtns{margin-top:12px}
 #results .vbtn{height:48px}
@@ -548,7 +575,10 @@ body.loading #status{display:flex}
 #rec button{height:34px;padding:0 14px;border-radius:999px;background:var(--fill2);font-weight:600}
 body.recording #rec{display:flex}
 body.recording #results,body.recording #top{opacity:0!important;pointer-events:none!important}
-#vid{display:block;width:100%;max-height:52vh;border-radius:16px;background:#000;object-fit:contain}
+#vid,#mImg{display:block;width:100%;max-height:52vh;border-radius:16px;background:#000;object-fit:contain}
+#ready.img #vid,#ready:not(.img) #mImg{display:none}
+#ready #vSave{display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+#ready .two{grid-template-columns:1fr 1fr}
 body.video #ready{transform:none;opacity:1;pointer-events:auto}
 body.video #results,body.video #top{opacity:0!important;pointer-events:none!important}
 
@@ -721,7 +751,7 @@ body.adding #results,body.adding #top{opacity:0!important;pointer-events:none!im
   <div class="grab" aria-hidden="true"></div>
   <div class="rtop">
    <div class="sum"><h2 id="rTitle"></h2><p id="rSub"></p></div>
-   <button class="ibtn" id="share" aria-label="Share"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+   <button class="ibtn" id="imgBtn" aria-label="Save the day as a picture" title="Picture of your day"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="8.5" cy="9.5" r="1.8" fill="currentColor"/><path d="M4 18l5.5-5.5 4 4 2.5-2.5L21 19" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button><button class="ibtn" id="vidQuick" aria-label="Make a 3D video of your day" title="3D video of your day"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="13.5" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 10.2l5.5-3.2v10l-5.5-3.2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7.5 9.5v5l4-2.5z" fill="currentColor"/></svg></button><button class="ibtn" id="share" aria-label="Share"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7 8l5-5 5 5M5 13v6a2 2 0 002 2h10a2 2 0 002-2v-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
    <button class="ibtn" id="moreBtn" aria-label="More"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.9" fill="currentColor"/><circle cx="12" cy="12" r="1.9" fill="currentColor"/><circle cx="19" cy="12" r="1.9" fill="currentColor"/></svg></button>
   </div>
   <div class="tripbar hidden" id="tripBar">
@@ -780,9 +810,12 @@ body.adding #results,body.adding #top{opacity:0!important;pointer-events:none!im
 <div id="rec" class="glass" role="status"><i></i><span id="recTxt">Recording your tour</span><button id="recStop">Stop</button></div>
 <section id="ready" class="sheet glass" aria-label="Your video" style="z-index:9">
  <div class="grab" aria-hidden="true"></div>
- <h3 style="font-size:18px;font-weight:700;margin:2px 2px 12px">Your 3D video is ready</h3>
+ <h3 id="mTitle" style="font-size:18px;font-weight:700;margin:2px 2px 12px">Your 3D video is ready</h3>
  <video id="vid" playsinline muted loop autoplay></video>
- <div class="two"><button class="ghost" id="vDone">Done</button><button class="ghost" id="vSave">Save</button><button class="primary" id="vShare">Share</button></div>
+ <img id="mImg" alt="Your day as a story image">
+ <button class="cta" id="vSave" style="margin-top:12px"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg> Save to Photos</button>
+ <div class="two" style="margin-top:8px"><button class="ghost" id="vDone">Done</button><button class="ghost" id="vShare">Share with link</button></div>
+ <p class="note" id="mNote" style="margin:10px 2px 0;text-align:center"></p>
 </section>
 <div id="menu" class="glass menu" role="menu">
  <button data-m="fly"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>Preview in 3D</button>
@@ -977,10 +1010,11 @@ async function api(path) {
   return j;
 }
 async function geocode(q) {
-  try { return (await api('/api/geo?q=' + encodeURIComponent(q))).results; }
+  const n = S.place || HERE || HOME, near = n ? `&near=${(+n.lat).toFixed(2)},${(+n.lon).toFixed(2)}` : '';
+  try { return (await api('/api/geo?q=' + encodeURIComponent(q) + near)).results; }
   catch (e) {
     if (e.user) throw e;
-    const r = await fetch(`https://photon.komoot.io/api/?limit=6&lang=en&q=${encodeURIComponent(q)}`);
+    const r = await fetch(`https://photon.komoot.io/api/?limit=6&lang=en&q=${encodeURIComponent(q)}${n ? `&lat=${n.lat}&lon=${n.lon}` : ''}`);
     return ((await r.json()).features || []).map(f => { const a = f.properties || {}; const name = a.name || a.city || a.district || ''; return { name: [name, a.state].filter(Boolean).join(', '), full: [a.city !== name && a.city, a.state, a.country].filter(Boolean).join(', '), lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0] }; });
   }
 }
@@ -1142,6 +1176,7 @@ function fitCircle(dur = 900, opt = {}) {
   try { map.fitBounds([[p.lon - dLon, p.lat - dLat], [p.lon + dLon, p.lat + dLat]], { padding: { top, bottom, left, right: 28 }, pitch: opt.pitch ?? 20, bearing: 0, duration: reduce ? 0 : dur, essential: true }); } catch {}
 }
 function onPlace(place, label) {
+  addRecent(place); endPick();
   S.place = { ...place, label: label ?? place.name };
   $('#q').value = ''; $('#q').blur(); $('#sugg').classList.add('hidden'); err('');
   spinning = false; map.stop(); proj(false); clearHomePins(); setHome(S.place); F.sunset = !!S.sunMode; S.askSun = !S.sunMode && !S.justExplore; S.sunMode = S.justExplore = false; S.sunAnswered = false; loadLight().then(() => step === 'time' && showStep('time')); showStep('time'); gemMk?.remove(); sunMk?.remove(); sunMk = null; map.getSource('sun')?.setData(E);
@@ -1152,6 +1187,60 @@ function onPlace(place, label) {
 }
 $('#changePlace').onclick = () => { setState('home'); $('#q').focus(); };
 
+/* ---------------- saved places (Home, Work, your own) and recent searches ---------------- */
+const SP_IC = {
+  home: '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9a1 1 0 01-1 1h-4v-6h-6v6H5a1 1 0 01-1-1z" fill="currentColor"/></svg>',
+  work: '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6V5a2 2 0 012-2h2a2 2 0 012 2v1h4a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2zm2 0h2V5h-2z" fill="currentColor"/></svg>',
+  star: '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.8 6.6 19.7l1.1-6.1L3.2 9.4l6.1-.8z" fill="currentColor"/></svg>',
+  add: '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  clock: '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  here: '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l7.5 18-7.5-4-7.5 4z" fill="currentColor" transform="rotate(45 12 12)"/></svg>'
+};
+const ls = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } }, lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+const placesList = () => { const l = ls('wander-places', []); for (const id of ['work', 'home']) if (!l.some(p => p.id === id)) l.unshift({ id, label: id === 'home' ? 'Home' : 'Work', icon: id }); return l.sort((a, b) => (a.id === 'home' ? -2 : a.id === 'work' ? -1 : 0) - (b.id === 'home' ? -2 : b.id === 'work' ? -1 : 0)); };
+const recentList = () => ls('wander-recent', []);
+function addRecent(p) {
+  if (!isFinite(p?.lat) || p.here || /^your location/i.test(p.name || '')) return;
+  const k = p => `${(+p.lat).toFixed(3)},${(+p.lon).toFixed(3)}`, l = recentList().filter(x => k(x) !== k(p) && x.name !== p.name);
+  l.unshift({ name: p.name, full: p.full || '', lat: p.lat, lon: p.lon }); lsSet('wander-recent', l.slice(0, 12));
+}
+let spPick = null;   // { id, label, icon }: the next place you choose is saved under this name
+function startPick(sp) {
+  spPick = sp; $('#search').classList.add('picking'); $('#q').value = ''; $('#q').placeholder = `Search the address for ${sp.label}`;
+  $('#sugg').innerHTML = `<button data-k="pickhere">${SP_IC.here}<span><b>Use my current location</b><small>Save where you are now as ${esc(sp.label)}</small></span></button><button data-k="pickcancel"><span><b>Cancel</b></span></button>`;
+  $('#sugg').classList.remove('hidden'); $('#q').focus();
+}
+function endPick() { if (!spPick) return; spPick = null; $('#search').classList.remove('picking'); $('#q').placeholder = HINTS[0]; }
+function savePlace(sp, p) {
+  const l = ls('wander-places', []).filter(x => x.id !== sp.id);
+  l.push({ id: sp.id, label: sp.label, icon: sp.icon, name: p.name, full: p.full || '', lat: p.lat, lon: p.lon }); lsSet('wander-places', l);
+  endPick(); toast(`${sp.label} saved`); $('#q').value = ''; homeSugg();
+}
+function removePlace(id) { const l = ls('wander-places', []), was = l.find(x => x.id === id); lsSet('wander-places', l.filter(x => x.id !== id)); homeSugg(); if (was) toast(`${was.label} removed`, () => { lsSet('wander-places', ls('wander-places', []).concat(was)); homeSugg(); }); }
+// what the search box shows before you type: your places, then recent searches
+function homeSugg() {
+  if (spPick) return;
+  const sp = placesList(), rec = recentList().slice(0, 6), box = $('#sugg');
+  const chips = sp.map(p => `<button class="sp ${p.icon}" data-sp="${esc(p.id)}" aria-label="${esc(p.label)}${p.lat != null ? ', ' + esc(p.name) : ', not set'}"><i>${SP_IC[p.icon] || SP_IC.star}${p.lat != null && !['home', 'work'].includes(p.id) || p.lat != null ? `<span class="x" data-rm="${esc(p.id)}" aria-label="Remove ${esc(p.label)}">×</span>` : ''}</i><em>${esc(p.label)}</em><small>${p.lat != null ? esc(String(p.name).split(',')[0]) : 'Add'}</small></button>`).join('')
+    + `<button class="sp add" data-sp="+" aria-label="Add a place"><i>${SP_IC.add}</i><em>Add</em><small>&nbsp;</small></button>`;
+  box.innerHTML = `<div class="sec"><span>Your places</span>${sp.some(p => p.lat != null) ? `<button class="link" data-k="edit">${box.classList.contains('editing') ? 'Done' : 'Edit'}</button>` : ''}</div><div class="sp-row">${chips}</div>`
+    + (rec.length ? `<div class="sec"><span>Recent</span><button class="link" data-k="clearrec">Clear</button></div>` + rec.map((p, i) => `<button data-k="r${i}">${SP_IC.clock}<span><b>${esc(String(p.name).split(',')[0])}</b><small>${esc(p.full || p.name)}</small></span></button>`).join('') : '');
+  box._res = rec; box._q = ''; sIdx = -1; box.classList.remove('hidden');
+}
+function nameSugg() {
+  $('#sugg').classList.remove('editing');
+  $('#sugg').innerHTML = `<div class="sec"><span>Name this place</span></div><div class="presets">${['Gym', 'School', 'Uni', 'Family', 'Partner', 'Mosque', 'Church'].map(t => `<button data-preset="${t}">${t}</button>`).join('')}</div><div class="namebox"><input id="spName" maxlength="20" placeholder="e.g. Mum’s place" enterkeyhint="next"><button data-k="namego">Next</button></div>`;
+  const go = v => { v = (v || '').trim(); if (v) startPick({ id: 'p' + Date.now().toString(36), label: v, icon: 'star' }); };
+  $('#sugg').querySelectorAll('[data-preset]').forEach(b => b.onclick = e => { e.stopPropagation(); go(b.dataset.preset); });
+  $('#sugg [data-k=namego]').onclick = e => { e.stopPropagation(); go($('#spName').value); };
+  $('#spName').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(e.target.value); } };
+  setTimeout(() => $('#spName')?.focus(), 50);
+}
+// typed text also matches your places and recents, which come first
+function mine(q) {
+  const t = q.toLowerCase(), hit = p => p.lat != null && (String(p.label || '').toLowerCase().startsWith(t) || String(p.name).toLowerCase().includes(t));
+  return placesList().filter(hit).map(p => ({ ...p, mine: p.icon })).concat(recentList().filter(hit).map(p => ({ ...p, mine: 'clock' }))).slice(0, 3);
+}
 /* ---------------- one search box: a place, or a description of the day ---------------- */
 const DESC = /\b(breakfast|brunch|lunch|dinner|supper|dessert|sunset|sunrise|food|eat|halal|vegan|vegetarian|coffee|chill|walk|hike|beach|swim|view|lookout|hours?|tonight|tomorrow|morning|afternoon|evening|kids|dog|cheap|free|hidden|quiet|date|photos?)\b/i;
 const looksLikeDay = q => q.split(/\s+/).length >= 3 || DESC.test(q);
@@ -1160,31 +1249,61 @@ function hl(text, q) { const i = text.toLowerCase().indexOf(q.toLowerCase()); re
 const PIN = '<svg width="16" height="16" viewBox="0 0 24 26" aria-hidden="true"><path d="M12 25s9-8.4 9-15A9 9 0 003 10c0 6.6 9 15 9 15z" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="10" r="3" fill="currentColor"/></svg>';
 const SPARK = '<svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.3 6.7L21 11l-6.7 2.3L12 20l-2.3-6.7L3 11l6.7-2.3z" fill="currentColor"/></svg>';
 function renderSugg(q, places) {
-  const items = [], day = looksLikeDay(q);
+  const items = [], day = !spPick && looksLikeDay(q);
   if (day) items.push(`<button data-k="day" class="ai">${SPARK}<span><b>Plan: “${esc(q)}”</b><small>Sets everything up from your description</small></span></button>`);
-  places.forEach((p, i) => items.push(`<button data-k="${i}">${PIN}<span>${hl(p.name, q)}<small>${esc(p.full)}</small></span></button>`));
-  $('#sugg').innerHTML = items.join(''); $('#sugg')._res = places; $('#sugg')._q = q; sIdx = -1;
+  const own = spPick ? [] : mine(q), seen = new Set(own.map(p => `${(+p.lat).toFixed(3)},${(+p.lon).toFixed(3)}`));
+  places = own.concat(places.filter(p => !seen.has(`${(+p.lat).toFixed(3)},${(+p.lon).toFixed(3)}`)));
+  if (spPick) items.length = 0;
+  places.forEach((p, i) => items.push(`<button data-k="${i}">${p.mine ? (p.mine === 'clock' ? SP_IC.clock : `<span class="mi">${SP_IC[p.mine] || SP_IC.star}</span>`) : PIN}<span>${p.label ? `<b>${esc(p.label)}</b>` : hl(String(p.name), q)}<small>${esc(p.label ? p.name : p.full)}</small></span></button>`));
+  $('#sugg').classList.remove('editing'); $('#sugg').innerHTML = items.join(''); $('#sugg')._res = places; $('#sugg')._q = q; sIdx = -1;
   $('#sugg').classList.toggle('hidden', !items.length);
 }
 $('#q').addEventListener('input', () => {
   clearTimeout(sT); const q = $('#q').value.trim();
+  if (!q) return spPick ? startPick(spPick) : homeSugg();
   if (q.length < 2) return $('#sugg').classList.add('hidden');
   renderSugg(q, $('#sugg')._q && q.startsWith($('#sugg')._q) ? ($('#sugg')._res || []) : []);
   sT = setTimeout(async () => { try { const res = await geocode(q); if ($('#q').value.trim() === q) renderSugg(q, res.slice(0, 5)); } catch {} }, 220);
 });
-function pickSugg(k) { if (k === 'day') return describe($('#sugg')._q); const p = $('#sugg')._res?.[+k]; if (p) onPlace(p); }
-$('#sugg').onclick = e => { const b = e.target.closest('button'); if (b) pickSugg(b.dataset.k); };
+function pickSugg(k) {
+  if (k === 'day') return describe($('#sugg')._q);
+  const p = $('#sugg')._res?.[+String(k).replace('r', '')]; if (!p) return;
+  if (spPick) return savePlace(spPick, p);
+  onPlace(p.label ? { name: p.name, full: p.full, lat: p.lat, lon: p.lon } : p, p.label ? `${p.label} · ${String(p.name).split(',')[0]}` : undefined);
+}
+$('#sugg').onclick = e => {
+  const box = $('#sugg'), rm = e.target.closest('[data-rm]');
+  if (rm && box.classList.contains('editing')) { e.stopPropagation(); return removePlace(rm.dataset.rm); }
+  const sp = e.target.closest('[data-sp]');
+  if (sp) {
+    e.stopPropagation(); if (sp.dataset.sp === '+') return nameSugg();
+    const p = placesList().find(x => x.id === sp.dataset.sp); if (!p) return;
+    if (p.lat == null || box.classList.contains('editing')) { box.classList.remove('editing'); return startPick(p); }
+    return onPlace({ name: p.name, full: p.full, lat: p.lat, lon: p.lon }, `${p.label} · ${String(p.name).split(',')[0]}`);
+  }
+  const b = e.target.closest('button'); if (!b || b.closest('.presets,.namebox')) return; const k = b.dataset.k;
+  if (k === 'edit') { e.stopPropagation(); box.classList.toggle('editing'); return homeSugg(); }
+  if (k === 'clearrec') { e.stopPropagation(); lsSet('wander-recent', []); return homeSugg(); }
+  if (k === 'pickcancel') { e.stopPropagation(); endPick(); return homeSugg(); }
+  if (k === 'pickhere') {
+    e.stopPropagation(); const sp2 = spPick; if (!navigator.geolocation) return toast('Location isn’t available here');
+    toast('Finding you…');
+    return navigator.geolocation.getCurrentPosition(async pos => { const { latitude: lat, longitude: lon } = pos.coords; const r = await reverse(lat, lon); savePlace(sp2, { ...r, lat, lon }); }, () => toast('Couldn’t get your location'), { enableHighAccuracy: true, timeout: 12000 });
+  }
+  if (k != null) pickSugg(k);
+};
+$('#q').addEventListener('focus', () => { if (!$('#q').value.trim()) spPick ? null : homeSugg(); });
 $('#q').addEventListener('keydown', async e => {
   const box = $('#sugg'), items = [...box.querySelectorAll('button')], open = !box.classList.contains('hidden') && items.length;
   if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && open) { e.preventDefault(); sIdx = (sIdx + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; items.forEach((b, i) => b.classList.toggle('act', i === sIdx)); }
   else if (e.key === 'Enter') {
     e.preventDefault(); const q = $('#q').value.trim(); if (!q) return;
     if (open) return pickSugg(items[Math.max(0, sIdx)].dataset.k);
-    if (looksLikeDay(q)) return describe(q);
-    try { const res = await geocode(q); res.length ? onPlace(res[0]) : toast(`Couldn’t find “${q}”`); } catch { toast('Search isn’t responding. Try again.'); }
+    if (!spPick && looksLikeDay(q)) return describe(q);
+    try { const res = await geocode(q); res.length ? (spPick ? savePlace(spPick, res[0]) : onPlace(res[0])) : toast(`Couldn’t find “${q}”`); } catch { toast('Search isn’t responding. Try again.'); }
   } else if (e.key === 'Escape') box.classList.add('hidden');
 });
-document.addEventListener('click', e => { if (!e.target.closest('#search,#sugg')) $('#sugg').classList.add('hidden'); });
+document.addEventListener('click', e => { if (e.target.isConnected && !e.target.closest('#search,#sugg')) { $('#sugg').classList.add('hidden'); $('#sugg').classList.remove('editing'); if (spPick) endPick(); } });
 // describe your day -> filters (and a place, if one is mentioned)
 const WHEN_WORDS = [[/\bbreakfast\b/i, '08:00', 660, 'breakfast'], [/\bbrunch\b/i, '10:00', 780, 'brunch'], [/\blunch\b/i, '12:00', 870, 'lunch'], [/\b(dinner|supper)\b/i, '18:30', 1290, 'dinner'],
   [/\bsunrise\b/i, '05:45', 420, 'sunrise'], [/\bmorning\b/i, '09:00', 690, 'the morning'], [/\bafternoon\b/i, '14:00', 1020, 'the afternoon'], [/\b(evening|tonight)\b/i, '18:00', 1320, 'the evening']];
@@ -1366,10 +1485,11 @@ function badgeDot(el, d) { el.addEventListener('click', e => { e.stopPropagation
 let homeMks = [];
 function clearHomePins() { homeMks.forEach(m => m.remove()); homeMks = []; }
 function homePins() {
-  clearHomePins(); if (!HOME) return;
+  clearHomePins();
   const dot = (cls, title) => Object.assign(document.createElement('div'), { className: 'hpin ' + cls, title });
-  doneList().filter(d => km(d, HOME) < 25).slice(0, 60).forEach(d => homeMks.push(new maplibregl.Marker({ element: badgeDot(dot('done', d.name), d) }).setLngLat([d.lon, d.lat]).addTo(map)));
-  FEED.slice(0, 20).forEach(g => homeMks.push(new maplibregl.Marker({ element: dot('gem', g.name) }).setLngLat([g.lon, g.lat]).addTo(map)));
+  // every place you've been, wherever it is (Adelaide stays on the map while you're in Sydney)
+  doneList().slice(0, 500).forEach(d => homeMks.push(new maplibregl.Marker({ element: badgeDot(dot('done', d.name), d) }).setLngLat([d.lon, d.lat]).addTo(map)));
+  if (HOME) FEED.slice(0, 20).forEach(g => homeMks.push(new maplibregl.Marker({ element: dot('gem', g.name) }).setLngLat([g.lon, g.lat]).addTo(map)));
 }
 function showHome(first = false) {
   loadLight(); loadGemFeed().then(homePins); homePins();
@@ -1700,7 +1820,7 @@ $('#reelBtn').onclick = async () => {
   drawFog(false); recCancel = false; document.body.classList.add('recording'); $('#recTxt').textContent = 'Making your reel';
   try {
     video = await recordTour(map, { ...plan, title: `Your ${month}` }, { photo: async x => (await photoFor(x))?.url, fmtT: t => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }), cancelled: () => recCancel, onProgress: f => $('#recTxt').textContent = `Making your reel · ${Math.round(f * 100)}%` });
-    $('#vid').src = URL.createObjectURL(video.blob); $('#vid').play().catch(() => {}); document.body.classList.add('video');
+    $('#vid').src = URL.createObjectURL(video.blob); $('#vid').play().catch(() => {}); showMedia('video');
   } catch (e) { if (e.message !== 'cancelled') toast('This browser can’t record video'); }
   document.body.classList.remove('recording'); drawFog(document.body.classList.contains('explored'));
 };
@@ -2304,35 +2424,67 @@ async function makeVideo() {
   try {
     video = await recordTour(map, planObj(), { fmtT, photo: async x => (await photoFor(x))?.url, cancelled: () => recCancel, onProgress: f => $('#recTxt').textContent = `Recording your tour · ${Math.round(f * 100)}%` });
     $('#vid').src = URL.createObjectURL(video.blob); $('#vid').play().catch(() => {});
-    document.body.classList.add('video');
+    showMedia('video');
   } catch (e) { if (e.message !== 'cancelled') toast('This browser can’t record video. Try the story image.'); }
   document.body.classList.remove('recording'); frame();
 }
 $('#recStop').onclick = () => { recCancel = true; };
-const videoFile = () => new File([video.blob], `wander-${S.place.name.split(',')[0].toLowerCase().replace(/[^a-z0-9]+/g, '-')}.${video.ext}`, { type: video.mime });
+const slug = () => String(S.place?.name || (video?.reel ? 'my-month' : 'day')).split(',')[0].toLowerCase().replace(/[^a-z0-9]+/g, '-');
+const videoFile = () => new File([video.blob], `wander-${slug()}.${video.ext}`, { type: video.mime });
+// the sheet shows either the story image or the video; `video` holds whichever is open
+function showMedia(kind, blob) {
+  const r = $('#ready'); r.classList.toggle('img', kind === 'image');
+  $('#mTitle').textContent = kind === 'image' ? 'Your day as a picture' : 'Your 3D video is ready';
+  $('#mNote').textContent = /iP(hone|ad|od)/.test(navigator.userAgent) ? `Tap Save to Photos, then “Save ${kind === 'image' ? 'Image' : 'Video'}”` : '';
+  if (kind === 'image') { $('#mImg').src = URL.createObjectURL(blob); $('#vid').pause(); }
+  document.body.classList.add('video');
+}
 $('#vShare').onclick = async () => {
   if (!video) return;
   const file = videoFile();
   try {
-    if (navigator.canShare?.({ files: [file] })) return await navigator.share({ files: [file], title: `A day in ${S.place.name.split(',')[0]}` });
+    const t = S.place ? `A day in ${S.place.name.split(',')[0]}` : 'My month on Wander', link = S.spots.length ? planUrl() : location.origin;
+    if (navigator.canShare?.({ files: [file] })) return await navigator.share({ files: [file], title: t, text: `${t}: ${link}` });
     $('#vSave').click();
   } catch (e) { if (e?.name !== 'AbortError') $('#vSave').click(); }
 };
-$('#vSave').onclick = () => {
+$('#vSave').onclick = async () => {
   if (!video) return;
-  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(video.blob), download: videoFile().name }); document.body.append(a); a.click(); a.remove();
-  toast(video.ext === 'mp4' ? 'Saving the video' : 'Saved as WebM. Some apps need MP4.');
+  const file = videoFile();
+  // on phones the share sheet is the only way into Photos: with nothing but the file attached, “Save Image/Video” is offered first
+  if (navigator.canShare?.({ files: [file] }) && /Android|iP(hone|ad|od)/.test(navigator.userAgent)) { try { return await navigator.share({ files: [file] }); } catch (e) { if (e?.name === 'AbortError') return; } }
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(video.blob), download: file.name }); document.body.append(a); a.click(); a.remove();
+  toast(video.ext === 'webm' ? 'Saved as WebM. Some apps need MP4.' : 'Saved');
 };
-$('#vDone').onclick = () => { document.body.classList.remove('video'); $('#vid').pause(); };
+$('#vDone').onclick = () => { document.body.classList.remove('video'); $('#vid').pause(); $('#ready').classList.remove('img'); };
+$('#imgBtn').onclick = () => shareImage();
+$('#vidQuick').onclick = () => videoSupported() ? makeVideo() : toast('This browser can’t record video. Try the picture instead.');
+// a real map for the story image: the same style as the app, rendered off screen around the day's stops,
+// with every stop's position on it, so the route and pins can be drawn on top
+async function mapShot(plan, W0 = 960, H0 = 660) {
+  const box = document.createElement('div'); Object.assign(box.style, { position: 'fixed', left: '-12000px', top: '0', width: W0 / 2 + 'px', height: H0 / 2 + 'px', pointerEvents: 'none' }); document.body.append(box);
+  let m;
+  try {
+    const st = map.getStyle(), keep = Object.fromEntries(Object.entries(st.sources).filter(([, v]) => v.type !== 'geojson'));
+    const style = { ...st, sources: keep, layers: st.layers.filter(l => !l.source || keep[l.source]), projection: { type: 'mercator' } }; delete style.terrain;
+    m = new maplibregl.Map({ container: box, style, interactive: false, attributionControl: false, pixelRatio: 2, fadeDuration: 0, preserveDrawingBuffer: true, canvasContextAttributes: { antialias: true, preserveDrawingBuffer: true } });
+    const pts = [plan.place, ...plan.spots], b = pts.reduce((bb, p) => bb.extend([p.lon, p.lat]), new maplibregl.LngLatBounds([plan.place.lon, plan.place.lat], [plan.place.lon, plan.place.lat]));
+    await new Promise((res, rej) => { m.once('load', res); setTimeout(() => rej(new Error('slow')), 8000); });
+    m.fitBounds(b, { padding: { top: 46, bottom: 46, left: 40, right: 40 }, duration: 0, maxZoom: 15 });
+    await new Promise(res => { m.once('idle', res); setTimeout(res, 7000); });
+    const src = m.getCanvas(), c = document.createElement('canvas'); c.width = src.width; c.height = src.height; c.getContext('2d').drawImage(src, 0, 0);
+    const k = src.width / (W0 / 2);
+    return { img: c, pos: pts.map(p => { const q = m.project([p.lon, p.lat]); return [q.x * k, q.y * k]; }) };
+  } catch { return null; }
+  finally { try { m?.remove(); } catch {} box.remove(); }
+}
 async function shareImage() {
   if (!S.spots.length) return;
   const url = planUrl(), title = `A day in ${S.place.name.split(',')[0]}`;
   try {
-    const blob = await storyImage(planObj(), { done: S.trip?.done || S.spots.filter(x => S.doneHere.has(placeKey(x))).map(x => x.id), photo: async x => (await photoFor(x))?.url }), file = new File([blob], 'wander-day.png', { type: 'image/png' });
-    if (navigator.canShare?.({ files: [file] })) return await navigator.share({ files: [file], title, text: `${title}: ${url}` });
-    if (navigator.share) return await navigator.share({ title, url });
-    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'wander-day.png' }); a.click();
-    await navigator.clipboard?.writeText(url); toast('Image saved and link copied');
+    toast('Drawing your picture…');
+    const blob = await storyImage(planObj(), { mapShot: (w, h) => mapShot(planObj(), w, h), done: S.trip?.done || S.spots.filter(x => S.doneHere.has(placeKey(x))).map(x => x.id), photo: async x => (await photoFor(x))?.url }), file = new File([blob], 'wander-day.png', { type: 'image/png' });
+    video = { blob, ext: 'png', mime: 'image/png' }; return showMedia('image', blob);
   } catch (e) { if (e?.name !== 'AbortError') { try { await navigator.clipboard.writeText(url); toast('Link copied'); } catch { toast('Couldn’t share from this browser'); } } }
 };
 const savedList = () => { try { return JSON.parse(localStorage.getItem('wander-saved') || '[]'); } catch { return []; } };

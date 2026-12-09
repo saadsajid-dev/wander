@@ -38,7 +38,8 @@ function blob(g, x, y, r, rgb, a) { const gr = g.createRadialGradient(x, y, 0, x
  * plan: { place, spots, t0, sunset, wx }
  * opts: { done: ids stamped on this trip, photo: async stop => url }
  */
-export async function storyImage(plan, { done = [], photo = null } = {}) {
+// mapShot(w, h): an optional async renderer of the real map at exactly the card's size → { img, pos }
+export async function storyImage(plan, { done = [], photo = null, mapShot = null } = {}) {
   await fontsReady();
   const spots = plan.spots || [], doneSet = new Set(done);
   const stamped = spots.filter(s => doneSet.has(s.id));
@@ -46,12 +47,15 @@ export async function storyImage(plan, { done = [], photo = null } = {}) {
   let photos = new Map();
   if (photo) await Promise.all(spots.slice(0, 8).map(async s => { try { const im = await loadImg(await photo(s)); if (im) photos.set(s.id, im); } catch {} }));
   // a canvas that picked up a photo without CORS can't be saved, so then draw a fresh one without photos
-  const draw = withPhotos => { const c = document.createElement('canvas'); c.width = W; c.height = H; paint(c.getContext('2d'), plan, spots, stamped, withPhotos ? photos : new Map()); return c; };
+  // a dry run finds the map card's size, so the real map can be rendered to fit it exactly
+  let shot = null;
+  if (mapShot) { const t = document.createElement('canvas'); t.width = W; t.height = H; const box = paint(t.getContext('2d'), plan, spots, stamped, new Map(), null); try { shot = await mapShot(box.w, box.h); } catch {} }
+  const draw = withPhotos => { const c = document.createElement('canvas'); c.width = W; c.height = H; paint(c.getContext('2d'), plan, spots, stamped, withPhotos ? photos : new Map(), shot); return c; };
   const blobOf = c => new Promise((res, rej) => { try { c.toBlob(b => b ? res(b) : rej(new Error('blob')), 'image/png'); } catch (e) { rej(e); } });
   try { return await blobOf(draw(true)); } catch { return await blobOf(draw(false)); }
 }
 
-function paint(g, plan, spots, stamped, photos) {
+function paint(g, plan, spots, stamped, photos, shot) {
   g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   // ---- background: night sky with aurora light and a few stars
   g.fillStyle = '#0a0b0e'; g.fillRect(0, 0, W, H);
@@ -84,17 +88,28 @@ function paint(g, plan, spots, stamped, photos) {
   // ---- the map card
   const box = { x: 60, y: mapY, w: W - 120, h: mapH };
   glass(g, box.x, box.y, box.w, box.h, 52, 'rgba(18,20,26,.72)');
-  const pts = [plan.place, ...spots], k = Math.cos(plan.place.lat * Math.PI / 180);
-  const xs = pts.map(p => p.lon * k), ys = pts.map(p => p.lat);
-  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
-  const pad = 100, sc = Math.min((box.w - pad * 2) / Math.max(maxX - minX, 1e-4), (box.h - pad * 2) / Math.max(maxY - minY, 1e-4));
-  const ox = box.x + (box.w - (maxX - minX) * sc) / 2, oy = box.y + (box.h - (maxY - minY) * sc) / 2;
-  const P = p => [ox + (p.lon * k - minX) * sc, oy + (maxY - p.lat) * sc];
+  const pts = [plan.place, ...spots];
+  let P;
   g.save(); rr(g, box.x, box.y, box.w, box.h, 52); g.clip();
-  // dot grid and a soft radar sweep
-  for (let gx = box.x + 30; gx < box.x + box.w; gx += 44) for (let gy = box.y + 30; gy < box.y + box.h; gy += 44) { g.fillStyle = 'rgba(255,255,255,.07)'; g.fillRect(gx, gy, 2, 2); }
+  if (shot) {
+    // the real map, same style as the app, cropped to fill the card
+    const iw = shot.img.width, ih = shot.img.height, sc = Math.max(box.w / iw, box.h / ih), ox = box.x + (box.w - iw * sc) / 2, oy = box.y + (box.h - ih * sc) / 2;
+    g.drawImage(shot.img, ox, oy, iw * sc, ih * sc);
+    const shade = g.createLinearGradient(0, box.y, 0, box.y + box.h); shade.addColorStop(0, 'rgba(10,11,14,.35)'); shade.addColorStop(.25, 'rgba(10,11,14,0)'); shade.addColorStop(.8, 'rgba(10,11,14,0)'); shade.addColorStop(1, 'rgba(10,11,14,.4)');
+    g.fillStyle = shade; g.fillRect(box.x, box.y, box.w, box.h);
+    P = p => { const q = shot.pos[pts.indexOf(p)] || [0, 0]; return [ox + q[0] * sc, oy + q[1] * sc]; };
+  } else {
+    const k = Math.cos(plan.place.lat * Math.PI / 180), xs = pts.map(p => p.lon * k), ys = pts.map(p => p.lat);
+    const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+    const pad = 100, sc = Math.min((box.w - pad * 2) / Math.max(maxX - minX, 1e-4), (box.h - pad * 2) / Math.max(maxY - minY, 1e-4));
+    const ox = box.x + (box.w - (maxX - minX) * sc) / 2, oy = box.y + (box.h - (maxY - minY) * sc) / 2;
+    P = p => [ox + (p.lon * k - minX) * sc, oy + (maxY - p.lat) * sc];
+    // dot grid and soft rings when there's no map
+    for (let gx = box.x + 30; gx < box.x + box.w; gx += 44) for (let gy = box.y + 30; gy < box.y + box.h; gy += 44) { g.fillStyle = 'rgba(255,255,255,.07)'; g.fillRect(gx, gy, 2, 2); }
+    const [rx, ry] = P(plan.place);
+    [180, 320, 460].forEach((r, i) => { g.strokeStyle = `rgba(255,255,255,${.06 - i * .015})`; g.lineWidth = 2; g.beginPath(); g.arc(rx, ry, r, 0, 7); g.stroke(); });
+  }
   const [cx0, cy0] = P(plan.place);
-  [180, 320, 460].forEach((r, i) => { g.strokeStyle = `rgba(255,255,255,${.06 - i * .015})`; g.lineWidth = 2; g.beginPath(); g.arc(cx0, cy0, r, 0, 7); g.stroke(); });
   // route: wide glow, then a bright gradient line
   g.lineCap = 'round'; g.lineJoin = 'round';
   const path = () => { g.beginPath(); pts.forEach((p, i) => { const [px, py] = P(p); if (!i) return g.moveTo(px, py); const [qx, qy] = P(pts[i - 1]); const mx = (qx + px) / 2 - (py - qy) * .18, my = (qy + py) / 2 + (px - qx) * .18; g.quadraticCurveTo(mx, my, px, py); }); };
@@ -114,6 +129,8 @@ function paint(g, plan, spots, stamped, photos) {
     g.textAlign = 'left'; g.textBaseline = 'alphabetic';
   });
 
+  if (shot) { g.strokeStyle = 'rgba(255,255,255,.16)'; g.lineWidth = 2; rr(g, box.x, box.y, box.w, box.h, 52); g.stroke(); }
+  if (shot) { g.save(); g.font = `500 18px ${SANS}`; g.textAlign = 'right'; g.fillStyle = 'rgba(255,255,255,.5)'; g.fillText('© OpenFreeMap © OpenMapTiles © OpenStreetMap', box.x + box.w - 30, box.y + box.h - 22); g.restore(); }
   // ---- timeline
   const nodeX = 112, textX = 172, thumb = tall ? 96 : 72, thumbX = W - 80 - thumb;
   if (show > 1) { const tg = g.createLinearGradient(0, tlY, 0, tlY + rowH * (show - 1)); tg.addColorStop(0, 'rgba(255,106,61,.7)'); tg.addColorStop(1, 'rgba(255,197,61,.35)'); g.strokeStyle = tg; g.lineWidth = 3; g.beginPath(); g.moveTo(nodeX, tlY + 30); g.lineTo(nodeX, tlY + rowH * (show - 1) + 30); g.stroke(); }
@@ -166,4 +183,5 @@ function paint(g, plan, spots, stamped, photos) {
   g.fillStyle = MUT; g.font = `500 26px ${SANS}`; g.fillText(fit(g, `on wander · ${location.host}`, fw - 132 - 120), 60 + 132, fy + 92);
   g.fillStyle = ACC; g.beginPath(); g.arc(60 + fw - 62, fy + 59, 34, 0, 7); g.fill();
   g.strokeStyle = '#fff'; g.lineWidth = 5; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); g.moveTo(60 + fw - 74, fy + 59); g.lineTo(60 + fw - 50, fy + 59); g.moveTo(60 + fw - 60, fy + 48); g.lineTo(60 + fw - 49, fy + 59); g.lineTo(60 + fw - 60, fy + 70); g.stroke();
+  return box;
 }
