@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b0c0e">
+<meta name="theme-color" content="#000000">
 <title>Wander — find somewhere worth going</title>
 <meta name="description" content="Type a place or describe your day. Wander finds lookouts, beaches, waterfalls, food and hidden gems nearby and plans them into a timed day out on a 3D map.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -186,6 +186,31 @@ body.results.rfloat #results{transform:translateY(calc(100% + 20px))!important;o
 .rf-acts>#startNav{flex:1;height:52px}
 .rf-acts>#tripBar{flex:1;margin:0}
 @media(min-width:900px){#rFloat{left:24px;right:auto;width:420px}}
+
+/* the status bar above the app is pure black: the top of every screen melts into it */
+#topfade{position:fixed;z-index:20;top:0;left:0;right:0;height:calc(34px + var(--safe-t));pointer-events:none;background:linear-gradient(#000 0,rgba(0,0,0,.72) 40%,rgba(0,0,0,0))}
+html,body{background:#000}
+
+.page{padding-top:0!important;background:linear-gradient(180deg,#000 0,#0a0b0f 90px,#0d0e13 60%,#0b0c10)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.page .shead{top:0!important;margin:0 -18px 6px!important;padding:12px 18px 12px!important;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transition:background .25s,box-shadow .25s}
+.page .shead.stuck{background:rgba(10,11,15,.82)!important;backdrop-filter:blur(18px) saturate(160%)!important;-webkit-backdrop-filter:blur(18px) saturate(160%)!important;box-shadow:0 1px 0 rgba(255,255,255,.06)}
+.page .shead .ibtn{background:rgba(255,255,255,.07)}
+.page>.qs{margin:0 0 16px}
+.gempty{grid-column:1/-1;text-align:center;padding:48px 18px 20px;color:var(--mut)}
+.gempty .gi{width:64px;height:64px;margin:0 auto 14px;border-radius:20px;display:grid;place-items:center;background:rgba(192,132,252,.14);color:#c084fc}
+.gempty b{display:block;color:var(--ink);font-family:var(--disp);font-size:20px;margin-bottom:6px}
+.gempty p{margin:0 auto 18px;max-width:300px;font-size:14px;line-height:1.45}
+.gempty .cta{display:inline-flex;width:auto;padding:0 22px}
+
+.wfoot{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px!important;margin-top:16px!important;font-size:inherit!important}
+.wfoot>span{display:none}
+.wfoot button.wt{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:72px;padding:11px 12px!important;border-radius:18px;text-align:left;text-decoration:none!important;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px rgba(255,255,255,.07);color:var(--ink)!important;transition:transform .15s,background .2s}
+.wfoot button.wt:active{transform:scale(.97)}
+.wfoot .wt i{display:flex;align-items:center;gap:6px;font-style:normal;font-size:11.5px;font-weight:600;color:var(--mut)}
+.wfoot .wt i svg{color:var(--acc)}
+.wfoot .wt b{font-size:15px;font-weight:700;line-height:1.2;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wfoot .wt.later b{color:var(--gold)}
+.wfoot .wt.on b{color:var(--acc)}
 /* ---------- sunset / sunrise spot picker ---------- */
 body.sun #sunSheet{transform:none;opacity:1;pointer-events:auto}
 #sunSheet .shead{display:flex;align-items:center;gap:10px;margin:2px 0 12px}
@@ -834,7 +859,7 @@ body.adding #results,body.adding #top{opacity:0!important;pointer-events:none!im
   <p class="qs" id="sunSub">Sunset is at —. We’ll end at a spot that faces it.</p>
   <div class="opts" id="sunOpts"><button class="opt" data-sun="1"><b>Yes, end at sunset</b><small id="sunWhen"></small></button><button class="opt" data-sun="0"><b>No thanks</b><small>Just the places</small></button></div>
  </div>
- <div class="wfoot"><button data-ed="where" id="sWhere"></button><span>·</span><button data-ed="when" id="sWhen"></button><span>·</span><button data-ed="more" id="sMore"></button></div>
+ <div class="wfoot"><button class="wt" data-ed="where" id="sWhere"></button><button class="wt" data-ed="when" id="sWhen"></button><button class="wt" data-ed="more" id="sMore"></button></div>
  <p id="err" role="alert"></p>
 </section>
 
@@ -941,6 +966,7 @@ body.adding #results,body.adding #top{opacity:0!important;pointer-events:none!im
  <button data-s="friends"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="9.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5M15 14.6c2.6-.3 4.8 1.2 5.4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Plan with friends<small>They vote ▲ on the stops they want</small></span></button>
  <button data-s="link"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Copy link<small>Opens this exact plan</small></span></button>
 </div>
+<div id="topfade" aria-hidden="true"></div>
 <button id="pmapBack" class="glass" aria-label="Back to your passport"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>List</button>
 <div id="rec" class="glass" role="status"><i></i><span id="recTxt">Recording your tour</span><button id="recStop">Stop</button></div>
 <section id="ready" class="pop glass" aria-label="Your video">
@@ -1176,10 +1202,11 @@ function startTime() {
 }
 function summarise() {
   const when = F.day ? `Tomorrow ${fmtT(startTime())}` : F.start ? `Start ${fmtT(startTime())}` : 'Now';
-  $('#sWhen').textContent = when; $('#sWhen').classList.toggle('later', when !== 'Now');
-  $('#sWhere').textContent = `${F.mode === 'drive' ? 'Drive' : 'Transit'} · ${F.r} km`;
+  const WI = { car: '<svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 16V11l2-5h10l2 5v5M5 16h14M5 16v2M19 16v2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>', bus: '<svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M5 11h14M8 21v-3M16 21v-3" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>', clock: '<svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>', sl: '<svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.2" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="10" cy="17" r="2.2" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>' };
+  $('#sWhen').innerHTML = `<i>${WI.clock}Starting</i><b>${esc(when)}</b>`; $('#sWhen').classList.toggle('later', when !== 'Now'); $('#sWhen').setAttribute('aria-label', `Starting: ${when}. Change`);
+  $('#sWhere').innerHTML = `<i>${F.mode === 'drive' ? WI.car : WI.bus}${F.mode === 'drive' ? 'Driving' : 'Transit'}</i><b>${F.r} km</b>`; $('#sWhere').setAttribute('aria-label', `${F.mode === 'drive' ? 'Driving' : 'Public transport'}, within ${F.r} km. Change`);
     const more = [F.gems && 'Hidden gems', ...F.access.map(a => AN[a])].filter(Boolean);
-  $('#sMore').textContent = F.access.length ? F.access.map(a => AN[a]).join(', ') : 'Filters';
+  const fl = [...(F.gems ? ['Hidden gems'] : []), ...F.access.map(a => AN[a])]; $('#sMore').innerHTML = `<i>${WI.sl}Filters</i><b>${fl.length ? (fl.length > 1 ? fl.length + ' on' : esc(fl[0] === 'Hidden gems' ? 'Gems' : fl[0])) : 'None'}</b>`; $('#sMore').classList.toggle('on', fl.length > 0); $('#sMore').setAttribute('aria-label', `Filters: ${fl.join(', ') || 'none'}. Change`);
 }
 // keep the editor controls in step with F
 function syncControls() {
@@ -1668,9 +1695,11 @@ $('#hTiles').onclick = e => {
 };
 function openGems() {
   setState('gems'); sunRay(null);
-  $('#gemGrid').innerHTML = FEED.map((g, i) => { const c = clip(g.link); return `<li class="card" data-i="${i}" style="--c:#c084fc"><div class="top"><span class="plat">${c?.p ? '▶ ' + c.p : 'Community'}</span><span class="tm">▲ ${g.votes}</span></div><b>${esc(g.name)}</b><small>${g.km < 1 ? Math.round(g.km * 1000) + ' m' : g.km.toFixed(1) + ' km'} away</small></li>`; }).join('');
+  $('#gemGrid').innerHTML = !FEED.length ? `<li class="gempty"><span class="gi"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true">${HI.gem}</svg></span><b>No gems pinned near you yet</b><p>Seen a great spot in a TikTok or Instagram clip? Pin it here so you and others can find it.</p><button class="cta" id="gemFirst">Pin a hidden gem</button></li>` : FEED.map((g, i) => { const c = clip(g.link); return `<li class="card" data-i="${i}" style="--c:#c084fc"><div class="top"><span class="plat">${c?.p ? '▶ ' + c.p : 'Community'}</span><span class="tm">▲ ${g.votes}</span></div><b>${esc(g.name)}</b><small>${g.km < 1 ? Math.round(g.km * 1000) + ' m' : g.km.toFixed(1) + ' km'} away</small></li>`; }).join('');
 }
-$('#gemGrid').onclick = e => { const c = e.target.closest('[data-i]'); if (c) openGem(FEED[+c.dataset.i]); };
+$('#gemGrid').onclick = e => { if (e.target.closest('#gemFirst')) return startAdd(); const c = e.target.closest('[data-i]'); if (c) openGem(FEED[+c.dataset.i]); };
+// page headers pick up a backdrop only once the page scrolls under them
+$$('.page').forEach(pg => pg.addEventListener('scroll', () => pg.querySelector('.shead')?.classList.toggle('stuck', pg.scrollTop > 4), { passive: true }));
 $('#gsClose').onclick = () => { setState('home'); showHome(); };
 setInterval(() => { if (document.body.classList.contains('home')) { if (LIGHT.t && LIGHT.t < Date.now()) loadLight(); else drawTonight(); } }, 60000);
 // on the home map: a line from where you are towards the setting (or rising) sun
