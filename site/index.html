@@ -841,6 +841,10 @@ body.typing #start{opacity:0!important;pointer-events:none!important;transition:
 /* search bar and list line up with the keyboard's own toolbar: 18px in from each edge */
 #search,#sugg{left:18px;right:18px}
 @media(min-width:900px){#search,#sugg{left:24px;right:auto;width:400px}}
+
+/* visited places wear their badge colour on the map, with a soft glow of the same colour instead of a white rim */
+.hpin.done,.dmk{width:11px;height:11px;border:0!important;background:var(--c,var(--ok))!important;box-shadow:0 0 0 2.5px color-mix(in srgb,var(--c,#34d399) 30%,transparent),0 0 12px 2px var(--c,#34d399),0 0 26px color-mix(in srgb,var(--c,#34d399) 45%,transparent)!important}
+.hpin.gem{border:0!important;box-shadow:0 0 0 2.5px rgba(192,132,252,.3),0 0 10px 1px #c084fc!important}
 </style>
 </head>
 <body class="home">
@@ -1106,6 +1110,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const S = { place: null, spots: [], pool: [], skipped: new Set(), sel: -1, mode: 'drive', r: 10, markers: [], startMk: null, handle: null, api: true, t0: null, budget: 240, sunset: null, wx: null, gemsOn: false, preset: null };
 
 /* ---------------- map ---------------- */
+const CATC = { scenic: '#ffc53d', nature: '#34d399', beaches: '#60a5fa', food: '#ff6a3d', culture: '#c084fc' };
 const STYLES = ['https://tiles.openfreemap.org/styles/dark', 'https://tiles.openfreemap.org/styles/positron', 'https://tiles.openfreemap.org/styles/liberty'];
 let styleIdx = 0, ready = false;
 const map = new maplibregl.Map({ container: 'map', style: STYLES[0], center: [134, -26], zoom: 1.7, pitch: 0, attributionControl: false, maxPitch: 75, preserveDrawingBuffer: true, canvasContextAttributes: { antialias: true, preserveDrawingBuffer: true } });
@@ -1180,7 +1185,7 @@ function addLayers() {
   map.addLayer({ id: 'scan-edge', type: 'line', source: 'scan', filter: ['==', ['geometry-type'], 'LineString'], layout: { 'line-cap': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': 2, 'line-opacity': .9 } });
   map.addLayer({ id: 'radius-line', type: 'line', source: 'radius', paint: { 'line-color': '#ff6a3d', 'line-width': 1.6, 'line-opacity': .85, 'line-dasharray': [2, 2.5] } });
   map.addSource('fog', { type: 'geojson', data: E });
-  map.addLayer({ id: 'fog', type: 'fill', source: 'fog', paint: { 'fill-color': '#05060a', 'fill-opacity': .62 } });
+  map.addLayer({ id: 'fog', type: 'fill', source: 'fog', paint: { 'fill-color': '#000000', 'fill-opacity': .28 } });
   map.addSource('sun', { type: 'geojson', data: E });
   map.addLayer({ id: 'sun-ray', type: 'line', source: 'sun', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#ffc53d', 'line-width': 3.5, 'line-opacity': .95, 'line-dasharray': DASH[0] } });
   map.addLayer({ id: 'route-glow', type: 'line', source: 'route', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#ff6a3d', 'line-width': 9, 'line-blur': 8, 'line-opacity': .3 } });
@@ -1907,7 +1912,7 @@ function homePins() {
   clearHomePins();
   const dot = (cls, title) => Object.assign(document.createElement('div'), { className: 'hpin ' + cls, title });
   // every place you've been, wherever it is (Adelaide stays on the map while you're in Sydney)
-  doneList().slice(0, 500).forEach(d => homeMks.push(new maplibregl.Marker({ element: badgeDot(dot('done', d.name), d) }).setLngLat([d.lon, d.lat]).addTo(map)));
+  doneList().slice(0, 500).forEach(d => homeMks.push(new maplibregl.Marker({ element: badgeDot(Object.assign(dot('done', d.name), { style: `--c:${CATC[d.cat] || '#34d399'}` }), d) }).setLngLat([d.lon, d.lat]).addTo(map)));
   if (HOME) FEED.slice(0, 20).forEach(g => homeMks.push(new maplibregl.Marker({ element: dot('gem', g.name) }).setLngLat([g.lon, g.lat]).addTo(map)));
 }
 function showHome(first = false) {
@@ -2215,7 +2220,7 @@ let doneMks = [];
 function openExplored() {
   S.exSel = -1; drawExplored(); setState('explored'); sunRay(null); drawFog(true); clearHomePins();
   doneMks.forEach(m => m.remove()); const list = doneList();
-  doneMks = list.map(d => new maplibregl.Marker({ element: badgeDot(Object.assign(document.createElement('div'), { className: 'dmk', title: d.name }), d) }).setLngLat([d.lon, d.lat]).addTo(map));
+  doneMks = list.map(d => new maplibregl.Marker({ element: badgeDot(Object.assign(document.createElement('div'), { className: 'dmk', title: d.name, style: `--c:${CATC[d.cat] || '#34d399'}` }), d) }).setLngLat([d.lon, d.lat]).addTo(map));
   if (list.length) { const b = new maplibregl.LngLatBounds(); list.forEach(d => b.extend([d.lon, d.lat])); clearPad(); try { map.fitBounds(b, { padding: innerWidth >= 900 ? { left: 460, top: 60, right: 60, bottom: 60 } : { top: 70, left: 40, right: 40, bottom: Math.min(innerHeight * .6, 460) }, maxZoom: 14, pitch: 30, duration: reduce ? 0 : 1200 }); } catch {} }
 }
 $('#exList').onclick = e => {
@@ -2641,7 +2646,6 @@ const KIC = {
   culture: '<path d="M4 9l8-5 8 5zM5 10h2v8H5zm4 0h2v8H9zm4 0h2v8h-2zm4 0h2v8h-2zM3 19h18v2H3z" fill="currentColor"/>',
 };
 const kic = (cat, sz = 64) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" aria-hidden="true">${KIC[cat] || KIC.scenic}</svg>`;
-const CATC = { scenic: '#ffc53d', nature: '#34d399', beaches: '#60a5fa', food: '#ff6a3d', culture: '#c084fc' };
 function render() {
   const sp = S.spots, end = sp.length ? sp[sp.length - 1].leave : null, w = S.wx;
   $('#rTitle').textContent = sp.length === 1 ? (S.endAtSunset ? 'Your sunset spot' : SUN.kind === 'sunrise' && S.stops === 1 && S.budget === 60 ? 'Your sunrise spot' : 'Your spot') : sp.length ? `${sp.length} stops` : S.nothingOpen ? 'Nothing open then' : 'Nothing found';
