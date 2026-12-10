@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f1013">
+<meta name="theme-color" content="#090a0c">
 <title>Wander — find somewhere worth going</title>
 <meta name="description" content="Type a place or describe your day. Wander finds lookouts, beaches, waterfalls, food and hidden gems nearby and plans them into a timed day out on a 3D map.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -191,10 +191,10 @@ body.results.rfloat #results{transform:translateY(calc(100% + 20px))!important;o
 
 /* one base colour, the map's own: iOS paints the status bar from it, so every screen's top melts into the bar with no seam */
 #topfade{display:none}
-#plan.full{background:#0f1013!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-html,body{background:#0f1013}
+#plan.full{background:#090a0c!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html,body{background:#090a0c}
 
-.page{padding-top:0!important;background:#0f1013!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.page{padding-top:0!important;background:#090a0c!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .page .shead{top:0!important;margin:0 -18px 6px!important;padding:calc(12px + var(--safe-t)) 18px 12px!important;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transition:background .25s,box-shadow .25s}
 .page .shead.stuck{background:rgba(15,16,19,.94)!important;backdrop-filter:blur(18px) saturate(160%)!important;-webkit-backdrop-filter:blur(18px) saturate(160%)!important;box-shadow:0 1px 0 rgba(255,255,255,.06)}
 .page .shead .ibtn{background:rgba(255,255,255,.07)}
@@ -664,7 +664,7 @@ body.explored #explored{transform:none;opacity:1;pointer-events:auto}
 /* editor (modal sheet) */
 #scrim{position:fixed;inset:0;z-index:7;background:rgba(0,0,0,.38);opacity:0;pointer-events:none;transition:opacity .25s}
 body.editing #scrim{opacity:1;pointer-events:auto}
-body.editing.clear #scrim{background:transparent}
+body.editing.clear #scrim,body.editing #scrim{background:transparent}
 #editor{z-index:8}
 body.editing #editor{transform:none;opacity:1;pointer-events:auto}
 body.editing #plan,body.editing #start{opacity:0;pointer-events:none}
@@ -1143,15 +1143,15 @@ function tint() {
   for (const l of map.getStyle().layers) {
     try {
       const id = l.id;
-      if (l.type === 'background') map.setPaintProperty(id, 'background-color', '#0f1013');
-      else if (l.type === 'fill' && /water/.test(id)) map.setPaintProperty(id, 'fill-color', '#0a1219');
-      else if (l.type === 'line' && /water|river|stream/.test(id)) map.setPaintProperty(id, 'line-color', '#0d1820');
-      else if (l.type === 'fill' && /park|landcover|wood|grass|forest/.test(id)) { map.setPaintProperty(id, 'fill-color', '#121815'); map.setPaintProperty(id, 'fill-opacity', .8); }
-      else if (l.type === 'fill' && /landuse|residential|industrial|commercial/.test(id)) map.setPaintProperty(id, 'fill-color', '#121316');
-      else if (l.type === 'line' && /boundary|admin/.test(id)) map.setPaintProperty(id, 'line-color', '#2a2d33');
-      else if (l.type === 'line' && /road|highway|street|motorway|trunk|primary|secondary|tertiary|minor|path|bridge|tunnel/.test(id)) map.setPaintProperty(id, 'line-color', /motorway|trunk/.test(id) ? '#3a3e46' : /primary|secondary/.test(id) ? '#2c3037' : '#202328');
-      else if (l.type === 'line' && /rail|transit/.test(id)) map.setPaintProperty(id, 'line-color', '#25282e');
-      else if (l.type === 'symbol' && l.layout?.['text-field']) { map.setPaintProperty(id, 'text-color', /place|city|town|suburb/.test(id) ? '#9aa0a9' : '#6f7580'); map.setPaintProperty(id, 'text-halo-color', '#0f1013'); map.setPaintProperty(id, 'text-halo-width', 1.2); }
+      if (l.type === 'background') map.setPaintProperty(id, 'background-color', '#090a0c');
+      else if (l.type === 'fill' && /water/.test(id)) map.setPaintProperty(id, 'fill-color', '#060b10');
+      else if (l.type === 'line' && /water|river|stream/.test(id)) map.setPaintProperty(id, 'line-color', '#080f14');
+      else if (l.type === 'fill' && /park|landcover|wood|grass|forest/.test(id)) { map.setPaintProperty(id, 'fill-color', '#0b0f0d'); map.setPaintProperty(id, 'fill-opacity', .8); }
+      else if (l.type === 'fill' && /landuse|residential|industrial|commercial/.test(id)) map.setPaintProperty(id, 'fill-color', '#0b0c0e');
+      else if (l.type === 'line' && /boundary|admin/.test(id)) map.setPaintProperty(id, 'line-color', '#1a1c20');
+      else if (l.type === 'line' && /road|highway|street|motorway|trunk|primary|secondary|tertiary|minor|path|bridge|tunnel/.test(id)) map.setPaintProperty(id, 'line-color', /motorway|trunk/.test(id) ? '#26292e' : /primary|secondary/.test(id) ? '#1c1f23' : '#151719');
+      else if (l.type === 'line' && /rail|transit/.test(id)) map.setPaintProperty(id, 'line-color', '#17191d');
+      else if (l.type === 'symbol' && l.layout?.['text-field']) { map.setPaintProperty(id, 'text-color', /place|city|town|suburb/.test(id) ? '#80858d' : '#5a5f67'); map.setPaintProperty(id, 'text-halo-color', '#090a0c'); map.setPaintProperty(id, 'text-halo-width', 1.2); }
       if (l.type === 'symbol' && /poi/.test(id)) map.setLayoutProperty(id, 'visibility', 'none');
     } catch {}
   }
@@ -1162,7 +1162,7 @@ function buildings() {
   if (!src) return;
   const firstSym = st.layers.find(l => l.type === 'symbol')?.id;
   map.addLayer({ id: 'bld3d', type: 'fill-extrusion', source: src, 'source-layer': 'building', minzoom: 13,
-    paint: { 'fill-extrusion-color': ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 6], 0, '#1a1c20', 40, '#24272d', 150, '#30343b'],
+    paint: { 'fill-extrusion-color': ['interpolate', ['linear'], ['coalesce', ['get', 'render_height'], 6], 0, '#101113', 40, '#16181c', 150, '#1e2025'],
       'fill-extrusion-height': ['interpolate', ['linear'], ['zoom'], 13, 0, 14.5, ['coalesce', ['get', 'render_height'], 6]],
       'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0], 'fill-extrusion-opacity': .85 } }, firstSym);
 }
