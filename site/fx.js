@@ -125,8 +125,8 @@ const centre = el => { const r = el.getBoundingClientRect(); return [r.left + r.
 // It flows from `from` (where you tapped) into `at` (the stamp), settles round its rim for a beat,
 // then streams into `to` (the Been there icon), which pulses as it lands.
 const DUST = () => { const r = Math.random(); return r < .12 ? [160, 70, 92] : [rnd(140, 172), rnd(70, 90), rnd(55, 80)]; };
-export function collect(at, to, { from = null, delay = 0, onLand } = {}) {
-  if (RM.matches) { onLand?.(); return; }
+export function collect(at, to, { from = null, delay = 0, onLand, onDone } = {}) {
+  if (RM.matches) { onLand?.(); onDone?.(); return; }
   const [cx, cy] = Array.isArray(at) ? at : centre(at), R = Array.isArray(at) ? 70 : Math.min(at.getBoundingClientRect().width, 200) * .46;
   const [fx, fy] = from ? (Array.isArray(from) ? from : centre(from)) : [cx, cy], t0 = performance.now() + delay, N = 84, rim = [];
   for (let i = 0; i < N; i++) {
@@ -140,13 +140,25 @@ export function collect(at, to, { from = null, delay = 0, onLand } = {}) {
   if (to) {
     const go = t0 + 980;
     setTimeout(() => {
-      const t = typeof to === 'function' ? to() : to; if (!t || !t.isConnected) { onLand?.(); return; }
-      const [tx, ty] = centre(t); let landed = false;
+      const t = typeof to === 'function' ? to() : to; if (!t || !t.isConnected) { onLand?.(); onDone?.(); return; }
+      const [tx, ty] = centre(t); let landed = false, left = rim.length;
       rim.forEach(([x, y, h, sat, l], i) => bits.push({ t0: go + i * 7 + rnd(0, 40), dur: rnd(640, 820), x0: x, y0: y, x1: tx + rnd(-4, 4), y1: ty + rnd(-4, 4), arc: rnd(-70, -20), wob: 5, ph: rnd(0, 7), tw: 1, ease: ein, s: rnd(.5, 1.3), grow: 1, h, sat, l,
         alpha: p => p < .9 ? 1 : (1 - p) * 10,
-        done: () => { if (landed) return; landed = true; t.classList.remove('fx-land'); void t.offsetWidth; t.classList.add('fx-land'); haptic('double'); onLand?.(); } }));
+        done: () => { if (--left === 0) onDone?.(); if (landed) return; landed = true; t.classList.remove('fx-land'); void t.offsetWidth; t.classList.add('fx-land'); haptic('double'); onLand?.(); } }));
       if (!braf) braf = requestAnimationFrame(bloop);
     }, Math.max(0, go - performance.now() - 5));
+  }
+  else setTimeout(() => onDone?.(), 1100);
+  if (!braf) braf = requestAnimationFrame(bloop);
+}
+// the reverse: stardust lifts out of `from` (the Been there icon) and flocks back to `to` (where you undid it), then fades
+export function release(from, to) {
+  if (RM.matches || !from) return;
+  const [sx, sy] = Array.isArray(from) ? from : centre(from), [tx, ty] = Array.isArray(to) ? to : centre(to), now = performance.now();
+  for (let i = 0; i < 56; i++) {
+    const [h, sat, l] = DUST(), a = rnd(0, 7), rr = rnd(6, 30);
+    bits.push({ t0: now + i * 9, dur: rnd(900, 1150), x0: sx + rnd(-5, 5), y0: sy + rnd(-5, 5), x1: tx + Math.cos(a) * rr, y1: ty + Math.sin(a) * rr, arc: rnd(-90, -30), wob: 8, ph: rnd(0, 7), tw: 1,
+      ease: eout, s: rnd(.5, 1.3), h, sat, l, alpha: p => Math.min(1, p * 6) * (p > .7 ? (1 - p) / .3 : 1) });
   }
   if (!braf) braf = requestAnimationFrame(bloop);
 }
