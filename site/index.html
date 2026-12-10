@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#000000">
+<meta name="theme-color" content="#0f1013">
 <title>Wander — find somewhere worth going</title>
 <meta name="description" content="Type a place or describe your day. Wander finds lookouts, beaches, waterfalls, food and hidden gems nearby and plans them into a timed day out on a 3D map.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -189,13 +189,14 @@ body.results.rfloat #results{transform:translateY(calc(100% + 20px))!important;o
 .rf-acts>#tripBar{flex:1;margin:0}
 @media(min-width:900px){#rFloat{left:24px;right:auto;width:420px}}
 
-/* the status bar above the app is pure black: the top of every screen melts into it */
-#topfade{position:fixed;z-index:20;top:0;left:0;right:0;height:calc(10px + var(--safe-t));pointer-events:none;background:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,0))}
-html,body{background:#000}
+/* one base colour, the map's own: iOS paints the status bar from it, so every screen's top melts into the bar with no seam */
+#topfade{display:none}
+#plan.full{background:#0f1013!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html,body{background:#0f1013}
 
-.page{padding-top:0!important;background:linear-gradient(180deg,#07080b 0,#0b0c10 140px,#0d0e13 60%,#0b0c10)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.page{padding-top:0!important;background:#0f1013!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .page .shead{top:0!important;margin:0 -18px 6px!important;padding:calc(12px + var(--safe-t)) 18px 12px!important;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transition:background .25s,box-shadow .25s}
-.page .shead.stuck{background:rgba(10,11,15,.82)!important;backdrop-filter:blur(18px) saturate(160%)!important;-webkit-backdrop-filter:blur(18px) saturate(160%)!important;box-shadow:0 1px 0 rgba(255,255,255,.06)}
+.page .shead.stuck{background:rgba(15,16,19,.94)!important;backdrop-filter:blur(18px) saturate(160%)!important;-webkit-backdrop-filter:blur(18px) saturate(160%)!important;box-shadow:0 1px 0 rgba(255,255,255,.06)}
 .page .shead .ibtn{background:rgba(255,255,255,.07)}
 .page>.qs{margin:0 0 16px}
 .gempty{grid-column:1/-1;text-align:center;padding:48px 18px 20px;color:var(--mut)}
@@ -815,11 +816,33 @@ body.adding #results,body.adding #top{opacity:0!important;pointer-events:none!im
 #toast.show{transform:translate(-50%,0)}
 #toast .undo{margin-left:12px;font-weight:700;color:var(--acc);font-size:14px}
 #toast:not(.show){opacity:0;pointer-events:none;visibility:hidden}
+
+/* icons are just icons: no tiles or circles behind them; a press lights the icon itself */
+.ibtn,.rf-up,.hquest .qx,.xbtn,.ylast .yl-i,.prow .ic,#sugg .sp i,#sugg .sp.add i,#top .ibtn,.rtop .ibtn,.rf-icons .ibtn,.page .shead .ibtn,.whead .ibtn,#sunSheet .shead .ibtn,#gemView .shead .ibtn,#editor .edback{background:transparent!important;box-shadow:none!important;border-radius:0!important}
+.ibtn,.rf-up,.hquest .qx,.xbtn{transition:color .15s,transform .15s var(--ease),opacity .15s;-webkit-tap-highlight-color:transparent}
+.ibtn:active,.rf-up:active,.hquest .qx:active,.xbtn:active,.ibtn.on{color:var(--acc)!important;transform:scale(.86)}
+.ibtn:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:10px!important}
+.ibtn svg[width="16"]{width:24px;height:24px}
+.ibtn svg[width="18"]{width:22px;height:22px}
+#search .ibtn,.rtop .ibtn,#top .ibtn,.rf-icons .ibtn{filter:drop-shadow(0 1px 3px rgba(0,0,0,.55))}
+#sugg .sp i svg{width:26px;height:26px}
+#sugg .sp.add i{color:var(--mut)}
+.ylast .yl-i,.prow .ic{width:24px!important}
+
+/* searching: the bar slides right for a back arrow, the list scrolls on its own above the keyboard, the dock steps aside */
+#qBack{position:fixed;z-index:6;top:calc(18px + var(--safe-t));left:4px;width:44px;height:52px;opacity:0;pointer-events:none;transform:translateX(-10px);transition:opacity .2s,transform .3s var(--ease)}
+#search,#sugg{transition:opacity .25s,transform .35s var(--ease),left .3s var(--ease)}
+body.typing #qBack{opacity:1;pointer-events:auto;transform:none}
+body.typing #search,body.typing #sugg{left:50px}
+#sugg{top:calc(76px + var(--safe-t));max-height:calc(var(--vvh,100dvh) - 88px - var(--safe-t));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+body:not(.typing) #sugg{max-height:calc(100dvh - var(--dockH) - 92px - var(--safe-t))}
+body.typing .hdock,body.typing #start{opacity:0!important;pointer-events:none!important;transition:opacity .2s}
 </style>
 </head>
 <body class="home">
 <div id="map" aria-label="Map"></div>
 
+<button class="ibtn" id="qBack" aria-label="Back"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <div id="search" class="glass" role="search">
  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
  <input id="q" placeholder="Where to? Or describe your day" aria-label="Search a place or describe your day" enterkeyhint="search" autocomplete="off" spellcheck="false">
@@ -1206,6 +1229,7 @@ function goBack() {
   const b = document.body.classList, openM = $$('.menu.on');
   if (openM.length) return openM.forEach(m => m.classList.remove('on'));
   if ($('#bpop').classList.contains('on')) return closeBadge();
+  if (b.contains('typing')) return endTyping();
   if (b.contains('intro')) return endIntro();
   if (b.contains('rating')) return closeRating();
   if (b.contains('editing')) return closeEditor();
@@ -1224,7 +1248,7 @@ function goBack() {
 addEventListener('popstate', () => { goBack(); guardHistory(); });
 // full-screen pages: swipe in from the left edge to go back, like iOS
 { let ex = null; const eb = $('#edgeBack');
-  const canBack = () => { const b = document.body.classList; return !b.contains('home') || b.contains('editing') || b.contains('rating') || $('#bpop').classList.contains('on') || $$('.menu.on').length; };
+  const canBack = () => { const b = document.body.classList; return !b.contains('home') || b.contains('typing') || b.contains('editing') || b.contains('rating') || $('#bpop').classList.contains('on') || $$('.menu.on').length; };
   addEventListener('touchstart', e => { const t = e.touches[0]; ex = t.clientX < 28 && e.touches.length === 1 && canBack() ? { x: t.clientX, y: t.clientY, dx: 0 } : null; if (ex) { eb.style.transition = 'none'; eb.style.top = t.clientY + 'px'; } }, { passive: true, capture: true });
   addEventListener('touchmove', e => { if (!ex) return; const t = e.touches[0]; ex.dx = t.clientX - ex.x; if (Math.abs(t.clientY - ex.y) > 80 && ex.dx < 30) { ex = null; eb.style.opacity = 0; return; } const k = Math.min(1, Math.max(0, ex.dx) / 90); eb.style.transform = `translateX(${-60 + k * 82}px)`; eb.style.opacity = k; eb.classList.toggle('go', k >= 1); }, { passive: true, capture: true });
   addEventListener('touchend', () => { if (!ex) return; const go = ex.dx > 90; ex = null; eb.style.transition = 'transform .3s var(--spring),opacity .25s'; eb.style.transform = 'translateX(-60px)'; eb.style.opacity = 0; eb.classList.remove('go'); if (go) { try { navigator.vibrate?.(8); } catch {} goBack(); } }, { passive: true, capture: true }); }
@@ -1549,7 +1573,27 @@ $('#sugg').onclick = e => {
   }
   if (k != null) pickSugg(k);
 };
-$('#q').addEventListener('focus', () => { if (!$('#q').value.trim()) spPick ? null : homeSugg(); });
+$('#q').addEventListener('focus', () => { document.body.classList.add('typing'); if (!$('#q').value.trim()) spPick ? null : homeSugg(); });
+// searching mode: back arrow beside the bar; leaving it closes the keyboard and the list and returns to the plain home screen
+function endTyping() { const q = $('#q'); q.value = ''; q.blur(); $('#sugg').classList.add('hidden'); $('#sugg').classList.remove('editing'); if (spPick) endPick(); document.body.classList.remove('typing'); err(''); }
+$('#qBack').onclick = e => { e.stopPropagation(); endTyping(); };
+// with the keyboard up, iOS lets the whole page pan inside the smaller visible area. Keep the page still: only the list scrolls,
+// sized to the space above the keyboard
+{
+  const vv = window.visualViewport, root = document.documentElement;
+  const fit = () => { if (!vv) return; root.style.setProperty('--vvh', vv.height + 'px'); if (document.body.classList.contains('typing') && (scrollY || vv.offsetTop)) scrollTo(0, 0); };
+  vv?.addEventListener('resize', fit); vv?.addEventListener('scroll', fit); fit();
+  const scroller = el => { for (let n = el; n && n !== document.body; n = n.parentElement) { if (n.scrollHeight > n.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(n).overflowY)) return n; } return null; };
+  let y0 = 0;
+  document.addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, { passive: true });
+  document.addEventListener('touchmove', e => {
+    if (!document.body.classList.contains('typing') || e.touches.length > 1) return;
+    const sc = scroller(e.target);
+    if (!sc) return e.preventDefault();
+    const dy = e.touches[0].clientY - y0, top = sc.scrollTop <= 0, end = sc.scrollTop + sc.clientHeight >= sc.scrollHeight - 1;
+    if ((top && dy > 0) || (end && dy < 0)) e.preventDefault();
+  }, { passive: false });
+}
 $('#q').addEventListener('keydown', async e => {
   const box = $('#sugg'), items = [...box.querySelectorAll('button')], open = !box.classList.contains('hidden') && items.length;
   if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && open) { e.preventDefault(); sIdx = (sIdx + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; items.forEach((b, i) => b.classList.toggle('act', i === sIdx)); }
@@ -1560,7 +1604,7 @@ $('#q').addEventListener('keydown', async e => {
     try { const res = await geocode(q); res.length ? (spPick ? savePlace(spPick, res[0]) : onPlace(res[0])) : toast(`Couldn’t find “${q}”`); } catch { toast('Search isn’t responding. Try again.'); }
   } else if (e.key === 'Escape') box.classList.add('hidden');
 });
-document.addEventListener('click', e => { if (e.target.isConnected && !e.target.closest('#search,#sugg')) { $('#sugg').classList.add('hidden'); $('#sugg').classList.remove('editing'); if (spPick) endPick(); } });
+document.addEventListener('click', e => { if (e.target.isConnected && !e.target.closest('#search,#sugg,#qBack')) { if (!$('#q').value.trim()) document.body.classList.remove('typing'); $('#sugg').classList.add('hidden'); $('#sugg').classList.remove('editing'); if (spPick) endPick(); } });
 // describe your day -> filters (and a place, if one is mentioned)
 const WHEN_WORDS = [[/\bbreakfast\b/i, '08:00', 660, 'breakfast'], [/\bbrunch\b/i, '10:00', 780, 'brunch'], [/\blunch\b/i, '12:00', 870, 'lunch'], [/\b(dinner|supper)\b/i, '18:30', 1290, 'dinner'],
   [/\bsunrise\b/i, '05:45', 420, 'sunrise'], [/\bmorning\b/i, '09:00', 690, 'the morning'], [/\bafternoon\b/i, '14:00', 1020, 'the afternoon'], [/\b(evening|tonight)\b/i, '18:00', 1320, 'the evening']];
