@@ -112,7 +112,7 @@ function bloop(now) {
     const p = Math.min(1, (now - b.t0) / b.dur); if (p >= 1) { b.done?.(); return false; } if (p < 0) return true;
     const e = b.ease(p), x = b.x0 + (b.x1 - b.x0) * e + Math.sin(p * 9 + b.ph) * b.wob * (1 - p), y = b.y0 + (b.y1 - b.y0) * e + b.arc * Math.sin(p * Math.PI);
     if (y < top) return true;   // nothing drawn under the status bar
-    const a = b.alpha(p), rr = b.s * (b.grow ? (1 - p * .5) : 1); bg.fillStyle = `hsla(${b.h},${b.sat}%,${b.l}%,${a * .22})`; bg.beginPath(); bg.arc(x, y, rr * 3.2, 0, 7); bg.fill(); bg.fillStyle = `hsla(${b.h},${b.sat}%,${b.l}%,${a})`; bg.beginPath(); bg.arc(x, y, rr, 0, 7); bg.fill();
+    const a = b.alpha(p) * (b.tw ? .3 + .7 * Math.abs(Math.sin(now / 85 + b.ph * 3)) : 1), rr = b.s * (b.grow ? (1 - p * .4) : 1); if (rr > .9) { bg.fillStyle = `hsla(${b.h},${b.sat}%,${b.l}%,${a * .16})`; bg.beginPath(); bg.arc(x, y, rr * 2.6, 0, 7); bg.fill(); } bg.fillStyle = `hsla(${b.h},${b.sat}%,${b.l}%,${a})`; bg.beginPath(); bg.arc(x, y, rr, 0, 7); bg.fill();
     return true;
   });
   bg.globalCompositeOperation = 'source-over';
@@ -121,21 +121,30 @@ function bloop(now) {
 const eio = p => p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2, ein = p => p * p * p, eout = p => 1 - Math.pow(1 - p, 3);
 const centre = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
 
-// stardust gathers into `at` (an element or [x,y]), then streams into `to` and makes it pulse
-export function collect(at, to, { hue = 158, delay = 0, onLand } = {}) {
+// stardust, like the inside of the green intro ring: tiny emerald and mint specks that glitter.
+// It flows from `from` (where you tapped) into `at` (the stamp), settles round its rim for a beat,
+// then streams into `to` (the Been there icon), which pulses as it lands.
+const DUST = () => { const r = Math.random(); return r < .12 ? [160, 70, 92] : [rnd(140, 172), rnd(70, 90), rnd(55, 80)]; };
+export function collect(at, to, { from = null, delay = 0, onLand } = {}) {
   if (RM.matches) { onLand?.(); return; }
-  const [cx, cy] = Array.isArray(at) ? at : centre(at), now = performance.now() + delay, N = 46;
+  const [cx, cy] = Array.isArray(at) ? at : centre(at), R = Array.isArray(at) ? 70 : Math.min(at.getBoundingClientRect().width, 200) * .46;
+  const [fx, fy] = from ? (Array.isArray(from) ? from : centre(from)) : [cx, cy], t0 = performance.now() + delay, N = 84, rim = [];
   for (let i = 0; i < N; i++) {
-    const a = rnd(0, 7), r = rnd(90, 200);
-    bits.push({ t0: now + rnd(0, 120), dur: to ? 1000 : 800, x0: cx + Math.cos(a) * r, y0: cy + Math.sin(a) * r, x1: cx + rnd(-10, 10), y1: cy + rnd(-10, 10), arc: 0, wob: 14, ph: rnd(0, 7), ease: p => eio(Math.min(1, p / .7)), s: rnd(1.4, 3), h: i % 5 ? hue + rnd(-12, 22) : 48, sat: 90, l: rnd(60, 78), alpha: p => Math.min(1, p * 3) * (to ? (p > .93 ? (1 - p) * 14 : 1) : 1 - Math.max(0, p - .7) / .3) * .95 });
+    const a = rnd(0, 7), rr = R * rnd(.55, 1.05), x1 = cx + Math.cos(a) * rr, y1 = cy + Math.sin(a) * rr, [h, sat, l] = DUST();
+    rim.push([x1, y1, h, sat, l]);
+    const sx = from ? fx + rnd(-6, 6) : cx + Math.cos(a) * rnd(110, 190), sy = from ? fy + rnd(-6, 6) : cy + Math.sin(a) * rnd(110, 190);
+    bits.push({ t0: t0 + (from ? i * 5 : rnd(0, 90)), dur: 1020, x0: sx, y0: sy, x1, y1, arc: from ? rnd(-70, 30) : 0, wob: from ? 18 : 10, ph: rnd(0, 7), tw: 1,
+      ease: p => eio(Math.min(1, p / .58)), s: rnd(.5, 1.35), h, sat, l,
+      alpha: p => Math.min(1, p * 4) * (to ? (p > .94 ? (1 - p) * 16 : 1) : 1 - Math.max(0, p - .75) / .25) });
   }
   if (to) {
-    const go = performance.now() + delay + 940;
+    const go = t0 + 980;
     setTimeout(() => {
       const t = typeof to === 'function' ? to() : to; if (!t || !t.isConnected) { onLand?.(); return; }
       const [tx, ty] = centre(t); let landed = false;
-      for (let i = 0; i < 30; i++) bits.push({ t0: go + i * 14, dur: rnd(620, 820), x0: cx + rnd(-10, 10), y0: cy + rnd(-10, 10), x1: tx + rnd(-5, 5), y1: ty + rnd(-5, 5), arc: rnd(-90, -30), wob: 6, ph: rnd(0, 7), ease: ein, s: rnd(1.6, 3), grow: 1, h: hue + rnd(-10, 25), sat: 90, l: rnd(62, 80), alpha: p => p < .9 ? .95 : (1 - p) * 9.5,
-        done: () => { if (landed) return; landed = true; t.classList.remove('fx-land'); void t.offsetWidth; t.classList.add('fx-land'); haptic('double'); onLand?.(); } });
+      rim.forEach(([x, y, h, sat, l], i) => bits.push({ t0: go + i * 7 + rnd(0, 40), dur: rnd(640, 820), x0: x, y0: y, x1: tx + rnd(-4, 4), y1: ty + rnd(-4, 4), arc: rnd(-70, -20), wob: 5, ph: rnd(0, 7), tw: 1, ease: ein, s: rnd(.5, 1.3), grow: 1, h, sat, l,
+        alpha: p => p < .9 ? 1 : (1 - p) * 10,
+        done: () => { if (landed) return; landed = true; t.classList.remove('fx-land'); void t.offsetWidth; t.classList.add('fx-land'); haptic('double'); onLand?.(); } }));
       if (!braf) braf = requestAnimationFrame(bloop);
     }, Math.max(0, go - performance.now() - 5));
   }

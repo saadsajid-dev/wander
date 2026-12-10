@@ -888,6 +888,19 @@ body.typing #search::after{content:"";position:absolute;inset:0;border-radius:in
 /* stops on the map: an ember glow underneath, rim in their own colour */
 .mk .pin{border-color:color-mix(in srgb,var(--c) 45%,#fff)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 25%,transparent),0 0 16px 2px color-mix(in srgb,var(--c) 55%,transparent),0 10px 22px -6px rgba(255,120,60,.65)!important}
 @media (prefers-reduced-motion: reduce){.fxbloom,.fx-sweep,body.typing #search::after{animation:none!important}.fx-sweep{-webkit-text-fill-color:currentColor}}
+
+/* trip cards: hold one to bring up its actions, icons only, laid over the card */
+.fc{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;cursor:pointer;transition:transform .2s var(--spring)}
+.fc.held{transform:scale(.97)}
+.fc-acts{position:absolute!important;inset:0;z-index:3!important;display:flex;align-items:center;justify-content:space-evenly;padding:0 8px;background:rgba(9,10,12,.62);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);border-radius:inherit;animation:fcIn .22s ease both}
+.fc-acts button{width:48px;height:48px;display:grid;place-items:center;color:#fff;background:none;border:0;animation:fcBtn .32s var(--spring) both;animation-delay:calc(var(--k) * 35ms);-webkit-tap-highlight-color:transparent;transition:transform .15s,color .15s}
+.fc-acts button svg{filter:drop-shadow(0 1px 4px rgba(0,0,0,.5))}
+.fc-acts button[data-fa=done]{color:#34d399}.fc-acts button[data-fa=done] svg{filter:drop-shadow(0 0 8px rgba(52,211,153,.7))}
+.fc-acts button[data-fa=cancel]{color:var(--mut)}
+.fc-acts button:active{transform:scale(.84);color:var(--acc)}
+@keyframes fcIn{from{opacity:0}to{opacity:1}}
+@keyframes fcBtn{from{opacity:0;transform:translateY(8px) scale(.8)}to{opacity:1;transform:none}}
+.rf-sum{cursor:default}
 </style>
 </head>
 <body class="home">
@@ -1052,7 +1065,7 @@ body.typing #search::after{content:"";position:absolute;inset:0;border-radius:in
  <ul id="list" class="grid"></ul>
 </section>
 <div id="rFloat" aria-label="Your day">
- <div class="rf-head glass" id="rfHead"><button class="rf-sum" id="rfOpen" aria-label="Show the whole day as a list"><span class="rf-up" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="rf-tx"><b id="rfTitle"></b><small id="rfSub"></small></span></button><span class="rf-icons" id="rfIcons"></span></div>
+ <div class="rf-head glass" id="rfHead"><div class="rf-sum" id="rfOpen"><span class="rf-tx"><b id="rfTitle"></b><small id="rfSub"></small></span></div><span class="rf-icons" id="rfIcons"></span></div>
  <div class="rf-cards" id="rfCards"></div>
  <div class="rf-acts" id="rfActs"></div>
 </div>
@@ -2209,7 +2222,7 @@ function stampAnim(s) {
   $('#stampDate').textContent = new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
   el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
   haptic(); sweep($('#stampName'), 'stardust');
-  collect($('#stamp .stampin'), () => $('#hTiles [data-k="been"] .ic'));
+  collect($('#stamp .stampin'), () => $('#hTiles [data-k="been"] .ic'), { from: S.fxFrom || null, delay: 60 }); S.fxFrom = null;
 }
 function askRating(s) {
   rating = { s, k: placeKey(s) };
@@ -2222,7 +2235,8 @@ function askRating(s) {
   $('#ratePhotoL').classList.remove('got'); $('#ratePhotoT').textContent = '📷 Add your photo'; $('#ratePhotoX').classList.add('hidden');
   myPhoto(rating.k).then(b => { if (b && rating) { $('#ratePhotoL').classList.add('got'); $('#ratePhotoT').textContent = '✓ Your photo · change'; $('#ratePhotoX').classList.remove('hidden'); } });
   stampAnim(s);
-  setTimeout(() => { document.body.classList.add('rating'); guardHistory(); }, 900);
+  // the rating waits until the stardust has reached Been there
+  setTimeout(() => { document.body.classList.add('rating'); guardHistory(); }, reduce ? 900 : 1950);
 }
 function closeRating() { document.body.classList.remove('rating'); rating = null; }
 $('#rateOpts').onclick = e => {
@@ -2451,7 +2465,7 @@ function floatMode(on) {
 function drawFloat() {
   const sp = S.spots, now = tripIdx();
   $('#rfTitle').textContent = $('#rTitle').textContent; $('#rfSub').innerHTML = $('#rSub').innerHTML;
-  $('#rfCards').innerHTML = sp.map((s, i) => { const done = !!S.trip?.done.includes(s.id), first = tagsFor(s)[0]; return `<button class="fc${S.sel === i ? ' on' : ''}${done ? ' done' : ''}${i === now ? ' now' : ''}" data-i="${i}" style="--c:${CATC[s.cat] || 'var(--acc)'}" aria-label="Stop ${i + 1}: ${esc(s.name)}"><span class="ph" data-fph="${i}"></span><span class="top"><span class="num">${done ? '✓' : i + 1}</span>${s.arrive ? `<span class="tm">${esc(fmtT(s.arrive))}</span>` : ''}</span><b>${esc(s.name)}</b><small>${esc([first?.[1], s.kind, s.suburb].filter(Boolean).join(' · '))}</small></button>`; }).join('');
+  $('#rfCards').innerHTML = sp.map((s, i) => { const done = !!S.trip?.done.includes(s.id), first = tagsFor(s)[0]; return `<div role="button" tabindex="0" class="fc${S.sel === i ? ' on' : ''}${done ? ' done' : ''}${i === now ? ' now' : ''}" data-i="${i}" style="--c:${CATC[s.cat] || 'var(--acc)'}" aria-label="Stop ${i + 1}: ${esc(s.name)}"><span class="ph" data-fph="${i}"></span><span class="top"><span class="num">${done ? '✓' : i + 1}</span>${s.arrive ? `<span class="tm">${esc(fmtT(s.arrive))}</span>` : ''}</span><b>${esc(s.name)}</b><small>${esc([first?.[1], s.kind, s.suburb].filter(Boolean).join(' · '))}</small></div>`; }).join('');
   sp.forEach(async (s, i) => { const v = await photoFor(s); const el = $(`#rfCards [data-fph="${i}"]`); if (v && el) { el.style.backgroundImage = `url("${v.url.replace(/"/g, '%22')}")`; el.parentNode.classList.add('has-ph'); } });
 }
 let floatScrolling = false, floatT = 0;
@@ -2468,10 +2482,49 @@ $('#rfCards').addEventListener('scroll', () => {
     if (best >= 0 && best !== S.sel) select(best, false, true);
   }, 140);
 }, { passive: true });
-$('#rfCards').onclick = e => { const c = e.target.closest('.fc'); if (!c) return; const i = +c.dataset.i; if (i === S.sel) return setDetent('half'); select(i, true, true); };
-$('#rfOpen').onclick = () => setDetent('half');
-// pull the floating header up to open the full list
-{ let y0 = null; $('#rfHead').addEventListener('touchstart', e => { y0 = e.touches[0].clientY; }, { passive: true }); $('#rfHead').addEventListener('touchend', e => { if (y0 != null && y0 - e.changedTouches[0].clientY > 30) setDetent('half'); y0 = null; }, { passive: true }); }
+// tap a card: the map flies to that stop, nothing else opens. Hold a card: its actions appear on it, icons only.
+const FCI = {
+  swap: '<path d="M7 7h11l-3-3M17 17H6l3 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+  remove: '<path d="M5 7h14M10 11v6M14 11v6M7 7l1 12h8l1-12M9.5 7V4.5h5V7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  dir: '<path d="M12 2.5l7.5 18-7.5-4-7.5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" transform="rotate(45 12 12)"/>',
+  done: '<path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
+  undo: '<path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+  cancel: '<path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+};
+const FCL = { swap: 'Replace this stop', remove: 'Remove this stop', dir: 'Directions', done: 'Mark done', undo: 'Unmark done', cancel: 'Cancel' };
+function holdCard(c) {
+  closeHeld(); const i = +c.dataset.i, s = S.spots[i]; if (!s) return;
+  const isDone = S.doneHere.has(placeKey(s)), acts = [(S.pool || []).length ? 'swap' : null, 'remove', 'dir', isDone ? 'undo' : 'done', 'cancel'].filter(Boolean);
+  const box = document.createElement('div'); box.className = 'fc-acts'; box.setAttribute('role', 'toolbar'); box.setAttribute('aria-label', `Actions for ${s.name}`);
+  box.innerHTML = acts.map((a, k) => `<button data-fa="${a}" style="--k:${k}" aria-label="${FCL[a]}" title="${FCL[a]}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">${FCI[a]}</svg></button>`).join('');
+  c.classList.add('held'); c.append(box); haptic();
+}
+function closeHeld() { $$('#rfCards .fc.held').forEach(c => { c.classList.remove('held'); c.querySelector('.fc-acts')?.remove(); }); }
+{
+  const cards = $('#rfCards'); let tm = 0, x0 = 0, y0 = 0, fired = false;
+  cards.addEventListener('pointerdown', e => { const c = e.target.closest('.fc'); if (!c || e.target.closest('.fc-acts')) return; fired = false; x0 = e.clientX; y0 = e.clientY; clearTimeout(tm); tm = setTimeout(() => { fired = true; holdCard(c); }, 430); });
+  cards.addEventListener('pointermove', e => { if (Math.hypot(e.clientX - x0, e.clientY - y0) > 9) clearTimeout(tm); });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => cards.addEventListener(t, () => clearTimeout(tm)));
+  cards.addEventListener('scroll', () => { clearTimeout(tm); closeHeld(); }, { passive: true });
+  cards.addEventListener('contextmenu', e => e.preventDefault());
+  cards.onclick = e => {
+    const b = e.target.closest('[data-fa]'), c = e.target.closest('.fc'); if (!c) return;
+    if (fired) { fired = false; return; }
+    if (b) {
+      e.stopPropagation(); const i = +c.dataset.i, a = b.dataset.fa; closeHeld();
+      if (a === 'done' || a === 'undo') { S.fxFrom = a === 'done' ? centreOf(b) : null; return toggleDone(i); }
+      if (a === 'swap') return swap(i);
+      if (a === 'remove') return skip(i);
+      if (a === 'dir') { const url = k => dirUrl(i ? S.spots[i - 1] : S.place, S.spots[i], S.mode, [], k); return S.trip ? openNav(url(S.trip.app)) : pickNav(url, c); }
+      return;
+    }
+    if (c.classList.contains('held')) return closeHeld();
+    select(+c.dataset.i, true, true);
+  };
+  cards.addEventListener('keydown', e => { const c = e.target.closest('.fc'); if (!c || e.target !== c) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); c.click(); } if (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey)) { e.preventDefault(); holdCard(c); c.querySelector('[data-fa]')?.focus(); } });
+  document.addEventListener('pointerdown', e => { if (!e.target.closest('#rfCards .fc.held')) closeHeld(); }, true);
+}
+const centreOf = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
 // drag the header to resize; a tap toggles peek <-> half
 (() => {
   const hd = $('#rhd'), sh = $('#results'); let y0 = 0, h0 = 0, moved = false, down = false;
@@ -2656,7 +2709,7 @@ function endTrip() { S.trip = null; saveTrip(); render(); }
 $('#startNav').onclick = e => startTrip(e.currentTarget);
 $('#tryLater').onclick = () => { const h = new Date(S.t0).getHours(), tmw = h >= 17 || h < 5; F.day = tmw ? (sameDay(S.t0) ? 1 : F.day + 1) : F.day; F.start = tmw ? '09:00' : '11:00'; syncControls(); go(false); };
 $('#tbGo').onclick = () => { if (tripIdx() < 0) { endTrip(); return openExplored(); } tripGo(); };
-$('#tbDone').onclick = () => tripDone();
+$('#tbDone').onclick = e => { S.fxFrom = centreOf(e.currentTarget); tripDone(); };
 $('#tbEnd').onclick = () => { const was = S.trip; endTrip(); toast('Trip ended', () => { S.trip = was; saveTrip(); render(); }); };
 function drawTrip() {
   const on = !!S.trip && S.spots.length > 0, i = tripIdx();
