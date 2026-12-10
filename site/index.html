@@ -833,10 +833,14 @@ body.adding #results,body.adding #top{opacity:0!important;pointer-events:none!im
 #qBack{position:fixed;z-index:6;top:calc(18px + var(--safe-t));left:4px;width:44px;height:52px;opacity:0;pointer-events:none;transform:translateX(-10px);transition:opacity .2s,transform .3s var(--ease)}
 #search,#sugg{transition:opacity .25s,transform .35s var(--ease),left .3s var(--ease)}
 body.typing #qBack{opacity:1;pointer-events:auto;transform:none}
-body.typing #search,body.typing #sugg{left:50px}
-#sugg{top:calc(76px + var(--safe-t));max-height:calc(var(--vvh,100dvh) - 88px - var(--safe-t));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+body.typing #search{left:50px}
+#sugg{top:calc(76px + var(--safe-t));max-height:min(calc(var(--vvh,100dvh) - 88px - var(--safe-t)),calc(100dvh - var(--dockH) - 92px - var(--safe-t)));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 body:not(.typing) #sugg{max-height:calc(100dvh - var(--dockH) - 92px - var(--safe-t))}
-body.typing .hdock,body.typing #start{opacity:0!important;pointer-events:none!important;transition:opacity .2s}
+body.typing #start{opacity:0!important;pointer-events:none!important;transition:opacity .2s}
+
+/* search bar and list line up with the keyboard's own toolbar: 18px in from each edge */
+#search,#sugg{left:18px;right:18px}
+@media(min-width:900px){#search,#sugg{left:24px;right:auto;width:400px}}
 </style>
 </head>
 <body class="home">
