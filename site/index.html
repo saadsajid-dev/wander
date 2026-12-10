@@ -110,13 +110,14 @@ body.home #start .hhead2,body.home #start #hQuestBox>*{pointer-events:auto}
 .hhead2 .hintline{margin-top:10px}
 body.home .hhead2,body.home #hQuestBox>*{animation:rise .55s var(--spring) both}
 .hdock{animation:rise .55s .08s var(--spring) both}body.home #hQuestBox>*{animation-delay:.16s}
-.hdock{position:fixed;left:12px;right:12px;bottom:calc(14px + var(--safe-b));height:78px;border-radius:30px;display:grid;grid-template-columns:repeat(5,1fr);align-items:end;padding:0 4px 9px;max-width:520px;margin:0 auto}
-.dk{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;color:#c9ccd2;padding:0;background:none}
-.dk .ic{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.07);color:var(--c,#fff);transition:transform .15s,background .2s}
-.dk:active .ic{transform:scale(.9)}
-.dk .cnt{position:absolute;top:-4px;left:calc(50% + 10px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--c,var(--acc));color:#111;font-size:10.5px;font-weight:800;display:grid;place-items:center}
+.hdock{position:fixed;left:12px;right:12px;bottom:calc(14px + var(--safe-b));height:64px;border-radius:32px;display:grid;grid-template-columns:repeat(5,1fr);align-items:center;padding:0 6px;max-width:520px;margin:0 auto}
+.dk{position:relative;display:grid;place-items:center;height:56px;padding:0;background:none;color:#8d939c;-webkit-tap-highlight-color:transparent}
+.dk .ic{display:grid;place-items:center;color:inherit;transition:transform .2s var(--spring),color .2s,filter .25s}
+.dk:active .ic{transform:scale(.86)}
+.dk::after{content:"";position:absolute;bottom:5px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--c);opacity:0;transform:scale(.4);transition:opacity .2s,transform .3s var(--spring)}
+.dk .cnt{position:absolute;top:6px;left:calc(50% + 7px);min-width:17px;height:17px;padding:0 5px;border-radius:9px;background:var(--c,var(--acc));color:#111;font-size:10px;font-weight:800;display:grid;place-items:center}
 .dk.go{color:#fff}
-.dk.go .orb{width:68px;height:68px;margin-top:-40px;border-radius:50%;position:relative;box-shadow:0 0 0 5px #0d0e12,0 0 28px rgba(255,140,60,.55);background:#0d0e12}
+.dk.go .orb{width:66px;height:66px;margin-top:-34px;border-radius:50%;position:relative;box-shadow:0 0 0 5px #0d0e12,0 0 28px rgba(255,140,60,.55);background:#0d0e12}
 .dk.go .orb canvas{width:100%;height:100%;display:block;border-radius:50%}
 .dk.go:active .orb{transform:scale(.94)}
 .hquest{position:absolute;left:12px;right:12px;bottom:calc(136px + var(--safe-b));max-width:520px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:9px 40px 9px 9px;border-radius:22px;text-align:left;color:var(--ink)}
@@ -213,11 +214,13 @@ html,body{background:#000}
 .wfoot .wt.on b{color:var(--acc)}
 
 /* ---------- the dock: on every screen (Home · Gems · Explore · Sunset/Sunrise · Been there) ---------- */
-:root{--dockH:calc(128px + var(--safe-b))}   /* the dock plus the raised Explore button */
+:root{--dockH:calc(116px + var(--safe-b))}   /* the dock plus the raised Explore button */
 .hdock{position:fixed!important;z-index:8;pointer-events:auto}
 body.intro .hdock,body.video .hdock{opacity:0;pointer-events:none}
-.dk.cur{color:#fff}
-.dk.cur .ic{background:color-mix(in srgb,var(--c) 26%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--c) 70%,transparent)}
+.dk.cur{color:var(--c)}
+.dk.cur .ic{transform:scale(1.1);filter:drop-shadow(0 0 8px color-mix(in srgb,var(--c) 70%,transparent))}
+.dk.cur::after{opacity:1;transform:none}
+.dk.go::after{display:none}
 .dk.go.cur .orb{box-shadow:0 0 0 5px #0d0e12,0 0 0 7px rgba(255,140,60,.7),0 0 28px rgba(255,140,60,.55)}
 /* everything that sits at the bottom now sits on top of the dock */
 .sheet{bottom:var(--dockH)!important;left:8px!important;right:8px!important;border-radius:26px!important}
@@ -1730,19 +1733,22 @@ $('#sunGo').onclick = () => {
   setPlan(tl); setState('results'); err(''); setStart(S.place); render(); drawRoute(); setDetent('peek', false); frame();
 };
 let dockRing = null, dockRAF = 0;
+document.addEventListener('visibilitychange', () => { if (!document.hidden) dockOrb(); });
 function dockOrb() {
-  const cv = $('#orbDock'); if (!cv) return;
   dockRing ||= ringSetup('a1', 136);
-  const g = cv.getContext('2d');
-  const paint = now => { if (!cv.isConnected) { dockRAF = 0; return; } ringFrame(dockRing, now); g.clearRect(0, 0, 136, 136); ringComposite(g, 68, 68, 150, dockRing); dockRAF = reduce || !document.body.classList.contains('home') ? 0 : requestAnimationFrame(paint); };
-  cancelAnimationFrame(dockRAF); paint(performance.now());
+  const paint = now => {
+    const cv = $('#orbDock');
+    if (cv) { const g = cv.getContext('2d'); ringFrame(dockRing, now); g.clearRect(0, 0, 136, 136); ringComposite(g, 68, 68, 150, dockRing); }
+    dockRAF = reduce || document.hidden ? 0 : requestAnimationFrame(paint);
+  };
+  if (!dockRAF) paint(performance.now());
 }
 // the dock, on every screen: Home · Gems · Explore · Sunset/Sunrise · Been there; the current section glows
 function drawDock(x = tally(), L = LIGHT.at === HOME ? LIGHT : {}, sunUp = L.t && L.kind === 'sunset' && L.t > Date.now() + 10 * 60000, gemsN = S.gemsOn ? FEED.length : 0) {
-  const dk = (k, c, icon, label, cnt = '') => `<button class="dk" data-k="${k}" style="--c:${c}" aria-label="${esc(label)}"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">${icon}</svg></span>${cnt ? `<span class="cnt">${cnt}</span>` : ''}<span>${esc(label)}</span></button>`;
+  const dk = (k, c, icon, label, cnt = '') => `<button class="dk" data-k="${k}" style="--c:${c}" aria-label="${esc(label)}${cnt ? ' (' + cnt + ')' : ''}" title="${esc(label)}"><span class="ic"><svg width="25" height="25" viewBox="0 0 24 24" aria-hidden="true">${icon}</svg></span>${cnt ? `<span class="cnt">${cnt}</span>` : ''}</button>`;
   const tm = t => fmtT(t).replace(/\s?(am|pm)$/i, '');
   $('#hTiles').innerHTML = dk('home', '#f5f6f8', HI.home, 'Home') + dk('gems', '#c084fc', HI.gem, 'Gems', gemsN || '')
-    + `<button class="dk go" data-k="explore" aria-label="${S.trip ? 'Back to your trip' : 'Start exploring' + (HOME ? ' around ' + esc(HOME.name) : '')}"><span class="orb"><canvas id="orbDock" width="136" height="136"></canvas></span><span>${S.trip ? 'Trip' : 'Explore'}</span></button>`
+    + `<button class="dk go" data-k="explore" aria-label="${S.trip ? 'Back to your trip' : 'Start exploring' + (HOME ? ' around ' + esc(HOME.name) : '')}"><span class="orb"><canvas id="orbDock" width="136" height="136"></canvas></span></button>`
     + (L.kind === 'sunrise' ? dk('sunset', '#fb923c', HI.rise, 'Sunrise', L.t ? tm(L.t) : '') : dk('sunset', '#ffc53d', HI.sun, 'Sunset', sunUp ? tm(L.t) : ''))
     + dk('been', '#34d399', HI.been, 'Been there', x.n || '');
   markDock(); dockOrb();
