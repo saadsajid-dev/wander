@@ -102,6 +102,11 @@ export async function recordTour(map, plan, { fmtT, photo = null, onProgress = (
     // bottom card
     const bg = ctx.createLinearGradient(0, H - 440, 0, H); bg.addColorStop(0, 'rgba(8,9,11,0)'); bg.addColorStop(1, 'rgba(8,9,11,.92)');
     ctx.fillStyle = bg; ctx.fillRect(0, H - 440, W, 440);
+    // sunset light and embers rising behind the card, like the app's own atmosphere
+    { const tt = performance.now() / 1000; ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      const lg = ctx.createRadialGradient(W / 2, H + 40, 0, W / 2, H + 40, 520); lg.addColorStop(0, 'rgba(255,106,61,.20)'); lg.addColorStop(.5, 'rgba(255,90,122,.07)'); lg.addColorStop(1, 'rgba(255,106,61,0)'); ctx.fillStyle = lg; ctx.fillRect(0, H - 520, W, 520);
+      for (let i = 0; i < 26; i++) { const sp = .05 + ((i * 37) % 11) / 110, life = (tt * sp + i * .137) % 1, x = ((i * 97) % W) + Math.sin(tt + i) * 12, y = H - 40 - life * 420; ctx.fillStyle = `hsla(${18 + (i * 7) % 28},100%,66%,${Math.sin(life * Math.PI) * .7})`; ctx.beginPath(); ctx.arc(x, y, 1 + (i % 3) * .7, 0, 7); ctx.fill(); }
+      ctx.restore(); }
     const cx = 36, cw = W - 72, ch = 214, cy = H - 300, cIn = easeOut(since / 650);
     ctx.save(); ctx.globalAlpha = cIn; ctx.translate(0, (1 - cIn) * 40);
     if (cur >= 0) {

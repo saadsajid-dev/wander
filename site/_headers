@@ -16,3 +16,5 @@
   Cache-Control: no-cache
 /rings.js
   Cache-Control: no-cache
+/fx.js
+  Cache-Control: no-cache

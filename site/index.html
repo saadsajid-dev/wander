@@ -196,7 +196,7 @@ html,body{background:#090a0c}
 
 .page{padding-top:0!important;background:#090a0c!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 .page .shead{top:0!important;margin:0 -18px 6px!important;padding:calc(12px + var(--safe-t)) 18px 12px!important;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transition:background .25s,box-shadow .25s}
-.page .shead.stuck{background:rgba(15,16,19,.94)!important;backdrop-filter:blur(18px) saturate(160%)!important;-webkit-backdrop-filter:blur(18px) saturate(160%)!important;box-shadow:0 1px 0 rgba(255,255,255,.06)}
+.page .shead.stuck{background:rgba(9,10,12,.94)!important;backdrop-filter:blur(18px) saturate(160%)!important;-webkit-backdrop-filter:blur(18px) saturate(160%)!important;box-shadow:0 1px 0 rgba(255,255,255,.06)}
 .page .shead .ibtn{background:rgba(255,255,255,.07)}
 .page>.qs{margin:0 0 16px}
 .gempty{grid-column:1/-1;text-align:center;padding:48px 18px 20px;color:var(--mut)}
@@ -845,12 +845,56 @@ body.typing #start{opacity:0!important;pointer-events:none!important;transition:
 /* visited places wear their badge colour on the map, with a soft glow of the same colour instead of a white rim */
 .hpin.done,.dmk{width:11px;height:11px;border:0!important;background:var(--c,var(--ok))!important;box-shadow:0 0 0 2.5px color-mix(in srgb,var(--c,#34d399) 30%,transparent),0 0 12px 2px var(--c,#34d399),0 0 26px color-mix(in srgb,var(--c,#34d399) 45%,transparent)!important}
 .hpin.gem{border:0!important;box-shadow:0 0 0 2.5px rgba(192,132,252,.3),0 0 10px 1px #c084fc!important}
+
+/* ===== the three moods, everywhere ===== */
+:root{--m1:#ffc53d;--m2:#ff6a3d;--m3:#ff5a7a}
+body.explored{--m1:#6ee7b7;--m2:#34d399;--m3:#22d3ee}
+body.gems,body.loading{--m1:#ff4fd8;--m2:#8b5cf6;--m3:#3b82f6}
+/* the atmosphere sits behind a screen's content and is fully clear across the top, so the status bar meets plain base colour */
+.fxatmos{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;-webkit-mask-image:linear-gradient(transparent 0,transparent calc(var(--safe-t) + 96px),#000 calc(var(--safe-t) + 320px));mask-image:linear-gradient(transparent 0,transparent calc(var(--safe-t) + 96px),#000 calc(var(--safe-t) + 320px))}
+#explored,#gemsSheet,#plan,#start{isolation:isolate}
+#fxLayer{position:fixed;inset:0;z-index:3;pointer-events:none;isolation:isolate;transition:opacity .9s ease}
+#fxLayer.out{opacity:0}
+.fxburst{position:fixed;inset:0;width:100vw;height:100vh;z-index:40;pointer-events:none}
+.fxhap{position:fixed;left:-200px;top:200px;opacity:0;pointer-events:none}
+/* main buttons glow with the mood's light instead of a flat fill */
+.cta{background:linear-gradient(115deg,var(--m1) -20%,var(--m2) 48%,var(--m3) 120%)!important;box-shadow:0 12px 30px -8px color-mix(in srgb,var(--m2) 65%,transparent),inset 0 1px 0 rgba(255,255,255,.28),inset 0 -10px 20px -10px rgba(0,0,0,.25)!important;position:relative;overflow:hidden;isolation:isolate}
+.cta::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(120% 90% at 50% -30%,rgba(255,255,255,.32),transparent 60%);pointer-events:none}
+body.explored .cta{color:#03251a}
+.cta:disabled{filter:saturate(.5)}
+/* light blooms out from your finger */
+.yt,.opt,.chip,#vibes [data-v],.sunlist li{position:relative;overflow:hidden;isolation:isolate}
+.fxbloom{position:absolute;z-index:0;left:var(--x);top:var(--y);width:var(--d);height:var(--d);margin:calc(var(--d) / -2) 0 0 calc(var(--d) / -2);border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(255,255,255,.4),color-mix(in srgb,var(--m1) 45%,transparent) 35%,color-mix(in srgb,var(--m3) 20%,transparent) 55%,transparent 70%);animation:fxbloom .65s cubic-bezier(.2,.7,.3,1) forwards}
+@keyframes fxbloom{from{transform:scale(.08);opacity:1}to{transform:scale(1);opacity:0}}
+/* chosen options glow from inside rather than turning solid white */
+.opt[aria-pressed=true],.chip[aria-pressed=true]{background:color-mix(in srgb,var(--m2) 10%,rgba(255,255,255,.04))!important;color:var(--ink)!important;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--m2) 75%,transparent),inset 0 -22px 40px -18px color-mix(in srgb,var(--m2) 55%,transparent),0 0 26px -10px var(--m2)!important}
+.opt[aria-pressed=true] small{color:var(--mut)!important}
+/* the search bar shimmers with aurora while you type */
+@property --fxa{syntax:'<angle>';inherits:false;initial-value:0deg}
+body.typing #search{box-shadow:0 10px 26px -10px rgba(139,92,246,.65)}
+body.typing #search::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;background:conic-gradient(from var(--fxa),#ff4fd8,#8b5cf6,#3b82f6,#22d3ee,#ff4fd8);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.9;animation:fxspin 4s linear infinite}
+@keyframes fxspin{to{--fxa:360deg}}
+/* a one-time sweep of light across a title */
+.fx-sweep{background-image:linear-gradient(100deg,currentColor 0 36%,var(--s1) 43%,var(--s2) 50%,var(--s3) 57%,currentColor 64% 100%);background-size:280% 100%;background-repeat:no-repeat;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:fxsweep 1.5s cubic-bezier(.4,0,.2,1) both}
+[data-fxm=sunset]{--s1:#ffc53d;--s2:#ff8a5c;--s3:#ff5a7a}
+[data-fxm=aurora]{--s1:#ff4fd8;--s2:#a78bfa;--s3:#22d3ee}
+[data-fxm=stardust]{--s1:#a7f3d0;--s2:#34d399;--s3:#22d3ee}
+@keyframes fxsweep{from{background-position:100% 0}to{background-position:0 0}}
+.stat .fx-sweep{display:inline-block;animation:fxsweep 1.5s cubic-bezier(.4,0,.2,1) both,fxpop .6s var(--spring) both}
+@keyframes fxpop{0%{transform:scale(.7)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+/* stardust landing in the dock */
+.dk .ic.fx-land{animation:fxland .7s var(--spring)}
+@keyframes fxland{0%{transform:scale(1)}35%{transform:scale(1.45);filter:drop-shadow(0 0 10px #34d399) drop-shadow(0 0 18px #34d399)}100%{transform:scale(1)}}
+/* stops on the map: an ember glow underneath, rim in their own colour */
+.mk .pin{border-color:color-mix(in srgb,var(--c) 45%,#fff)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 25%,transparent),0 0 16px 2px color-mix(in srgb,var(--c) 55%,transparent),0 10px 22px -6px rgba(255,120,60,.65)!important}
+@media (prefers-reduced-motion: reduce){.fxbloom,.fx-sweep,body.typing #search::after{animation:none!important}.fx-sweep{-webkit-text-fill-color:currentColor}}
 </style>
 </head>
 <body class="home">
 <div id="map" aria-label="Map"></div>
 
 <button class="ibtn" id="qBack" aria-label="Back"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<div id="fxLayer" aria-hidden="true"></div>
 <div id="search" class="glass" role="search">
  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
  <input id="q" placeholder="Where to? Or describe your day" aria-label="Search a place or describe your day" enterkeyhint="search" autocomplete="off" spellcheck="false">
@@ -1104,6 +1148,7 @@ import { placeKey, cloudAt, getWeather, weatherFor, buildDay, timeline, sunAzimu
 import { storyImage } from './share.js';
 import { recordTour, videoSupported } from './video.js';
 import { ringSetup, ringFrame, ringComposite } from './rings.js';
+import { atmos, atmosMood, collect, embers, sweep, haptic } from './fx.js';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1111,6 +1156,7 @@ const S = { place: null, spots: [], pool: [], skipped: new Set(), sel: -1, mode:
 
 /* ---------------- map ---------------- */
 const CATC = { scenic: '#ffc53d', nature: '#34d399', beaches: '#60a5fa', food: '#ff6a3d', culture: '#c084fc' };
+const ROUTE_GRAD = ['interpolate', ['linear'], ['line-progress'], 0, '#ffc53d', .5, '#ff6a3d', 1, '#ff5a7a'];
 const STYLES = ['https://tiles.openfreemap.org/styles/dark', 'https://tiles.openfreemap.org/styles/positron', 'https://tiles.openfreemap.org/styles/liberty'];
 let styleIdx = 0, ready = false;
 const map = new maplibregl.Map({ container: 'map', style: STYLES[0], center: [134, -26], zoom: 1.7, pitch: 0, attributionControl: false, maxPitch: 75, preserveDrawingBuffer: true, canvasContextAttributes: { antialias: true, preserveDrawingBuffer: true } });
@@ -1131,6 +1177,7 @@ function skyPhase() {
   const rain = !!h && (h.code >= 61 || h.p >= 70);
   document.body.classList.remove('ph-golden', 'ph-blue', 'ph-night', 'ph-rain');
   if (ph) document.body.classList.add('ph-' + ph); if (rain) document.body.classList.add('ph-rain');
+  moodSky(); if (document.body.classList.contains('home')) syncAtmos();
   skyTag.textContent = ph === 'golden' ? '☀ Golden hour now' : ph === 'blue' ? '◐ Blue hour now' : '';
 }
 setInterval(skyPhase, 60000);
@@ -1141,7 +1188,7 @@ map.on('load', closeCredit); map.on('styledata', closeCredit); setTimeout(closeC
 map.on('style.load', () => {
   ready = true;
   proj(!S.place && !HOME);
-  try { map.setSky({ 'sky-color': '#16202b', 'horizon-color': '#2a3a4a', 'fog-color': '#1a222c', 'sky-horizon-blend': .6, 'horizon-fog-blend': .7, 'fog-ground-blend': .55, 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 6, .6, 10, 0] }); } catch {}
+  moodSky();
   tint(); buildings(); addLayers(); if (S.place) showRadius();
   if (S.spots.length) drawRoute(); else homeSun();
 });
@@ -1188,8 +1235,8 @@ function addLayers() {
   map.addLayer({ id: 'fog', type: 'fill', source: 'fog', paint: { 'fill-color': '#000000', 'fill-opacity': .28 } });
   map.addSource('sun', { type: 'geojson', data: E });
   map.addLayer({ id: 'sun-ray', type: 'line', source: 'sun', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#ffc53d', 'line-width': 3.5, 'line-opacity': .95, 'line-dasharray': DASH[0] } });
-  map.addLayer({ id: 'route-glow', type: 'line', source: 'route', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#ff6a3d', 'line-width': 9, 'line-blur': 8, 'line-opacity': .3 } });
-  map.addLayer({ id: 'route-line', type: 'line', source: 'route', layout: { 'line-cap': 'round' }, paint: { 'line-width': 3, 'line-color': '#ff6a3d' } });
+  map.addLayer({ id: 'route-glow', type: 'line', source: 'route', layout: { 'line-cap': 'round' }, paint: { 'line-width': 10, 'line-blur': 9, 'line-opacity': .38, 'line-gradient': ROUTE_GRAD } });
+  map.addLayer({ id: 'route-line', type: 'line', source: 'route', layout: { 'line-cap': 'round' }, paint: { 'line-width': 3.2, 'line-gradient': ROUTE_GRAD } });
   map.addLayer({ id: 'route-dash', type: 'line', source: 'route', paint: { 'line-color': '#fff', 'line-width': 1.2, 'line-opacity': .55, 'line-dasharray': [0, 4, 3] } });
 }
 // marching-ants on the route
@@ -1231,7 +1278,45 @@ function toast(msg, undo) {
   if (undo) { const u = Object.assign(document.createElement('button'), { className: 'undo', textContent: 'Undo' }); u.onclick = () => { t.classList.remove('show'); undo(); }; t.append(u); }
   t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), undo ? 4500 : 2600);
 }
-function setState(st) { resetSheets(); const keep = ['editing', 'clear', 'rating', 'intro'].filter(c => document.body.classList.contains(c) && st !== 'results').concat([...document.body.classList].filter(c => c.startsWith('ph-'))); document.body.className = st; keep.forEach(c => document.body.classList.add(c)); if (st === 'results' && S.float) document.body.classList.add('rfloat'); guardHistory(); if ($('#hTiles').childElementCount) { markDock(); if (st === 'home' || st === 'results') drawDock(); } if (st === 'home') setTimeout(dockOrb, 0); }
+function setState(st) { resetSheets(); const keep = ['editing', 'clear', 'rating', 'intro'].filter(c => document.body.classList.contains(c) && st !== 'results').concat([...document.body.classList].filter(c => c.startsWith('ph-'))); document.body.className = st; keep.forEach(c => document.body.classList.add(c)); if (st === 'results' && S.float) document.body.classList.add('rfloat'); guardHistory(); if ($('#hTiles').childElementCount) { markDock(); if (st === 'home' || st === 'results') drawDock(); } if (st === 'home') setTimeout(dockOrb, 0); syncAtmos(); }
+
+// ---- moods: which atmosphere each screen wears (one at a time; see fx.js) ----
+let lastSt = '';
+function syncAtmos() {
+  const b = document.body.classList, L = $('#fxLayer'), st = ['loading', 'results', 'plan', 'sun', 'explored', 'gems', 'home'].find(c => b.contains(c)) || '';
+  const was = lastSt; lastSt = st;
+  if (b.contains('intro') || b.contains('video') || b.contains('recording')) return atmos(null);
+  if (st !== 'results') L.classList.remove('out');
+  if (st === 'explored') return b.contains('pmap') ? atmos(null) : atmos($('#explored'), 'stardust', { intensity: .85 });
+  if (st === 'gems') return atmos($('#gemsSheet'), 'aurora', { intensity: .6, stars: true });
+  if (st === 'loading') return atmos(L, 'aurora', { intensity: 1, speed: 2.6, stars: true });
+  if (st === 'plan') { atmos($('#plan'), 'sunset', { intensity: .85, bloomY: .97 }); if (was !== 'plan' && was !== 'loading') setTimeout(() => sweep($('#plan [data-s="sum"] .q'), 'sunset'), 380); return; }
+  if (st === 'sun') { atmos(L, 'embers', { intensity: .8, bloomY: 1.02 }); if (was !== 'sun') setTimeout(() => { embers($('#sunSheet'), 20); haptic(); }, 450); return; }
+  if (st === 'results') {
+    // Wander has finished thinking: the aurora warms into sunset light, the plan rises out of it, then the light settles away
+    if (was === 'loading') { atmos(L, 'sunset', { intensity: 1, bloomY: .7 }); haptic('double'); clearTimeout(syncAtmos.t); syncAtmos.t = setTimeout(() => { if (lastSt !== 'results') return; L.classList.add('out'); setTimeout(() => { if (lastSt === 'results') { atmos(null); L.classList.remove('out'); } }, 950); }, 1500); return; }
+    if (!L.classList.contains('out')) atmos(null); return;
+  }
+  if (st === 'home') {
+    // the home screen follows the real sky
+    const m = b.contains('ph-night') ? ['aurora', { intensity: .45, stars: true, speed: .7 }] : b.contains('ph-blue') ? ['aurora', { intensity: .38, stars: false, speed: .7 }] : b.contains('ph-golden') ? ['sunset', { intensity: .9, bloomY: 1.02 }] : ['sunset', { intensity: .4, bloomY: 1.06, speed: .7 }];
+    return atmos($('#start'), m[0], m[1]);
+  }
+  atmos(null);
+}
+// light blooms out from wherever you press a button or tile
+document.addEventListener('pointerdown', e => {
+  const el = e.target.closest('.cta,.yt,.opt,.chip,#vibes [data-v],.sunlist li'); if (!el || el.disabled) return;
+  const r = el.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2.2, s = document.createElement('span');
+  s.className = 'fxbloom'; s.style.cssText = `--x:${e.clientX - r.left}px;--y:${e.clientY - r.top}px;--d:${d}px`;
+  el.append(s); setTimeout(() => s.remove(), 700);
+}, { passive: true });
+// the 3D sky at the horizon takes the current light; the top of the sky stays base colour
+function moodSky() {
+  if (!map.isStyleLoaded?.()) return; const b = document.body.classList;
+  const [h, f] = b.contains('ph-golden') ? ['#ff7a45', '#3a1f24'] : b.contains('ph-blue') ? ['#6b5bd6', '#1b1a36'] : b.contains('ph-night') ? ['#4c2f8a', '#120f22'] : ['#3a4a5e', '#161c24'];
+  try { map.setSky({ 'sky-color': '#090a0c', 'horizon-color': h, 'fog-color': f, 'sky-horizon-blend': .5, 'horizon-fog-blend': .6, 'fog-ground-blend': .6, 'atmosphere-blend': ['interpolate', ['linear'], ['zoom'], 0, 1, 6, .6, 10, 0] }); } catch {}
+}
 // the phone's Back gesture (and Escape) steps back one screen, like the on-screen back buttons; from home it leaves as normal
 function guardHistory() { if (!document.body.classList.contains('home') && !history.state?.w) try { history.pushState({ w: 1 }, '', location.href); } catch {} }
 function goBack() {
@@ -1635,7 +1720,7 @@ function whenFromText(text, j) {
   return '';
 }
 async function describe(text) {
-  $('#sugg').classList.add('hidden'); $('#q').blur(); toast('Reading your day…');
+  $('#sugg').classList.add('hidden'); $('#q').blur(); toast('Reading your day…'); $('#fxLayer').classList.remove('out'); atmos($('#fxLayer'), 'aurora', { intensity: .9, speed: 2.2, stars: true });
   let j = null;
   try { const r = await fetch('/api/intent', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text }) }); j = await r.json(); } catch {}
   if (j?.ok) {
@@ -1656,7 +1741,7 @@ async function describe(text) {
   if (j?.place) { try { const res = await geocode(j.place); if (res.length) return onPlace(res[0]), toast('Your day is set up. Check it, then plan.'); } catch {} }
   if (S.place) { setState('plan'); syncControls(); fitCircle(); return toast('Your day is set up. Check it, then plan.'); }
   if (HOME) { onPlace({ ...HOME }); return toast('Your day is set up. Check it, then plan.'); }
-  toast('Now pick where you’re starting'); $('#needPlace').classList.remove('hidden'); $('#q').focus();
+  syncAtmos(); toast('Now pick where you’re starting'); $('#needPlace').classList.remove('hidden'); $('#q').focus();
 }
 
 
@@ -1897,7 +1982,7 @@ function showBadge(key) {
   st.innerHTML = `<div class="ph"></div><span class="shine"></span>${(d.n || 1) > 1 ? `<span class="xn">${d.n}×</span>` : ''}${kic(d.cat, 34)}<b>${esc(d.name)}</b><small>${d.at ? esc(new Date(d.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })) : ''}</small>${d.r ? `<span class="rt">${RT[d.r]}</span>` : ''}`;
   $('#bpMeta').innerHTML = `${d.kind ? esc(d.kind) + ' · ' : ''}Been here <b>${d.n || 1}×</b>${d.sub ? ' · ' + esc(d.sub) : ''}`;
   if (!history.state?.b) try { history.pushState({ w: 1, b: 1 }, '', location.href); } catch {}
-  pop.dataset.k = key; pop.classList.remove('on'); void pop.offsetWidth; pop.classList.add('on');
+  pop.dataset.k = key; pop.classList.remove('on'); void pop.offsetWidth; pop.classList.add('on'); setTimeout(() => sweep(pop.querySelector('#bpStamp b'), 'stardust'), 420);
   photoFor(d).then(v => { if (v && pop.dataset.k === key) { st.querySelector('.ph').style.backgroundImage = `url("${v.url.replace(/"/g, '%22')}")`; st.classList.add('has-ph'); } }).catch(() => {});
   try { navigator.vibrate?.(12); } catch {}
 }
@@ -2123,7 +2208,8 @@ function stampAnim(s) {
   $('#stampIc').innerHTML = kic(s.cat, 34); $('#stampName').textContent = s.name;
   $('#stampDate').textContent = new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
   el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
-  try { navigator.vibrate?.([10, 40, 18]); } catch {}
+  haptic(); sweep($('#stampName'), 'stardust');
+  collect($('#stamp .stampin'), () => $('#hTiles [data-k="been"] .ic'));
 }
 function askRating(s) {
   rating = { s, k: placeKey(s) };
@@ -2188,6 +2274,12 @@ function explored(list = doneList(), around = HOME, rKm = 10) {
   }
   return all ? hit / all : 0;
 }
+// numbers that went up since you last looked shimmer emerald when the passport opens
+function bumpStats() {
+  let seen = {}; try { seen = JSON.parse(localStorage.getItem('wander-seen-n') || '{}'); } catch {}
+  const now = {}; $$('#exStats .stat').forEach((el, i) => { const b = el.querySelector('b'), v = +b.textContent || 0; now[i] = v; if (seen[i] != null && v > seen[i]) setTimeout(() => sweep(b, 'stardust'), 420 + i * 140); });
+  try { localStorage.setItem('wander-seen-n', JSON.stringify(now)); } catch {}
+}
 function drawExplored() {
   const list = doneList(), x = tally(list), st = streak(list);
   if (document.body.classList.contains('home')) drawTonight();
@@ -2219,7 +2311,7 @@ function drawFog(on) {
 
 let doneMks = [];
 function openExplored() {
-  S.exSel = -1; drawExplored(); setState('explored'); sunRay(null); drawFog(true); clearHomePins();
+  S.exSel = -1; drawExplored(); setState('explored'); bumpStats(); sunRay(null); drawFog(true); clearHomePins();
   doneMks.forEach(m => m.remove()); const list = doneList();
   doneMks = list.map(d => new maplibregl.Marker({ element: badgeDot(Object.assign(document.createElement('div'), { className: 'dmk', title: d.name, style: `--c:${CATC[d.cat] || '#34d399'}` }), d) }).setLngLat([d.lon, d.lat]).addTo(map));
   if (list.length) { const b = new maplibregl.LngLatBounds(); list.forEach(d => b.extend([d.lon, d.lat])); clearPad(); try { map.fitBounds(b, { padding: innerWidth >= 900 ? { left: 460, top: 60, right: 60, bottom: 60 } : { top: 70, left: 40, right: 40, bottom: Math.min(innerHeight * .6, 460) }, maxZoom: 14, pitch: 30, duration: reduce ? 0 : 1200 }); } catch {} }
@@ -2235,8 +2327,8 @@ $('#exList').onclick = e => {
   S.exSel = S.exSel === k ? -1 : k; drawExplored();
   if (S.exSel >= 0) map.flyTo({ center: [d.lon, d.lat], zoom: 14, pitch: 45, duration: reduce ? 0 : 1000 });
 };
-$('#exMap').onclick = () => document.body.classList.add('pmap');
-$('#pmapBack').onclick = () => document.body.classList.remove('pmap');
+$('#exMap').onclick = () => { document.body.classList.add('pmap'); syncAtmos(); };
+$('#pmapBack').onclick = () => { document.body.classList.remove('pmap'); syncAtmos(); };
 function closeExplored() { document.body.classList.remove('pmap'); drawFog(false); doneMks.forEach(m => m.remove()); doneMks = []; setState(S.spots.length ? 'results' : 'home'); if (!S.spots.length) showHome(); else frame(); }
 $('#exClose').onclick = closeExplored;
 $('#reelBtn').onclick = async () => {

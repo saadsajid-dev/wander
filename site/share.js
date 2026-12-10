@@ -131,6 +131,19 @@ function paint(g, plan, spots, stamped, photos, shot) {
 
   if (shot) { g.strokeStyle = 'rgba(255,255,255,.16)'; g.lineWidth = 2; rr(g, box.x, box.y, box.w, box.h, 52); g.stroke(); }
   if (shot) { g.save(); g.font = `500 18px ${SANS}`; g.textAlign = 'right'; g.fillStyle = 'rgba(255,255,255,.5)'; g.fillText('© OpenFreeMap © OpenMapTiles © OpenStreetMap', box.x + box.w - 30, box.y + box.h - 22); g.restore(); }
+  // ---- the moods behind the content: sunset light and rising embers behind the day, stardust behind the stamps
+  {
+    const band = Math.max(1, show) * rowH, cyT = tlY + band * .62, er = seeded(n * 31 + 7);
+    g.save(); g.globalCompositeOperation = 'lighter';
+    blob(g, W * .5, cyT + 120, 820, '255,106,61', .16); blob(g, W * .22, cyT + 60, 520, '255,197,61', .10); blob(g, W * .82, cyT + 80, 520, '255,90,122', .09);
+    for (let i = 0; i < 70; i++) { const x = er() * W, y = tlY - 20 + er() * (band + 40), f = 1 - Math.abs((y - cyT) / band); if (f <= 0) continue; g.fillStyle = `hsla(${18 + er() * 28},100%,66%,${(.15 + er() * .45) * f})`; g.beginPath(); g.arc(x, y, .8 + er() * 2.2, 0, 7); g.fill(); }
+    if (hasStamps) {
+      const sy0 = footY - stampH - 10, cyS = sy0 + stampH * .55, sr = seeded(stamped.length * 53 + 5);
+      blob(g, W * .5, cyS, 640, '52,211,153', .14); blob(g, W * .3, cyS + 40, 380, '45,212,191', .08);
+      for (let i = 0; i < 120; i++) { const a = sr() * 7, r = sr() * 560, x = W / 2 + Math.cos(a) * r, y = cyS + Math.sin(a) * r * .32; g.fillStyle = `hsla(${150 + sr() * 35},85%,${62 + sr() * 18}%,${.12 + sr() * .5})`; g.beginPath(); g.arc(x, y, .6 + sr() * 1.8, 0, 7); g.fill(); }
+    }
+    g.restore();
+  }
   // ---- timeline
   const nodeX = 112, textX = 172, thumb = tall ? 96 : 72, thumbX = W - 80 - thumb;
   if (show > 1) { const tg = g.createLinearGradient(0, tlY, 0, tlY + rowH * (show - 1)); tg.addColorStop(0, 'rgba(255,106,61,.7)'); tg.addColorStop(1, 'rgba(255,197,61,.35)'); g.strokeStyle = tg; g.lineWidth = 3; g.beginPath(); g.moveTo(nodeX, tlY + 30); g.lineTo(nodeX, tlY + rowH * (show - 1) + 30); g.stroke(); }
