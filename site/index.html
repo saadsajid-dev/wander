@@ -2211,7 +2211,8 @@ function drawExplored() {
 // the fog: everything greyed out except where you've been
 function drawFog(on) {
   const src = map.getSource('fog'); if (!src) return;
-  if (!on) return src.setData(E);
+  // no shading: the passport map looks like every other map
+  return src.setData(E);
   const holes = doneList().map(d => ring(d, 0, .8)[0]).filter(Boolean);
   src.setData({ type: 'Feature', geometry: { type: 'Polygon', coordinates: [[[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]], ...holes.map(h => h.slice().reverse())] } });
 }
