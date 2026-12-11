@@ -552,12 +552,17 @@ body.gems #gemsSheet{transform:none;opacity:1;pointer-events:auto}
 #sunEdge .se-sun{position:relative;width:26px;height:26px;flex:none}
 #sunEdge .se-sun::before{content:"";position:absolute;inset:-9px;border-radius:50%;background:radial-gradient(circle,rgba(255,170,90,.55),rgba(255,90,122,.18) 50%,transparent 70%);animation:sunbreath 3.6s ease-in-out infinite}
 #sunEdge .se-sun i{position:absolute;inset:4px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#fff4d2 0 22%,#ffc56b 45%,#ff7a4f 80%,#ff5a7a);box-shadow:0 0 12px rgba(255,160,90,.9)}
-#sunEdge[data-k=sunrise] .se-sun i{background:radial-gradient(circle at 50% 40%,#fffbe8 0 26%,#ffe08a 50%,#ffb38a 85%,#f9a8c4)}
+#sunEdge[data-k=sunrise] .se-sun i{background:radial-gradient(circle at 50% 40%,#fffdf8 0 24%,#ffd9e2 50%,#f2b0d6 78%,#b9a6f5);box-shadow:0 0 12px rgba(242,176,214,.9)}
+#sunEdge[data-k=sunrise]{background:linear-gradient(90deg,rgba(214,170,240,.18),rgba(16,14,24,.72) 60%);box-shadow:inset 0 0 0 1px rgba(214,180,240,.32),0 8px 24px rgba(0,0,0,.35)}
+#sunEdge[data-k=sunrise] .se-sun::before{background:radial-gradient(circle,rgba(242,176,214,.5),rgba(150,170,255,.16) 50%,transparent 70%)}
+#sunEdge[data-k=sunrise] .se-t b{color:rgba(230,205,250,.9)}
+#sunEdge.r{flex-direction:row-reverse;padding:5px 5px 5px 11px}
+#sunEdge.r .se-t{align-items:flex-end}
+#sunEdge.r[data-k=sunset]{background:linear-gradient(270deg,rgba(255,138,92,.16),rgba(20,14,16,.72) 60%)}
+#sunEdge.r[data-k=sunrise]{background:linear-gradient(270deg,rgba(214,170,240,.18),rgba(16,14,24,.72) 60%)}
 #sunEdge .se-t{display:flex;flex-direction:column;line-height:1.1}
 #sunEdge .se-t b{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:rgba(255,214,170,.85)}
 #sunEdge .se-t small{font-size:14px;font-weight:700;color:#fff}
-#sunEdge .se-dir{position:absolute;left:18px;top:50%;width:0;height:0;transform:rotate(var(--ang,0deg))}
-#sunEdge .se-dir i{position:absolute;left:20px;top:-4px;width:0;height:0;border-left:7px solid rgba(255,190,120,.95);border-top:4px solid transparent;border-bottom:4px solid transparent;filter:drop-shadow(0 0 4px rgba(255,140,90,.8))}
 @keyframes sunbreath{50%{transform:scale(1.18);opacity:.75}}
 @media(prefers-reduced-motion:reduce){#sunEdge .se-sun::before{animation:none}}
 /* which way you're facing */
@@ -1117,7 +1122,7 @@ body.ph-blue .skytag{color:#c7d2fe!important}
 
 <button class="ibtn" id="qBack" aria-label="Back"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <div id="fxLayer" aria-hidden="true"></div>
-<div id="sunEdge" role="button" aria-label="Face the sunset"><span class="se-dir"><i></i></span><span class="se-sun"><i></i></span><span class="se-t"><b>Sunset</b><small></small></span></div>
+<div id="sunEdge" role="button" aria-label="Face the sun"><span class="se-sun"><i></i></span><span class="se-t"><b>Sunset</b><small></small></span></div>
 <div id="search" class="glass" role="search">
  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
  <input id="q" placeholder="Where to? Or describe your day" aria-label="Search a place or describe your day" enterkeyhint="search" autocomplete="off" spellcheck="false">
@@ -1504,7 +1509,7 @@ function toast(msg, undo) {
   if (undo) { const u = Object.assign(document.createElement('button'), { className: 'undo', textContent: 'Undo' }); u.onclick = () => { t.classList.remove('show'); undo(); }; t.append(u); }
   t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), undo ? 4500 : 2600);
 }
-function setState(st) { resetSheets(); document.body.classList.remove('adding', 'clipping'); const keep = ['editing', 'clear', 'rating', 'intro'].filter(c => document.body.classList.contains(c) && st !== 'results').concat([...document.body.classList].filter(c => c.startsWith('ph-'))); document.body.className = st; keep.forEach(c => document.body.classList.add(c)); if (st === 'results' && S.float) document.body.classList.add('rfloat'); guardHistory(); if ($('#hTiles').childElementCount) { markDock(); if (st === 'home' || st === 'results') drawDock(); } if (st === 'home') setTimeout(dockOrb, 0); syncAtmos(); try { SE.box = null; placeSunEdge(); } catch {} }
+function setState(st) { resetSheets(); document.body.classList.remove('adding', 'clipping'); const keep = ['editing', 'clear', 'rating', 'intro'].filter(c => document.body.classList.contains(c) && st !== 'results').concat([...document.body.classList].filter(c => c.startsWith('ph-'))); document.body.className = st; keep.forEach(c => document.body.classList.add(c)); if (st === 'results' && S.float) document.body.classList.add('rfloat'); guardHistory(); if ($('#hTiles').childElementCount) { markDock(); if (st === 'home' || st === 'results') drawDock(); } if (st === 'home') setTimeout(dockOrb, 0); syncAtmos(); try { SE.box = null; sunSync(); } catch {} }
 
 // ---- moods: which atmosphere each screen wears (one at a time; see fx.js) ----
 let lastSt = '';
@@ -2020,7 +2025,7 @@ function setHome(p) { if (!isFinite(p?.lat)) return; HOME = { name: String(p.nam
 async function loadLight() {
   drawTonight(); if (!HOME) return;
   const h = HOME, wx = await getWeather(h.lat, h.lon); if (h !== HOME || !wx) return;
-  const now = Date.now(), set = wx.days.map(d => d.sunset).find(t => t > now + 20 * 60000), rise = wx.days.map(d => d.sunrise).find(t => t > now);
+  const now = Date.now(), set = wx.days.map(d => d.sunset).find(t => t > now), rise = wx.days.map(d => d.sunrise).find(t => t > now);
   const night = rise && (!set || rise < set), t = night ? rise : set; if (!t) return;
   Object.assign(LIGHT, { t, kind: night ? 'sunrise' : 'sunset', az: sunAzimuth(new Date(t), h.lat, h.lon), wx: weatherFor(wx, t - 30 * 60000, 60), at: h, days: wx.days, hours: wx.hours });
   skyPhase();
@@ -2263,28 +2268,59 @@ $$('.page').forEach(pg => pg.addEventListener('scroll', () => pg.querySelector('
 $('#gsClose').onclick = () => { setState('home'); showHome(); };
 setInterval(() => { if (document.body.classList.contains('home')) { if (LIGHT.t && LIGHT.t < Date.now()) loadLight(); else drawTonight(); } }, 60000);
 // on the home map: a line from where you are towards the setting (or rising) sun
-function homeSun() {
-  if (S.place) return;
-  if (!HOME || LIGHT.at !== HOME || !LIGHT.t || !sunCard()) return sunShow(null);
-  sunShow(HOME, LIGHT.az, LIGHT.t, LIGHT.kind);
-}
+function homeSun() { sunSync(); }
 /* ---------------- the sun's direction ----------------
    A soft beam of warm light runs from the place towards where the sun sets (or rises), fading as it goes, and the sun
    itself sits at the edge of the screen in that direction, because it's on the horizon, not in a suburb. */
 let SUNV = null, sunRaf = 0;
 const SE = { cur: null, tgt: null, box: null, boxT: 0, raf: 0, last: 0, look: null };
-function sunShow(o, az, t, kind) {
-  const same = SUNV && o && SUNV.o.lat === o.lat && SUNV.o.lon === o.lon && SUNV.az === az;
+/* Two sources: a sun stop you've picked (it shows the view from there), otherwise the "ambient" sun, from where you are,
+   from 3 hours before sunset until 45 min after, and from 3 hours before sunrise until an hour after. */
+let SUNSPEC = null;
+const SUN_WIN = { sunset: [3 * 3600000, 45 * 60000], sunrise: [3 * 3600000, 60 * 60000] };
+const SUN_STATES = ['home', 'plan', 'loading', 'results', 'sun'];
+function sunEvent() {
+  const now = Date.now(), evs = [];
+  (LIGHT.days || []).forEach(d => ['sunset', 'sunrise'].forEach(k => { const t = d[k]; if (t && now >= t - SUN_WIN[k][0] && now <= t + SUN_WIN[k][1]) evs.push({ t, kind: k }); }));
+  return evs.sort((a, b) => Math.abs(a.t - now) - Math.abs(b.t - now))[0] || null;
+}
+function sunOrigin() { return HERE && Date.now() - HERE.at < 30 * 60000 ? HERE : HOME; }
+function sunShow(o, az, t, kind) { SUNSPEC = o ? { o, az, t, kind } : null; sunSync(); }
+function sunSync() {
+  const b = document.body.classList;
+  if (!SUN_STATES.some(c => b.contains(c))) return sunApply(null);
+  if (SUNSPEC) return sunApply(SUNSPEC.o, SUNSPEC.az, SUNSPEC.t, SUNSPEC.kind);
+  const ev = sunEvent(), o = sunOrigin();
+  if (!ev || !o) return sunApply(null);
+  sunApply(o, sunAzimuth(new Date(ev.t), o.lat, o.lon), ev.t, ev.kind);
+}
+setInterval(() => { if (!document.hidden) sunSync(); }, 60000);
+// sunrise is dawn light: pale rose into lilac and blue; sunset is gold into coral and pink
+const BEAM = {
+  sunset: { haze: ['rgba(255,170,90,.30)', 'rgba(255,106,90,.14)', 'rgba(194,91,180,0)'], glow: ['rgba(255,200,120,.55)', 'rgba(255,120,90,.28)', 'rgba(255,90,122,0)'], core: ['rgba(255,244,210,.95)', 'rgba(255,170,110,.6)', 'rgba(255,110,130,0)'] },
+  sunrise: { haze: ['rgba(255,196,214,.26)', 'rgba(196,160,240,.13)', 'rgba(120,170,255,0)'], glow: ['rgba(255,214,226,.55)', 'rgba(214,170,240,.28)', 'rgba(140,180,255,0)'], core: ['rgba(255,250,246,.95)', 'rgba(244,196,232,.6)', 'rgba(160,190,255,0)'] }
+};
+let beamKind = 'sunset';
+function beamColours(kind) {
+  if (kind === beamKind || !map.getLayer('sun-core')) return; beamKind = kind;
+  for (const k of ['haze', 'glow', 'core']) { const [a, m, z] = BEAM[kind][k]; map.setPaintProperty('sun-' + k, 'line-gradient', ['interpolate', ['linear'], ['line-progress'], 0, a, .5, m, 1, z]); }
+}
+function sunApply(o, az, t, kind) {
+  if (o && kind) beamColours(kind);
+  const same = SUNV && o && SUNV.o.lat === o.lat && SUNV.o.lon === o.lon && Math.abs(SUNV.az - az) < 1;
   SUNV = o ? { o: { lat: o.lat, lon: o.lon }, az, t, kind } : null;
   if (!same) SE.cur = null;   // a new sun appears in place; a moving map makes it glide
-  const el = $('#sunEdge'); if (SUNV) { el.querySelector('b').textContent = kind === 'sunrise' ? 'Sunrise' : 'Sunset'; el.dataset.k = kind; sunLabel(); }
-  SE.look = null; el.classList.remove('looking');
+  const el = $('#sunEdge'); if (SUNV) { el.dataset.k = kind; sunLabel(); }
+  if (!same) { SE.look = null; el.classList.remove('looking'); }
   drawSunBeam(); placeSunEdge();
 }
 // "8:00 pm · in 32 min" once it's close
 function sunLabel() {
   if (!SUNV) return; const left = SUNV.t - Date.now();
-  $('#sunEdge small').textContent = fmtT(SUNV.t) + (left > 0 && left < 3 * 3600000 ? ` · ${fmtIn(left)}` : '');
+  const m = Math.max(1, Math.round(Math.abs(left) / 60000)), short = m >= 60 ? `${Math.floor(m / 60)}h${m % 60 ? ' ' + (m % 60) + 'm' : ''}` : `${m}m`;
+  const name = SUNV.kind === 'sunrise' ? 'Sunrise' : 'Sunset';
+  $('#sunEdge b').textContent = left > 0 && left < 3 * 3600000 ? `${name} in ${short}` : left <= 0 && left > -2 * 3600000 ? `${name} ${short} ago` : name;
+  $('#sunEdge small').textContent = fmtT(SUNV.t);
 }
 setInterval(sunLabel, 30000);
 /* Where the beam leaves the screen, in screen pixels. The sun is effectively infinitely far away, so every line in
@@ -2320,8 +2356,8 @@ function drawSunBeam() {
 function sunBox() {
   const now = performance.now(); if (SE.box && now - SE.boxT < 400) return SE.box;
   const el = $('#sunEdge'), vis = sel => { const e = $(sel); if (!e) return null; const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return r.height && cs.opacity !== '0' && cs.visibility !== 'hidden' && cs.display !== 'none' ? r : null; };
-  const tops = ['#search', '#top', '.hhead2'].map(vis).filter(Boolean).map(r => r.bottom), bots = ['#rFloat', '#results', '#sunSheet', '#hQuestBox .hquest', '#hTiles'].map(vis).filter(Boolean).map(r => r.top);
-  const w = el.offsetWidth || 130, h = el.offsetHeight || 40, m = 10, safe = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-t')) || 0;
+  const tops = ['#search', '#top', '.hhead2'].map(vis).filter(Boolean).map(r => r.bottom), bots = ['#rFloat', '#results', '#sunSheet', '#plan', '#hQuestBox .hquest', '#hTiles'].map(vis).filter(Boolean).map(r => r.top);
+  const w = el.offsetWidth || 130, h = el.offsetHeight || 40, m = 4, safe = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-t')) || 0;
   const y0 = Math.max(safe + m, ...tops.map(t => t + m)) + h / 2;
   SE.box = { w, h, x0: m + w / 2, x1: innerWidth - m - w / 2, y0, y1: Math.max(y0, Math.min(innerHeight - m, ...bots.map(t => t - m)) - h / 2) };
   SE.boxT = now; return SE.box;
@@ -2330,11 +2366,20 @@ function sunBox() {
 function placeSunEdge() {
   cancelAnimationFrame(sunRaf);
   sunRaf = requestAnimationFrame(() => {
-    const el = $('#sunEdge'), b = document.body.classList, show = SUNV && (b.contains('home') || b.contains('results') || b.contains('sun')) && !b.contains('typing') && !b.contains('pmap');
+    const el = $('#sunEdge'), b = document.body.classList, show = SUNV && SUN_STATES.some(c => b.contains(c)) && !b.contains('typing') && !b.contains('pmap');
     el.classList.toggle('on', !!show); if (!show) { SE.cur = null; return; }
-    const B = sunBox(), X = sunExit(B);
-    SE.tgt = { x: X.x, y: Math.min(B.y1, Math.max(B.y0, X.y)) };
-    el.style.setProperty('--ang', Math.atan2(X.dy, X.dx) * 180 / Math.PI + 'deg');
+    const B = sunBox();
+    if (B.y1 - B.y0 < B.h) { el.classList.remove('on'); SE.cur = null; return; }   // no room above the sheet
+    const X = sunExit(B);
+    // always on the screen's edge: where the beam runs out under the cards (or isn't in view), it sits on the side the sun is on
+    let x = X.x; const y = Math.min(B.y1, Math.max(B.y0, X.y)), side = Math.abs(X.dx) > .2, atTB = Math.abs(X.y - B.y0) < 1 || Math.abs(X.y - B.y1) < 1;
+    if (side && atTB && (!X.onBeam || Math.abs(X.y - B.y1) < 1)) x = X.dx > 0 ? B.x1 : B.x0;
+    // don't sit on a stop: step along the edge, away from the cards first
+    let yy = y; const pins = [...document.querySelectorAll('.mk .pin, .sunpin')].map(e => e.getBoundingClientRect()).filter(r => r.width);
+    const hits = v => pins.some(r => x - B.w / 2 < r.right + 6 && x + B.w / 2 > r.left - 6 && v - B.h / 2 < r.bottom + 6 && v + B.h / 2 > r.top - 6);
+    if (hits(yy)) for (let k = 1; k < 16; k++) { const up = y - k * 12, dn = y + k * 12; if (up >= B.y0 && !hits(up)) { yy = up; break; } if (dn <= B.y1 && !hits(dn)) { yy = dn; break; } }
+    SE.tgt = { x, y: yy };
+    el.classList.toggle('r', x > innerWidth / 2 + 20);   // on the right edge the sun sits on the outside
     if (!SE.cur) { SE.cur = { ...SE.tgt }; paintSunEdge(); } else if (!SE.raf) SE.raf = requestAnimationFrame(glideSunEdge);
   });
 }
@@ -2842,7 +2887,7 @@ function sunFor(o) {
   const st = sunTime(o); return st ? { t: st.t, kind: st.morning ? 'sunrise' : 'sunset' } : null;
 }
 function sunRay(s) {
-  if (s === null) return sunShow(null);
+  if (s === null) return sunShow(null);   // back to the sun from where you are, if it's that time
   const pick = [s, S.spots.find(x => x.sunsetStop), S.spots.length === 1 ? S.spots[0] : null].find(x => x && sunFor(x));
   if (!pick) return sunShow(null);
   const f = sunFor(pick); sunShow(pick, sunAzimuth(new Date(f.t), pick.lat, pick.lon), f.t, f.kind);
