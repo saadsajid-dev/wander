@@ -3195,7 +3195,7 @@ async function photoFor(p) {
   const k = placeKey(p); if (PH.has(k)) return PH.get(k);
   const mine = await myPhoto(k); if (mine) { const v = { url: URL.createObjectURL(mine), credit: 'Your photo', mine: true }; PH.set(k, v); return v; }
   let v = null;
-  try { const j = await (await fetch(`/api/photo?lat=${(+p.lat).toFixed(5)}&lon=${(+p.lon).toFixed(5)}&name=${encodeURIComponent(p.name || '')}&wiki=${encodeURIComponent(p.wiki || '')}`)).json(); if (j.ok) v = { url: j.url, credit: j.credit, link: j.link }; } catch {}
+  try { const j = await (await fetch(`/api/photo?v=2&lat=${(+p.lat).toFixed(5)}&lon=${(+p.lon).toFixed(5)}&name=${encodeURIComponent(p.name || '')}&wiki=${encodeURIComponent(p.wiki || '')}&wd=${encodeURIComponent(p.wd || '')}&wmc=${encodeURIComponent(p.wmc || '')}&kind=${encodeURIComponent(p.kind || '')}`)).json(); if (j.ok) v = { url: j.url, credit: j.credit, link: j.link }; } catch {}
   PH.set(k, v); return v;
 }
 function hydratePhotos(root = document) {

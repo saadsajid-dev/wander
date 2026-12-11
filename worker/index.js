@@ -235,39 +235,71 @@ async function gemsApi(request, env, url) {
 /* ---------------- photos for stop cards: Wikipedia → Wikimedia Commons nearby → Mapillary (if a token is set) ---------------- */
 const strip = h => String(h || '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
 const JUNK = /\b(map|logo|sign|signage|plan|diagram|icon|coat of arms|flag|locator|chart|scan|document|panorama stitch)\b|\.(svg|pdf|tif|gif|webm|ogv)$/i;
+// A photo is only shown when we're confident it shows the place itself. No photo beats a wrong one.
+// Trusted sources first (the picture the place's own map entry, Wikipedia article or Wikidata item points to);
+// otherwise a nearby Commons photo, but only if its title names the place, nothing about it says animal, vehicle,
+// interior, person or the like, and (when an AI is available) a look at the image agrees it shows the place.
+const GENERIC = new Set('park reserve lookout beach street road cafe restaurant picnic area hall the and of at on in by for with sydney nsw west north south east bar kitchen house garden gardens playground oval track trail walk point creek river bay hill shop store centre center club hotel place square lane station new old upper lower little big st saint mount mt'.split(' '));
+const OFFTOPIC = /\b(birds?|aves|animals?|insects?|fauna|spiders?|butterfl\w*|moths?|lizards?|snakes?|dogs?|cats?|possums?|ducks?|geese|swans?|gulls?|pigeons?|parrots?|cockatoos?|ibis|lorikeets?|kookaburras?|magpies?|galahs?|rosellas?|herons?|egrets?|pelicans?|cormorants?|kangaroos?|wallab\w*|koalas?|bats?|flying.?fox\w*|fish|turtles?|frogs?|bees?|wasps?|dragonfl\w*|beetles?|fungi|mushrooms?|plants? of|flora of|trains?|rail\w*|metro|tram\w*|buses?|bus stops?|vehicles?|cars?|trucks?|aircraft|ships?|interiors?|indoors?|people|portraits?|men|women|children|crowds?|selfies?|events?|protests?|weddings?|logos?|maps?|signs?|signage|plaques?|diagrams?|documents?|screenshots?|text|tickets?|graffiti tags?)\b/i;
+const words = name => (name.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').match(/[a-z0-9']+/g) || []).map(w => w.replace(/'s?$/, '')).filter(w => w.length > 2 && !GENERIC.has(w));
+const namesPlace = (title, name) => { const want = words(name); if (!want.length) return false; const t = ' ' + title.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, ' ') + ' '; const hit = want.filter(w => t.includes(' ' + w + ' ') || t.includes(' ' + w + 's ')).length; return hit >= Math.min(2, want.length); };
+async function commonsInfo(title, H) {
+  const r = await timed(`https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo|categories&cllimit=50&iiprop=url|extmetadata|mime&iiurlwidth=640&titles=${encodeURIComponent(title)}`, H, 6000);
+  const pg = Object.values((await r.json()).query?.pages || {})[0], ii = pg?.imageinfo?.[0];
+  if (!ii || !/jpeg|png|webp/.test(ii.mime || '')) return null;
+  const m = ii.extmetadata || {};
+  return { url: ii.thumburl || ii.url, link: ii.descriptionurl || '', credit: [strip(m.Artist?.value), strip(m.LicenseShortName?.value)].filter(Boolean).join(' · ') || 'Wikimedia Commons',
+    text: [title, strip(m.ImageDescription?.value), strip(m.ObjectName?.value), ...(pg.categories || []).map(c => c.title)].join(' | ') };
+}
+// a quick look at the picture: does it show this place? (Claude if configured, else Workers AI vision; no AI means no extra check)
+async function looksRight(env, img, name, kind) {
+  const q = `Does this photo show "${name}"${kind ? ` (a ${kind.toLowerCase()})` : ''} itself, meaning the place, its building or entrance, its view or landscape, its artwork, or food or drinks served there? Answer NO if it mainly shows something else, such as a train, bus or station, an animal or bird, a person, an unrelated building or room, a sign or a map. Reply with only YES or NO.`;
+  try {
+    if (env.ANTHROPIC_API_KEY) {
+      const r = await timed('https://api.anthropic.com/v1/messages', { method: 'POST', headers: { 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+        body: JSON.stringify({ model: 'claude-haiku-5-5', max_tokens: 5, messages: [{ role: 'user', content: [{ type: 'image', source: { type: 'url', url: img } }, { type: 'text', text: q }] }] }) }, 12000);
+      const j = await r.json(), t = (j.content || []).map(c => c.text || '').join('');
+      if (/yes/i.test(t)) return true; if (/no/i.test(t)) return false;
+    }
+    if (env.AI) {
+      const b = await timed(img, { headers: { 'user-agent': UA } }, 6000); if (!b.ok) return false;
+      const bytes = [...new Uint8Array(await b.arrayBuffer())];
+      const r = await Promise.race([env.AI.run('@cf/llava-hf/llava-1.5-7b-hf', { image: bytes, prompt: q, max_tokens: 5 }), new Promise((_, no) => setTimeout(() => no(new Error('slow')), 12000))]);
+      const t = r?.description || r?.response || '';
+      if (/yes/i.test(t)) return true; if (/no/i.test(t)) return false;
+    }
+  } catch {}
+  return null;   // couldn't tell
+}
 async function photo(url, env) {
   const q = k => url.searchParams.get(k) || '';
-  const lat = +q('lat'), lon = +q('lon'), name = q('name').slice(0, 80), wiki = q('wiki').slice(0, 120);
+  const lat = +q('lat'), lon = +q('lon'), name = q('name').slice(0, 80), wiki = q('wiki').slice(0, 120), wd = q('wd').slice(0, 20), wmc = q('wmc').slice(0, 200), kind = q('kind').slice(0, 40);
   if (!isFinite(lat) || !isFinite(lon)) return json({ ok: false }, 400);
-  const H = { headers: { 'user-agent': UA } };
-  // 1. the place's own Wikipedia article image
+  const H = { headers: { 'user-agent': UA } }, ok = (v, src) => json({ ok: true, url: v.url, credit: v.credit, link: v.link, src }, 200, 604800);
+  // 1. the photo the place's own map entry names
+  if (/^File:/i.test(wmc)) try { const v = await commonsInfo(wmc, H); if (v && !JUNK.test(v.text)) return ok(v, 'osm'); } catch {}
+  // 2. the place's own Wikipedia article image
   if (wiki) try {
     const [lang, title] = /^[a-z]{2,3}:/.test(wiki) ? [wiki.slice(0, wiki.indexOf(':')), wiki.slice(wiki.indexOf(':') + 1)] : ['en', wiki];
     const r = await timed(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, '_'))}`, H, 6000);
     const j = r.ok ? await r.json() : null, src = j?.thumbnail?.source;
-    if (src) return json({ ok: true, url: src.replace(/\/\d+px-/, '/640px-'), credit: 'Wikipedia', link: j.content_urls?.mobile?.page || '' }, 200, 604800);
+    if (src && !/\.svg/i.test(src)) return ok({ url: src.replace(/\/\d+px-/, '/640px-'), credit: 'Wikipedia', link: j.content_urls?.mobile?.page || '' }, 'wikipedia');
   } catch {}
-  // 2. Wikimedia Commons photos taken right there, preferring ones whose title names the place
+  // 3. the image on the place's Wikidata item
+  if (/^Q\d+$/.test(wd)) try {
+    const r = await timed(`https://www.wikidata.org/wiki/Special:EntityData/${wd}.json`, H, 6000);
+    const f = (await r.json()).entities?.[wd]?.claims?.P18?.[0]?.mainsnak?.datavalue?.value;
+    if (f) { const v = await commonsInfo('File:' + f, H); if (v && !JUNK.test(v.text)) return ok(v, 'wikidata'); }
+  } catch {}
+  // 4. a photo taken nearby, only if it clearly names this place and passes the checks
   try {
-    const g = await timed(`https://commons.wikimedia.org/w/api.php?action=query&format=json&list=geosearch&gsnamespace=6&gsradius=300&gslimit=30&gscoord=${lat}|${lon}`, H, 6000);
-    const list = ((await g.json()).query?.geosearch || []).filter(x => !JUNK.test(x.title));
-    const words = name.toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 3 && !/^(park|reserve|lookout|beach|street|road|cafe|restaurant)$/.test(w));
-    const named = list.find(x => words.some(w => x.title.toLowerCase().includes(w)));
-    const pickOne = named || list.find(x => x.dist <= 60);
-    if (pickOne) {
-      const ii = await timed(`https://commons.wikimedia.org/w/api.php?action=query&format=json&prop=imageinfo&iiprop=url|extmetadata|mime&iiurlwidth=640&titles=${encodeURIComponent(pickOne.title)}`, H, 6000);
-      const pg = Object.values((await ii.json()).query?.pages || {})[0]?.imageinfo?.[0];
-      if (pg && /jpeg|png|webp/.test(pg.mime || '')) {
-        const m = pg.extmetadata || {};
-        return json({ ok: true, url: pg.thumburl || pg.url, credit: [strip(m.Artist?.value), strip(m.LicenseShortName?.value)].filter(Boolean).join(' · ') || 'Wikimedia Commons', link: pg.descriptionurl || '' }, 200, 604800);
-      }
+    const g = await timed(`https://commons.wikimedia.org/w/api.php?action=query&format=json&list=geosearch&gsnamespace=6&gsradius=250&gslimit=40&gscoord=${lat}|${lon}`, H, 6000);
+    const list = ((await g.json()).query?.geosearch || []).filter(x => !JUNK.test(x.title) && !OFFTOPIC.test(x.title) && namesPlace(x.title.replace(/^File:/, '').replace(/\.\w+$/, ''), name));
+    for (const x of list.slice(0, 3)) {
+      const v = await commonsInfo(x.title, H); if (!v || JUNK.test(v.text) || OFFTOPIC.test(v.text)) continue;
+      const seen = await looksRight(env, v.url, name, kind); if (seen === false) continue;
+      return ok(v, 'commons');
     }
-  } catch {}
-  // 3. street-level photo from Mapillary (needs a free MAPILLARY_TOKEN secret)
-  if (env.MAPILLARY_TOKEN) try {
-    const r = await timed(`https://graph.mapillary.com/images?access_token=${env.MAPILLARY_TOKEN}&fields=id,thumb_1024_url,creator&lat=${lat}&lng=${lon}&radius=50&limit=1`, {}, 6000);
-    const im = r.ok ? (await r.json()).data?.[0] : null;
-    if (im?.thumb_1024_url) return json({ ok: true, url: im.thumb_1024_url, credit: `${im.creator?.username ? im.creator.username + ' · ' : ''}Mapillary`, link: `https://www.mapillary.com/app/?pKey=${im.id}` }, 200, 604800);
   } catch {}
   return json({ ok: false }, 200, 604800);
 }

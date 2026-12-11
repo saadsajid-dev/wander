@@ -212,7 +212,7 @@ export function candidates(elements, centre, radiusKm, { gems = true, vibes = []
       community: t._community ? { id: t._community, votes: t._votes || 0, link: t._link || '' } : null,
       flowing: wet && k[0] === 'Waterfall',
       note: (t['description:en'] || t.description || '').slice(0, 160), caution: CAUTION[k[0]] || '',
-      wiki: t.wikipedia || '', osm: `https://www.openstreetmap.org/${e.type}/${e.id}`,
+      wiki: t.wikipedia || '', wd: !chain && /^Q\d+$/.test(t.wikidata || '') ? t.wikidata : '', wmc: /^File:/i.test(t.wikimedia_commons || '') ? t.wikimedia_commons : '', osm: `https://www.openstreetmap.org/${e.type}/${e.id}`,
     });
   }
   out.sort((a, b) => b.score - a.score);
