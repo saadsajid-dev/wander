@@ -10,5 +10,7 @@
   "ai": { "binding": "AI" },   // free Workers AI allowance: describes the stops
   // community hidden gems; tables are created by the Worker on first use
   "d1_databases": [{ "binding": "DB", "database_name": "wander-db", "database_id": "7b4b46e2-31de-4e64-9c1d-07aa3bc78b73" }],
+  // golden hour alerts: checks every 15 minutes who is 35–50 minutes from sunset
+  "triggers": { "crons": ["*/15 * * * *"] },
   "observability": { "enabled": true }
 }

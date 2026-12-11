@@ -74,7 +74,7 @@ function loop(now) {
   raf = 0; if (!cv || !cur) return;
   const dt = Math.min(3, (now - (last || now)) / 16.7); last = now;
   const t = (now - t0) / 1000;
-  if (fade < 1) fade = Math.min(1, fade + dt * .016 / 1.1);
+  if (fade < 1) fade = Math.min(1, fade + dt * .016 / (prev ? 1.1 : .55));
   g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
   if (prev && fade < 1) draw(prev, 1 - fade, t, dt); else prev = null;
   draw(cur, fade, t, dt);
@@ -88,8 +88,8 @@ addEventListener('resize', () => { size(); kick(); });
 export function atmos(el, mood, o = {}) {
   if (!cv) { cv = document.createElement('canvas'); cv.className = 'fxatmos'; cv.setAttribute('aria-hidden', 'true'); g = cv.getContext('2d'); }
   if (!el || !mood) { cur = null; prev = null; cv.remove(); host = null; return; }
-  const same = cur && cur.mood === mood && host === el;
-  if (host !== el) { el.prepend(cv); host = el; size(); }
+  const same = cur && cur.mood === mood && host === el, moved = host !== el;
+  if (moved) { el.prepend(cv); host = el; size(); if (!same) { prev = null; cur = null; } }   // a new screen starts clean: no colour carried over
   if (same) { Object.assign(cur, { k: o.intensity ?? cur.k, speed: o.speed ?? cur.speed, bloomY: o.bloomY ?? cur.bloomY, stars: o.stars ?? cur.stars }); }
   else { prev = cur; cur = make(mood, o); fade = prev || !o.instant ? 0 : 1; }
   kick();

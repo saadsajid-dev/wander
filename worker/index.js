@@ -171,6 +171,10 @@ async function db(env) {
       env.DB.prepare('CREATE INDEX IF NOT EXISTS open_place ON open_reports (place)'),
       env.DB.prepare('CREATE TABLE IF NOT EXISTS plans (id TEXT PRIMARY KEY, plan TEXT NOT NULL, created INTEGER NOT NULL)'),
       env.DB.prepare('CREATE TABLE IF NOT EXISTS plan_votes (plan TEXT NOT NULL, stop TEXT NOT NULL, who TEXT NOT NULL, PRIMARY KEY (plan, stop, who))'),
+      env.DB.prepare('CREATE TABLE IF NOT EXISTS plan_live (plan TEXT PRIMARY KEY, key TEXT NOT NULL, done TEXT, cur INTEGER, at INTEGER)'),
+      env.DB.prepare('CREATE TABLE IF NOT EXISTS push_subs (endpoint TEXT PRIMARY KEY, sub TEXT NOT NULL, lat REAL, lon REAL, tz TEXT, last TEXT, created INTEGER)'),
+      env.DB.prepare('CREATE TABLE IF NOT EXISTS push_msgs (endpoint TEXT PRIMARY KEY, title TEXT, body TEXT, url TEXT, at INTEGER)'),
+      env.DB.prepare('CREATE TABLE IF NOT EXISTS kv (k TEXT PRIMARY KEY, v TEXT NOT NULL)'),
     ]);
     schemaReady = true;
   }
@@ -291,8 +295,9 @@ async function plansApi(request, env, url) {
     let b; try { b = await request.json(); } catch { return json({ ok: false }, 400); }
     const plan = String(b.plan || ''); if (!plan || plan.length > 60000) return json({ ok: false }, 400);
     const id = [...crypto.getRandomValues(new Uint8Array(6))].map(x => 'abcdefghjkmnpqrstuvwxyz23456789'[x % 31]).join('');
-    await d.prepare('INSERT INTO plans (id, plan, created) VALUES (?, ?, ?)').bind(id, plan, Date.now()).run();
-    return json({ ok: true, id });
+    const key = [...crypto.getRandomValues(new Uint8Array(12))].map(x => x.toString(16).padStart(2, '0')).join('');
+    await d.batch([d.prepare('INSERT INTO plans (id, plan, created) VALUES (?, ?, ?)').bind(id, plan, Date.now()), d.prepare('INSERT INTO plan_live (plan, key, done, cur, at) VALUES (?, ?, ?, ?, ?)').bind(id, key, '[]', -1, Date.now())]);
+    return json({ ok: true, id, key });
   }
   const id = str(parts[2], 12); if (!id) return json({ ok: false }, 400);
   if (parts[3] === 'vote' && request.method === 'POST') {
@@ -302,9 +307,108 @@ async function plansApi(request, env, url) {
     else await d.prepare('INSERT OR IGNORE INTO plan_votes (plan, stop, who) VALUES (?, ?, ?)').bind(id, stop, who).run();
     return json({ ok: true, votes: await votes(id) });
   }
+  // live trips: the person who shared the plan reports progress with their key; friends read it
+  if (parts[3] === 'live') {
+    if (request.method === 'POST') {
+      let b; try { b = await request.json(); } catch { return json({ ok: false }, 400); }
+      const row = await d.prepare('SELECT key FROM plan_live WHERE plan = ?').bind(id).first();
+      if (!row || row.key !== String(b.key || '')) return json({ ok: false }, 403);
+      const done = JSON.stringify((Array.isArray(b.done) ? b.done : []).slice(0, 20).map(x => str(x, 60)));
+      await d.prepare('UPDATE plan_live SET done = ?, cur = ?, at = ? WHERE plan = ?').bind(done, Math.max(-1, Math.min(20, +b.cur || 0)), Date.now(), id).run();
+      return json({ ok: true });
+    }
+    const l = await d.prepare('SELECT done, cur, at FROM plan_live WHERE plan = ?').bind(id).first();
+    return json({ ok: true, live: l ? { done: JSON.parse(l.done || '[]'), cur: l.cur, at: l.at } : null });
+  }
   const row = await d.prepare('SELECT plan FROM plans WHERE id = ?').bind(id).first();
   if (!row) return json({ ok: false, error: 'That plan link has expired.' }, 404);
-  return json({ ok: true, plan: row.plan, votes: await votes(id) });
+  const l = await d.prepare('SELECT done, cur, at FROM plan_live WHERE plan = ?').bind(id).first();
+  return json({ ok: true, plan: row.plan, votes: await votes(id), live: l ? { done: JSON.parse(l.done || '[]'), cur: l.cur, at: l.at } : null });
+}
+
+/* ---------------- a picture for a TikTok clip, served from here so it always loads ---------------- */
+async function thumb(url) {
+  const link = String(url.searchParams.get('url') || '');
+  if (!/^https:\/\/(www\.|vm\.|vt\.)?tiktok\.com\//.test(link)) return json({ ok: false }, 400);
+  const o = await timed(`https://www.tiktok.com/oembed?url=${encodeURIComponent(link)}`, { headers: { 'user-agent': UA } }, 5000).then(r => r.ok ? r.json() : null).catch(() => null);
+  if (!o?.thumbnail_url) return json({ ok: false }, 404);
+  const img = await timed(o.thumbnail_url, { headers: { 'user-agent': UA } }, 6000).catch(() => null);
+  if (!img?.ok) return json({ ok: false }, 404);
+  return new Response(img.body, { headers: { 'content-type': img.headers.get('content-type') || 'image/jpeg' } });
+}
+
+/* ---------------- golden hour alerts (Web Push without a payload: the app fetches the message) ---------------- */
+const b64u = buf => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+async function vapid(d) {
+  const row = await d.prepare("SELECT v FROM kv WHERE k = 'vapid'").first();
+  if (row) { const j = JSON.parse(row.v); return { pub: j.pub, key: await crypto.subtle.importKey('jwk', j.jwk, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']) }; }
+  const kp = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+  const jwk = await crypto.subtle.exportKey('jwk', kp.privateKey), pub = b64u(await crypto.subtle.exportKey('raw', kp.publicKey));
+  await d.prepare("INSERT OR IGNORE INTO kv (k, v) VALUES ('vapid', ?)").bind(JSON.stringify({ jwk, pub })).run();
+  return vapid(d);   // read back, in case another request won the race
+}
+async function sendPush(d, endpoint) {
+  const { pub, key } = await vapid(d), aud = new URL(endpoint).origin;
+  const enc = o => b64u(new TextEncoder().encode(JSON.stringify(o)));
+  const head = `${enc({ typ: 'JWT', alg: 'ES256' })}.${enc({ aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: 'https://wander.saadsajid47.workers.dev' })}`;
+  const sig = b64u(await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, new TextEncoder().encode(head)));
+  const r = await fetch(endpoint, { method: 'POST', headers: { authorization: `vapid t=${head}.${sig}, k=${pub}`, ttl: '1800', urgency: 'high', 'content-length': '0' } });
+  if (r.status === 404 || r.status === 410) await d.prepare('DELETE FROM push_subs WHERE endpoint = ?').bind(endpoint).run();
+  return r.status;
+}
+// sunset for a day and place (the SunCalc formulas)
+function sunsetAt(date, lat, lon) {
+  const RAD = Math.PI / 180, DAY = 864e5, J1970 = 2440588, J2000 = 2451545, E = RAD * 23.4397, J0 = 0.0009;
+  const d = date.valueOf() / DAY - 0.5 + J1970 - J2000, lw = RAD * -lon, phi = RAD * lat;
+  const n = Math.round(d - J0 - lw / (2 * Math.PI)), ds = J0 + lw / (2 * Math.PI) + n;
+  const M = RAD * (357.5291 + 0.98560028 * ds), C = RAD * (1.9148 * Math.sin(M) + 0.02 * Math.sin(2 * M) + 0.0003 * Math.sin(3 * M));
+  const L = M + C + RAD * 102.9372 + Math.PI, dec = Math.asin(Math.sin(E) * Math.sin(L));
+  const w = Math.acos((Math.sin(-0.833 * RAD) - Math.sin(phi) * Math.sin(dec)) / (Math.cos(phi) * Math.cos(dec)));
+  const Jset = J2000 + J0 + (w + lw) / (2 * Math.PI) + n + 0.0053 * Math.sin(M) - 0.0069 * Math.sin(2 * L);
+  return isFinite(Jset) ? new Date((Jset + 0.5 - J1970) * DAY) : null;
+}
+async function pushApi(request, env, url) {
+  const d = await db(env); if (!d) return json({ ok: false }, 503);
+  if (url.pathname === '/api/push/key') return json({ ok: true, key: (await vapid(d)).pub });
+  if (url.pathname === '/api/push/msg') {
+    const e = String(url.searchParams.get('e') || ''); const m = await d.prepare('SELECT title, body, url FROM push_msgs WHERE endpoint = ?').bind(e).first();
+    return json({ ok: true, title: m?.title || 'Golden hour soon', body: m?.body || 'The light is about to get good. Tap for spots that face the sunset.', url: m?.url || '/?sun=1' });
+  }
+  let b; try { b = await request.json(); } catch { return json({ ok: false }, 400); }
+  const ep = String(b.sub?.endpoint || b.endpoint || '');
+  if (!/^https:\/\//.test(ep) || ep.length > 600) return json({ ok: false }, 400);
+  if (url.pathname === '/api/push/unsub') { await d.prepare('DELETE FROM push_subs WHERE endpoint = ?').bind(ep).run(); return json({ ok: true }); }
+  if (url.pathname === '/api/push/sub') {
+    const lat = +b.lat, lon = +b.lon; if (!isFinite(lat) || !isFinite(lon)) return json({ ok: false }, 400);
+    await d.prepare('INSERT OR REPLACE INTO push_subs (endpoint, sub, lat, lon, tz, last, created) VALUES (?, ?, ?, ?, ?, (SELECT last FROM push_subs WHERE endpoint = ?), ?)')
+      .bind(ep, JSON.stringify(b.sub).slice(0, 2000), Math.round(lat * 100) / 100, Math.round(lon * 100) / 100, str(b.tz, 40) || 'UTC', ep, Date.now()).run();
+    return json({ ok: true });
+  }
+  return json({ ok: false }, 404);
+}
+// every 15 minutes: anyone whose sunset is 35–50 minutes away gets one alert a day
+async function goldenHour(env) {
+  const d = await db(env); if (!d) return;
+  const now = Date.now(), subs = (await d.prepare('SELECT endpoint, lat, lon, tz, last FROM push_subs').all()).results || [];
+  for (const u of subs) {
+    const set = sunsetAt(new Date(now), u.lat, u.lon); if (!set) continue;
+    const mins = (set - now) / 60000, today = new Date(now).toLocaleDateString('en-CA', { timeZone: u.tz || 'UTC' });
+    if (mins < 35 || mins >= 50 || u.last === today) continue;
+    const t = set.toLocaleTimeString('en-AU', { timeZone: u.tz || 'UTC', hour: 'numeric', minute: '2-digit' }).replace(/\s/g, ' ').toLowerCase();
+    await d.batch([
+      d.prepare('INSERT OR REPLACE INTO push_msgs (endpoint, title, body, url, at) VALUES (?, ?, ?, ?, ?)').bind(u.endpoint, 'Golden hour starts now', `Sunset at ${t}. Tap for spots near you that face it.`, '/?sun=1', now),
+      d.prepare('UPDATE push_subs SET last = ? WHERE endpoint = ?').bind(today, u.endpoint),
+    ]);
+    try { await sendPush(d, u.endpoint); } catch {}
+  }
+}
+
+/* ---------------- fair use: a few requests a minute per address for the costly routes ---------------- */
+const HITS = new Map();
+function limited(request, group, max) {
+  const ip = request.headers.get('cf-connecting-ip') || 'anon', k = group + '|' + ip, now = Date.now(), h = HITS.get(k);
+  if (!h || now - h.t > 60000) { HITS.set(k, { t: now, n: 1 }); if (HITS.size > 5000) HITS.clear(); return false; }
+  return ++h.n > max;
 }
 
 /* ---------------- a short written memory of a finished trip ---------------- */
@@ -360,6 +464,11 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     try {
+      const busy = () => json({ ok: false, error: 'Too many requests. Try again in a minute.' }, 429);
+      if (request.method === 'POST' && /^\/api\/(intent|curate|recap)$/.test(url.pathname) && limited(request, 'ai', 20)) return busy();
+      if (request.method === 'POST' && /^\/api\/(gems|plans)/.test(url.pathname) && limited(request, 'write', 40)) return busy();
+      if (url.pathname.startsWith('/api/push')) return await pushApi(request, env, url);
+      if (url.pathname === '/api/thumb') { if (limited(request, 'thumb', 60)) return busy(); return await cached(request, ctx, 86400, () => thumb(url)); }
       if (url.pathname === '/api/geo') return await cached(request, ctx, 86400, () => geo(url, request, env));
       if (url.pathname === '/api/scout') return await cached(request, ctx, 3600, () => scout(url, env));
       if (url.pathname === '/api/curate' && request.method === 'POST') return await curateApi(request, env);
@@ -374,4 +483,5 @@ export default {
     } catch (e) { return json({ ok: false, error: 'Something went wrong.', detail: String(e?.message || e) }, 500); }
     return env.ASSETS.fetch(request);
   },
+  async scheduled(event, env, ctx) { ctx.waitUntil(goldenHour(env)); },
 };

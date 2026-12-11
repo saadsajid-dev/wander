@@ -162,7 +162,6 @@ body.results.rfloat #rFloat>*{pointer-events:auto}
 body.results.rfloat #results{transform:translateY(calc(100% + 20px))!important;opacity:0!important;pointer-events:none!important}
 .rf-head{margin:0 12px;display:flex;align-items:center;gap:6px;padding:6px 6px 6px 8px;border-radius:22px;touch-action:none}
 .rf-sum{flex:1;min-width:0;display:flex;align-items:center;gap:10px;text-align:left;padding:2px;color:var(--ink)}
-.rf-up{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--fill2)}
 .rf-tx{min-width:0}
 .rf-tx b{display:block;font-family:var(--disp);font-size:17px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rf-tx small{display:block;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -190,7 +189,6 @@ body.results.rfloat #results{transform:translateY(calc(100% + 20px))!important;o
 @media(min-width:900px){#rFloat{left:24px;right:auto;width:420px}}
 
 /* one base colour, the map's own: iOS paints the status bar from it, so every screen's top melts into the bar with no seam */
-#topfade{display:none}
 #plan.full{background:#090a0c!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 html,body{background:#090a0c}
 
@@ -585,7 +583,7 @@ body.gems #gemsSheet{transform:none;opacity:1;pointer-events:auto}
 .tile2{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;height:96px;border-radius:18px;background:var(--fill);font-size:14.5px;font-weight:600;color:var(--ink);transition:transform .15s,background .2s,box-shadow .2s}
 .tile2 svg{color:var(--c)}
 .tile2[aria-pressed=true]{background:color-mix(in srgb,var(--c) 20%,var(--fill));box-shadow:inset 0 0 0 2px var(--c)}
-.tile2[aria-pressed=true]::after{content:"✓";position:absolute;top:7px;right:10px;font-size:12px;font-weight:800;color:var(--c)}
+.tile2[aria-pressed=true]::after{content:"";width:14px;height:14px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat;position:absolute;top:7px;right:10px;font-size:12px;font-weight:800;color:var(--c)}
 .dietgrid{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
 .dietgrid button{height:46px;padding:0 18px;border-radius:999px;background:var(--fill);font-size:15px;font-weight:600}
 .dietgrid button[aria-pressed=true]{background:var(--ok);color:#06281b}
@@ -801,7 +799,7 @@ body.plan .rh{display:grid}
 #savedItems b{display:block;font-weight:600}
 #savedItems small{color:var(--mut)}
 #cross{position:fixed;z-index:3;left:50%;top:38%;width:0;height:0;display:none;pointer-events:none}
-#cross i{position:absolute;left:-14px;top:-36px;width:28px;height:36px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 30'%3E%3Cpath d='M12 29s10-9.5 10-17A10 10 0 002 12c0 7.5 10 17 10 17z' fill='%23ff6a3d' stroke='white' stroke-width='2'/%3E%3Ccircle cx='12' cy='12' r='4' fill='white'/%3E%3C/svg%3E");filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
+#cross i{position:absolute;left:-14px;top:-36px;width:28px;height:36px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 30'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff4fd8'/%3E%3Cstop offset='.55' stop-color='%238b5cf6'/%3E%3Cstop offset='1' stop-color='%233b82f6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M12 29s10-9.5 10-17A10 10 0 002 12c0 7.5 10 17 10 17z' fill='url%28%23g%29' stroke='white' stroke-opacity='.85' stroke-width='1.4'/%3E%3Cpath d='M8 9h8l2 3-6 7-6-7z' fill='white'/%3E%3C/svg%3E");filter:drop-shadow(0 6px 10px rgba(0,0,0,.5))}
 body.adding #cross{display:block}
 body.adding #add{transform:none;opacity:1;pointer-events:auto}
 body.adding #results,body.adding #top{opacity:0!important;pointer-events:none!important}
@@ -818,9 +816,9 @@ body.adding #results,body.adding #top{opacity:0!important;pointer-events:none!im
 #toast:not(.show){opacity:0;pointer-events:none;visibility:hidden}
 
 /* icons are just icons: no tiles or circles behind them; a press lights the icon itself */
-.ibtn,.rf-up,.hquest .qx,.xbtn,.ylast .yl-i,.prow .ic,#sugg .sp i,#sugg .sp.add i,#top .ibtn,.rtop .ibtn,.rf-icons .ibtn,.page .shead .ibtn,.whead .ibtn,#sunSheet .shead .ibtn,#gemView .shead .ibtn,#editor .edback{background:transparent!important;box-shadow:none!important;border-radius:0!important}
-.ibtn,.rf-up,.hquest .qx,.xbtn{transition:color .15s,transform .15s var(--ease),opacity .15s;-webkit-tap-highlight-color:transparent}
-.ibtn:active,.rf-up:active,.hquest .qx:active,.xbtn:active,.ibtn.on{color:var(--acc)!important;transform:scale(.86)}
+.ibtn,.hquest .qx,.xbtn,.ylast .yl-i,.prow .ic,#sugg .sp i,#sugg .sp.add i,#top .ibtn,.rtop .ibtn,.rf-icons .ibtn,.page .shead .ibtn,.whead .ibtn,#sunSheet .shead .ibtn,#gemView .shead .ibtn,#editor .edback{background:transparent!important;box-shadow:none!important;border-radius:0!important}
+.ibtn,.hquest .qx,.xbtn{transition:color .15s,transform .15s var(--ease),opacity .15s;-webkit-tap-highlight-color:transparent}
+.ibtn:active,.hquest .qx:active,.xbtn:active,.ibtn.on{color:var(--acc)!important;transform:scale(.86)}
 .ibtn:focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:10px!important}
 .ibtn svg[width="16"]{width:24px;height:24px}
 .ibtn svg[width="18"]{width:22px;height:22px}
@@ -852,7 +850,7 @@ body.explored{--m1:#6ee7b7;--m2:#34d399;--m3:#22d3ee}
 body.gems,body.loading{--m1:#ff4fd8;--m2:#8b5cf6;--m3:#3b82f6}
 /* the atmosphere sits behind a screen's content and is fully clear across the top, so the status bar meets plain base colour */
 .fxatmos{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;-webkit-mask-image:linear-gradient(transparent 0,transparent calc(var(--safe-t) + 96px),#000 calc(var(--safe-t) + 320px));mask-image:linear-gradient(transparent 0,transparent calc(var(--safe-t) + 96px),#000 calc(var(--safe-t) + 320px))}
-#explored,#gemsSheet,#plan,#start{isolation:isolate}
+#explored,#gemsSheet,#plan,#start,#ready{isolation:isolate}
 #fxLayer{position:fixed;inset:0;z-index:3;pointer-events:none;isolation:isolate;transition:opacity .9s ease}
 #fxLayer.out{opacity:0}
 .fxburst{position:fixed;inset:0;width:100vw;height:100vh;z-index:40;pointer-events:none}
@@ -920,6 +918,174 @@ body.typing #search::after{content:"";position:absolute;inset:0;border-radius:in
 #rateDone{color:#03251a!important}
 #rate .dietgrid button{background:rgba(255,255,255,.045)}
 .rateopts button,#rate .photoBtn{position:relative;overflow:hidden;isolation:isolate}
+
+/* ===== trip cards: front, back, actions ===== */
+.fc>.top .tr{display:flex;gap:6px;align-items:center}
+.fc .num svg{width:13px;height:13px}
+.fvb{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:800;padding:3px 8px;border-radius:999px;background:rgba(139,92,246,.55);color:#fff}
+.fvb svg{width:10px;height:10px}
+.fc.fce{justify-content:center;gap:6px;background:linear-gradient(160deg,rgba(255,106,61,.16),rgba(20,21,26,.9))!important;width:calc(100vw - 24px);max-width:420px}
+.fc.fce small{white-space:normal;color:var(--mut);line-height:1.35}
+.fc.fce .link{align-self:flex-start;margin-top:4px;color:var(--acc);font-weight:700;background:none;border:0;padding:0;font-size:14px}
+#tryLater{flex:1;height:52px}
+.fc-acts.two{display:grid!important;grid-template-columns:repeat(var(--cols,4),1fr);align-content:center;justify-items:center;row-gap:2px;padding:6px 10px}
+.fc-acts button{position:relative}
+.fc-acts button i{position:absolute;right:2px;top:4px;font-style:normal;font-size:11px;font-weight:800;color:#c4b5fd}
+.fc-acts button[data-fa=vote]{color:#c4b5fd}.fc-acts button[data-fa=vote].on{color:#a78bfa}.fc-acts button[data-fa=vote].on svg path{fill:currentColor}
+.fc-acts button[data-fa=info]{color:#cfd3da}
+.fc{transition:transform .2s var(--spring),height .38s var(--spring)}
+.fc.flip{height:min(300px,46vh)}
+.fb{position:absolute!important;inset:0;z-index:4!important;display:flex;flex-direction:column;background:linear-gradient(180deg,rgba(14,15,19,.9),rgba(9,10,12,.96));-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);border-radius:inherit;animation:fbIn .42s var(--spring) both;transform-origin:50% 100%}
+@keyframes fbIn{from{opacity:0;transform:perspective(700px) rotateX(-16deg) translateY(12px)}to{opacity:1;transform:none}}
+.fb::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--c);opacity:.85;border-radius:22px 22px 0 0}
+.fbs{flex:1;overflow-y:auto;overscroll-behavior:contain;padding:14px 14px 6px;-webkit-overflow-scrolling:touch}
+.fbh{display:flex;gap:9px;align-items:center;margin-bottom:6px}
+.fbh .num{flex:none}.fbh b{font-size:17px!important;white-space:normal!important}
+.fb .dm{margin:0 0 6px;font-size:13px;color:var(--mut)}.fb .dm b{color:var(--gold)}
+.fb .why{margin:0 0 8px;font-size:14px;line-height:1.42;color:#e8eaee}
+.fb .bh{display:inline-flex;gap:5px;align-items:center;margin:0 0 6px;font-size:12.5px;font-weight:700;color:#6ee7b7}
+.fb .tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.fb .ptip,.fb .warn{font-size:12.5px;line-height:1.4;margin:0 0 8px}
+.fb .phc{font-size:11.5px;color:var(--dim);margin:0}.fb .phc a{color:var(--mut)}
+.fba{display:flex;gap:2px;justify-content:space-around;align-items:center;padding:4px 8px 8px;border-top:1px solid rgba(255,255,255,.06)}
+.fba .bb{position:relative;width:46px;height:42px;display:grid;place-items:center;background:none;border:0;color:#e5e7eb;text-decoration:none;transition:transform .15s,color .15s}
+.fba .bb:active{transform:scale(.86);color:var(--acc)}
+.fba .bb i{position:absolute;right:0;top:2px;font-style:normal;font-size:11px;font-weight:800;color:#c4b5fd}
+.fba .bb.on{color:#a78bfa}.fba .bb.on svg path{fill:currentColor}
+.fchint{align-self:center;margin:0 0 -2px;display:flex;align-items:center;gap:8px;padding:6px 12px;border-radius:999px;background:rgba(9,10,12,.72);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);font-size:12px;font-weight:600;color:#d6d9de;box-shadow:inset 0 0 0 1px rgba(255,255,255,.08);animation:fcIn .5s .6s ease both}
+.fchint i{width:3px;height:3px;border-radius:50%;background:var(--dim)}
+/* a clip, full size, on dark glass */
+#clipPop{z-index:14;left:12px;right:12px;top:auto;width:auto;max-width:440px;margin:0 auto;max-height:calc(100dvh - var(--dockH) - var(--safe-t) - 40px);bottom:calc(var(--dockH) + 8px);padding:12px;border-radius:26px;display:flex;flex-direction:column;align-items:center;gap:8px;opacity:0;pointer-events:none;transform:translateY(24px) scale(.98);transition:opacity .25s,transform .4s var(--spring);--m1:#ff4fd8;--m2:#8b5cf6;--m3:#3b82f6}
+body.clipping #clipPop{opacity:1;pointer-events:auto;transform:none}
+body.clipping #scrim{opacity:1;pointer-events:auto}
+.cph{width:100%;display:flex;align-items:center;justify-content:space-between;padding:0 2px 0 6px}
+.cph b{font-family:var(--disp);font-size:17px}
+#clipBody{width:100%;display:flex;flex-direction:column;align-items:center}
+.clip{background:radial-gradient(80% 60% at 50% 40%,rgba(139,92,246,.18),transparent),#0b0c10!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.clip iframe{color-scheme:dark}
+.cliplink{display:inline-flex;align-items:center;gap:6px;margin:8px 0 2px;font-size:13.5px;font-weight:700;color:#c4b5fd;text-decoration:none}
+
+/* errors: a calm card with a way forward */
+#err:empty{display:none}
+#err{display:flex;align-items:center;gap:10px;margin:2px 0 12px;padding:12px 12px 12px 14px;border-radius:18px;background:linear-gradient(135deg,rgba(255,106,61,.14),rgba(255,90,122,.08));box-shadow:inset 0 0 0 1px rgba(255,138,92,.28);color:#ffd9cc;font-size:13.5px;line-height:1.35;animation:fcIn .3s ease both}
+#err .ei{flex:none;color:#ff8a5c;display:grid}
+#err .et{flex:1}
+#err .eb{flex:none;border:0;border-radius:999px;padding:8px 13px;font-weight:700;font-size:13px;color:#fff;background:rgba(255,255,255,.1)}
+/* Home: where are you exploring? */
+.hwhere{align-items:flex-start!important;padding:14px!important;cursor:default}
+.hwhere .hwi{flex:none;width:44px;height:44px;display:grid;place-items:center;color:var(--gold);filter:drop-shadow(0 0 10px rgba(255,197,61,.5))}
+.hwhere small{white-space:normal!important}
+.hwb{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.cta.sm,.vbtn.sm{height:38px!important;padding:0 14px!important;font-size:13.5px!important;border-radius:999px!important;width:auto!important;flex:none}
+.hquest .hqk svg{vertical-align:-1px}
+
+/* toasts never sit on top of the wordmark or the search bar */
+#toast{opacity:0;transition:transform .35s var(--ease),opacity .25s!important}
+#toast.show{opacity:1}
+body.home #toast{top:calc(156px + var(--safe-t))}
+body.typing #toast{top:calc(var(--vvh,100dvh) - 64px)}
+
+/* ===== one design system ===== */
+/* buttons: 1) main action glows in the screen's mood  2) glass secondary  3) text link */
+.cta,.primary,.mini.go,.vbtn.ok,.mini.vote.done,.mini.been.on{background:linear-gradient(115deg,var(--m1) -20%,var(--m2) 48%,var(--m3) 120%)!important;color:#fff!important;box-shadow:0 10px 26px -10px color-mix(in srgb,var(--m2) 70%,transparent),inset 0 1px 0 rgba(255,255,255,.28)!important;border:0}
+.vbtn.ok,.mini.been.on{--m1:#6ee7b7;--m2:#34d399;--m3:#22d3ee;color:#03251a!important}
+.mini.go{flex:none;width:auto!important;min-width:max-content;padding:0 16px!important;white-space:nowrap}
+.ghost,.vbtn:not(.ok),.mini:not(.go):not(.been):not(.vote){background:rgba(255,255,255,.07)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.09);color:var(--ink)}
+.ghost.wide{width:100%;height:48px;border-radius:15px;margin-top:8px;font-weight:600}
+.link{color:var(--m2)}
+body.explored .link{color:#6ee7b7}
+/* selected: one inner glow everywhere; a white pill only for true segmented controls */
+.sunlist li.on{background:rgba(255,197,61,.1)!important;box-shadow:inset 0 0 0 1.5px rgba(255,197,61,.8),inset 0 -22px 40px -18px rgba(255,197,61,.45),0 0 26px -10px #ffc53d!important}
+.sunlist .rd{display:none}
+.chip[aria-pressed=true],#gType .chip[aria-pressed=true]{border:0!important}
+/* three title sizes: page, sheet, card */
+#plan.full .step .q,.page .shead h2{font-size:30px!important;font-family:var(--disp);letter-spacing:-.02em;line-height:1.1}
+.ed h3,#sunSheet h2,.shead h2,#rate .q,.rtop h2,.ptitle h2,#ready .shead h2,#add .shead h2,.cph b,#bpop h3{font-size:22px!important;font-family:var(--disp);font-weight:700;letter-spacing:-.01em;line-height:1.15}
+.fc b,.sunlist b,.hquest b,.fbh b,.prow b{font-size:17px!important}
+/* small caps only as the line above a title */
+#sugg .sec{text-transform:none!important;letter-spacing:0!important;font-size:13px!important;font-weight:600;color:var(--mut)}
+/* sheet headers: back arrow then title, the same everywhere */
+#add .shead,#ready .shead{display:flex;align-items:center;gap:6px;margin:0 0 8px -6px}
+#add .shead .ibtn,#ready .shead .ibtn{width:40px;height:40px;flex:none}
+#ready .shead h2{margin:0}
+/* results header: arrow on its own, title on glass */
+#top{background:none!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0!important;gap:2px!important;border-radius:0!important}
+#top .ibtn{width:40px!important;height:44px!important}
+#top .tpill{display:flex;flex-direction:column;min-width:0;padding:7px 14px 8px;border-radius:16px}
+#top .tpill b{font-size:15px}
+
+/* passport: everything in the stardust colours */
+.badge{display:inline-flex;align-items:center;gap:5px;background:rgba(52,211,153,.12)!important;color:#6ee7b7!important;box-shadow:inset 0 0 0 1px rgba(110,231,183,.18)}
+.badge svg{width:12px;height:12px}
+.badge.next{background:rgba(255,255,255,.05)!important;color:var(--mut)!important;box-shadow:none}
+#explored{--m1:#6ee7b7;--m2:#34d399;--m3:#22d3ee}
+#explored .mini.go{color:#03251a!important}
+#reelBtn{gap:7px}
+.rti{vertical-align:-3px}
+.subs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.subs li{padding:12px;border-radius:16px;background:radial-gradient(120% 120% at 20% 0%,rgba(52,211,153,calc(var(--g) * .32)),rgba(255,255,255,.03) 70%);box-shadow:inset 0 0 0 1px rgba(110,231,183,calc(var(--g) * .35))}
+.subs b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.subs small{font-size:12px;color:#6ee7b7}
+.saved .savedopen{display:block;width:100%;text-align:left;background:none;border:0;padding:0;color:inherit}
+.trips li{background:rgba(255,255,255,.04)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+/* the golden hour label reads at a glance */
+.skytag{font-size:13px!important;padding:7px 12px!important;display:flex;align-items:center;gap:6px;color:#ffe2a8;box-shadow:inset 0 0 0 1px rgba(255,197,61,.35),0 0 24px -8px rgba(255,197,61,.6)}
+body.ph-blue .skytag{color:#c7d2fe;box-shadow:inset 0 0 0 1px rgba(129,140,248,.4),0 0 24px -8px rgba(129,140,248,.6)}
+
+/* the last screens join the moods */
+#ready{--m1:#ffc53d;--m2:#ff6a3d;--m3:#ff5a7a}
+#ready .fxatmos{-webkit-mask-image:none;mask-image:none;border-radius:inherit;position:absolute}
+#add,#gemView{--m1:#ff4fd8;--m2:#8b5cf6;--m3:#3b82f6}
+#add,#gemView{box-shadow:inset 0 1px 0 rgba(196,181,253,.22),0 -20px 60px -30px rgba(139,92,246,.55)!important}
+#cross i{filter:drop-shadow(0 0 12px rgba(167,139,250,.8))}
+.menu{box-shadow:inset 0 0 0 1px rgba(255,255,255,.08),0 0 0 1px rgba(0,0,0,.2),0 24px 60px -20px rgba(0,0,0,.8),0 -12px 40px -24px color-mix(in srgb,var(--m2) 60%,transparent)!important}
+.menu button svg{color:var(--m1)}
+#tripBar.glass{box-shadow:inset 0 1px 0 rgba(255,197,61,.22),0 14px 40px -18px rgba(255,106,61,.5)!important}
+#tbK{color:#ffc53d!important}
+#tbDone{gap:6px}
+#editor.saved,#editor[data-ed=saved]{--m2:#ff6a3d}
+
+/* hidden gem cards: the clip's picture, or aurora art when there isn't one */
+.gcardv{background:radial-gradient(90% 80% at 80% 0%,rgba(255,79,216,.32),transparent 60%),radial-gradient(90% 90% at 0% 100%,rgba(59,130,246,.3),transparent 60%),linear-gradient(160deg,#2a1d4a,#12131a 75%)!important}
+.gcardv .gart{position:absolute;right:12px;top:42px;color:rgba(196,181,253,.5);filter:drop-shadow(0 0 14px rgba(167,139,250,.8))}
+.gcardv .gart svg{width:34px;height:34px}
+.gcardv.has-ph .gart{display:none}
+.gcardv::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.2),transparent 35%,rgba(0,0,0,.72));pointer-events:none}
+.gcardv>*:not(.ph){position:relative;z-index:1}
+.gcardv .top{position:absolute!important}
+.gcardv .plat{display:inline-flex;align-items:center;gap:4px}
+
+#sunSheet .shead{align-items:center}
+#sunBell{flex:none;width:44px;height:44px;color:var(--mut)}
+#sunBell.on{color:#ffc53d}
+#sunBell.on svg path:first-child{fill:currentColor;filter:drop-shadow(0 0 8px rgba(255,197,61,.7))}
+
+.rainswap{margin:0 12px;display:flex;align-items:center;gap:10px;padding:10px 8px 10px 12px;border-radius:20px;box-shadow:inset 0 0 0 1px rgba(147,197,253,.25),0 10px 30px -14px rgba(59,130,246,.6)!important;animation:fcIn .35s ease both}
+.rainswap .ri{flex:none;color:#93c5fd;display:grid}
+.rainswap .rt{flex:1;min-width:0}.rainswap b{display:block;font-size:13.5px}.rainswap small{display:block;font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rainswap .rb{flex:none;height:34px;padding:0 14px;border-radius:999px;border:0;font-weight:700;font-size:13px;color:#0b1a33;background:linear-gradient(115deg,#bfdbfe,#60a5fa)}
+.rainswap .rx{flex:none;width:32px;height:34px;color:var(--mut)}
+
+.hquest.mem .hqk{color:#6ee7b7!important}
+.hquest .reelph{display:grid!important;place-items:center;color:#d1fae5;background:radial-gradient(70% 70% at 50% 40%,rgba(52,211,153,.55),rgba(6,40,30,.9))!important}
+.hquest .reelph svg{width:22px;height:22px;filter:drop-shadow(0 0 8px rgba(110,231,183,.8))}
+
+body.pmap #search,body.pmap #sugg,body.pmap .skytag{opacity:0!important;pointer-events:none!important}
+@media(min-width:900px){.hdock{left:0!important;right:0!important;margin:0 auto!important;width:480px!important}.hquest{left:0!important;right:0!important;margin:0 auto!important;width:480px!important}}
+
+.stamps .detail .acts{flex-wrap:wrap;row-gap:8px}
+.stamps .detail .acts .go{flex:none!important;min-width:max-content!important}
+.stamps .detail .acts .sp{flex:1}
+
+.clipcover{position:relative;display:block;width:100%;height:190px;margin:10px 0 2px;border:0;padding:0;border-radius:18px;overflow:hidden;background:radial-gradient(80% 70% at 70% 10%,rgba(255,79,216,.35),transparent 60%),radial-gradient(90% 90% at 0% 100%,rgba(59,130,246,.35),transparent 60%),linear-gradient(160deg,#2a1d4a,#12131a 75%);box-shadow:inset 0 0 0 1px rgba(196,181,253,.18)}
+.clipcover .cc-ph{position:absolute;inset:0;background:center/cover no-repeat}
+.clipcover::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(0,0,0,.55))}
+.clipcover .cc-play{position:absolute;z-index:1;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;display:grid;place-items:center;border-radius:50%;color:#fff;background:rgba(139,92,246,.55);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 0 30px rgba(139,92,246,.7),inset 0 0 0 1px rgba(255,255,255,.3)}
+.clipcover .cc-play svg{width:24px;height:24px;margin-left:3px}
+.clipcover .cc-p{position:absolute;z-index:1;left:12px;bottom:10px;font-size:12.5px;font-weight:700;color:#fff}
+#gemView{padding-bottom:calc(var(--dockH) + 12px)!important}
+.skytag{color:#ffe2a8!important}
+body.ph-blue .skytag{color:#c7d2fe!important}
 </style>
 </head>
 <body class="home">
@@ -961,8 +1127,10 @@ body.typing #search::after{content:"";position:absolute;inset:0;border-radius:in
  <div class="stats" id="exStats"></div>
  <div class="fogline" id="fogLine"></div>
  <div class="badges" id="exBadges"></div>
- <div class="exacts"><button class="mini" id="reelBtn">▶ Make a reel of this month</button></div>
+ <div class="exacts"><button class="mini" id="reelBtn"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>Make a reel of this month</button></div>
  <ul class="stamps" id="exList"></ul>
+ <div id="subWrap" class="hidden" style="margin-top:22px"><p class="sec">Suburbs collected <span id="subN"></span></p><ul class="subs" id="subList"></ul></div>
+ <div id="savedWrap" class="hidden" style="margin-top:22px"><p class="sec">Saved days</p><ul class="trips saved" id="savedRow"></ul></div>
  <div id="tripsWrap" style="margin-top:22px"><p class="sec">Your trips</p><ul class="trips" id="tripList"></ul></div>
 </section>
 
@@ -975,7 +1143,7 @@ body.typing #search::after{content:"";position:absolute;inset:0;border-radius:in
 
 <section id="sunSheet" class="sheet glass" aria-label="Sunset spots">
  <div class="grab" aria-hidden="true"></div>
- <div class="shead"><button class="ibtn" id="sunClose" aria-label="Back"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div><h2 id="sunTitle">Sunset spots</h2><p class="qs" id="sunSub" style="margin:2px 0 0"></p></div></div>
+ <div class="shead"><button class="ibtn" id="sunClose" aria-label="Back"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div style="flex:1;min-width:0"><h2 id="sunTitle">Sunset spots</h2><p class="qs" id="sunSub" style="margin:2px 0 0"></p></div><button class="ibtn bell" id="sunBell" aria-label="Golden hour alerts" aria-pressed="false" title="Golden hour alerts"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0112 0v5.5l1.5 2H4.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 21h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
  <div id="sunAsk">
   <p class="sec2">How far will you go?</p>
   <div class="seg" id="sunR"><button data-r="3">3 km</button><button data-r="5">5 km</button><button data-r="10">10 km</button><button data-r="20">20 km</button><button data-r="40">40 km</button></div>
@@ -1003,6 +1171,7 @@ body.typing #search::after{content:"";position:absolute;inset:0;border-radius:in
    <button class="yt" data-ed="more" id="sMore"></button>
    <button class="yt" id="ySun"></button>
   </div>
+  <div id="err" role="alert"></div>
   <button class="cta ygo" id="yGo">Plan my day</button>
   <button class="ysurp" id="ySurprise"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="9" r="1.4" fill="currentColor"/><circle cx="15" cy="15" r="1.4" fill="currentColor"/><circle cx="12" cy="12" r="1.4" fill="currentColor"/></svg>Surprise me instead</button>
  </div>
@@ -1024,7 +1193,6 @@ body.typing #search::after{content:"";position:absolute;inset:0;border-radius:in
   <p class="qs" id="sunSub">Sunset is at —. We’ll end at a spot that faces it.</p>
   <div class="opts" id="sunOpts"><button class="opt" data-sun="1"><b>Yes, end at sunset</b><small id="sunWhen"></small></button><button class="opt" data-sun="0"><b>No thanks</b><small>Just the places</small></button></div>
  </div>
- <p id="err" role="alert"></p>
 </section>
 
 <!-- focused editors -->
@@ -1060,9 +1228,9 @@ body.typing #search::after{content:"";position:absolute;inset:0;border-radius:in
 </section>
 
 <!-- 3 · results -->
-<header id="top" class="glass">
+<header id="top">
  <button class="ibtn" id="back" aria-label="Back to plan"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
- <div style="min-width:0"><b id="tw"></b><br><small id="ts"></small></div>
+ <div class="tpill glass"><b id="tw"></b><small id="ts"></small></div>
 </header>
 <div id="status" class="glass" role="status"><span id="statusTxt"></span><button id="stCancel">Cancel</button></div>
 <section id="results" class="sheet glass" aria-label="Your day">
@@ -1076,7 +1244,7 @@ body.typing #search::after{content:"";position:absolute;inset:0;border-radius:in
   <div class="tripbar hidden" id="tripBar">
    <div class="tb-top"><span class="tb-k" id="tbK"></span><button class="link" id="tbEnd">End trip</button></div>
    <b class="tb-n" id="tbName"></b>
-   <div class="rbtns"><button class="cta" id="tbGo"></button><button class="vbtn ok" id="tbDone">✓ Done</button></div>
+   <div class="rbtns"><button class="cta" id="tbGo"></button><button class="vbtn ok" id="tbDone"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Done</button></div>
   </div>
   <button class="cta hidden" id="tryLater"></button>
   <div class="rbtns" id="rBtns"><button class="cta" id="startNav"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l7.5 18-7.5-4-7.5 4z" fill="currentColor" transform="rotate(45 12 12)"/></svg><span>Start trip</span></button><button class="vbtn" id="vidBtn" aria-label="Make a 3D video of your day"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5l12 7-12 7z" fill="currentColor"/></svg>3D video</button></div>
@@ -1085,9 +1253,11 @@ body.typing #search::after{content:"";position:absolute;inset:0;border-radius:in
 </section>
 <div id="rFloat" aria-label="Your day">
  <div class="rf-head glass" id="rfHead"><div class="rf-sum" id="rfOpen"><span class="rf-tx"><b id="rfTitle"></b><small id="rfSub"></small></span></div><span class="rf-icons" id="rfIcons"></span></div>
+ <div class="rainswap glass hidden" id="rainSwap" role="status"></div>
  <div class="rf-cards" id="rfCards"></div>
  <div class="rf-acts" id="rfActs"></div>
 </div>
+<section id="clipPop" class="pop glass" aria-label="Clip" aria-modal="true" role="dialog"><div class="cph"><b id="clipT"></b><button class="ibtn" id="clipX" aria-label="Close"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button></div><div id="clipBody"></div></section>
 <section id="rate" class="pop glass" aria-label="How was it?">
  <div class="grab" aria-hidden="true"></div>
  <p class="hk" id="rateK">Stamped</p>
@@ -1104,9 +1274,9 @@ body.typing #search::after{content:"";position:absolute;inset:0;border-radius:in
   <div class="brand big">wander<i></i></div>
   <canvas class="art" id="orbC" aria-hidden="true"></canvas>
   <div class="slides" id="slides">
-   <div class="slide on"><h2>Find what’s worth going out for</h2><p>Lookouts, beaches, hidden gems and good food near you, including the spots people found on TikTok and Instagram.</p></div>
-   <div class="slide"><h2>A plan that fits your time and the light</h2><p>Got 30 minutes or a whole day? Wander fits it in, times your stops with the sunset and skips places that are closed.</p></div>
-   <div class="slide"><h2>Collect every place you go</h2><p>Tap Done at each stop, rate it and add a photo. Your passport and map fill in as you explore.</p></div>
+   <div class="slide on"><h2>Chase the light</h2><p>Lookouts, beaches and good food near you, timed around golden hour, with spots that face the sunset.</p></div>
+   <div class="slide"><h2>Wander thinks for you</h2><p>Say what you feel like. Wander plans a day that fits your time, skips what’s closed and adds hidden gems people pinned from TikTok and Instagram.</p></div>
+   <div class="slide"><h2>Collect it</h2><p>Mark each stop done and it’s stamped in your passport. Watch your places, suburbs and streaks add up.</p></div>
   </div>
   <div class="dots" id="introDots"><i class="on"></i><i></i><i></i></div>
   <button class="cta" id="introNext">Next</button>
@@ -1126,41 +1296,34 @@ body.typing #search::after{content:"";position:absolute;inset:0;border-radius:in
  <button data-app="waze"><i class="appdot" style="background:#33ccff"></i><span>Waze<small>Driving, one stop at a time</small></span></button>
 </div>
 <div id="shareMenu" class="glass menu" role="menu">
- <button data-s="video" id="sVideo"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 10l5-3v10l-5-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>3D video<small>A fly-through of your day, for stories</small></span></button>
- <button data-s="image"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 15l3-3 5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span>Story image<small>The route and times on one picture</small></span></button>
- <button data-s="friends"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="9.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5M15 14.6c2.6-.3 4.8 1.2 5.4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Plan with friends<small>They vote ▲ on the stops they want</small></span></button>
+ <button data-s="friends"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="9.5" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5M15 14.6c2.6-.3 4.8 1.2 5.4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Plan with friends<small>They vote for the stops they want</small></span></button>
  <button data-s="link"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Copy link<small>Opens this exact plan</small></span></button>
 </div>
-<div id="topfade" aria-hidden="true"></div>
 <div id="edgeBack" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
 <nav class="hdock glass" id="hTiles" aria-label="Main"></nav>
 <button id="pmapBack" class="glass" aria-label="Back to your passport"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>List</button>
 <div id="rec" class="glass" role="status"><i></i><span id="recTxt">Recording your tour</span><button id="recStop">Stop</button></div>
 <section id="ready" class="pop glass" aria-label="Your video">
  <div class="grab" aria-hidden="true"></div>
- <h3 id="mTitle" style="font-size:18px;font-weight:700;margin:2px 2px 12px">Your 3D video is ready</h3>
+ <div class="shead"><button class="ibtn" id="vBack" aria-label="Close"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2 id="mTitle">Your 3D video is ready</h2></div>
  <video id="vid" playsinline muted loop autoplay></video>
  <img id="mImg" alt="Your day as a story image">
  <button class="cta" id="vSave" style="margin-top:12px"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg> Save to Photos</button>
- <div class="two" style="margin-top:8px"><button class="ghost" id="vDone">Done</button><button class="ghost" id="vShare">Share with link</button></div>
+ <button class="ghost hidden" id="vDone">Done</button><button class="ghost wide" id="vShare">Share with link</button>
  <p class="note" id="mNote" style="margin:10px 2px 0;text-align:center"></p>
 </section>
 <div id="menu" class="glass menu" role="menu">
  <button data-m="fly"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>Preview in 3D</button>
- <button data-m="video"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 10l5-3v10l-5-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Save as 3D video</button>
  <button data-m="save"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Save this day</button>
  <button data-m="gem" class="hidden" id="mGem"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>Add a hidden gem</button>
  <button data-m="edit"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Change the plan</button>
- <button data-m="explored"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Been there</button>
- <button data-m="intro"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 8.5l5 3.5-5 3.5z" fill="currentColor"/></svg>Replay intro</button>
- <button data-m="new"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Back to home</button>
 </div>
 
 <!-- add a hidden gem -->
 <div id="cross" aria-hidden="true"><i></i></div>
 <section id="add" class="sheet glass" aria-label="Add a hidden gem" style="z-index:8">
  <div class="grab" aria-hidden="true"></div>
- <h3 style="font-size:18px;font-weight:700;margin:2px 2px 4px">Add a hidden gem</h3>
+ <div class="shead"><button class="ibtn" id="gBack" aria-label="Back"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>Add a hidden gem</h2></div>
  <p class="note" style="margin-top:0">Move the map until the pin sits on the spot.</p>
  <input id="gName" class="field" maxlength="60" placeholder="Name, e.g. Sunset bench above the creek">
  <div class="chips" id="gType" style="margin-top:10px">
@@ -1169,7 +1332,7 @@ body.typing #search::after{content:"";position:absolute;inset:0;border-radius:in
  <input id="gLink" class="field" maxlength="300" inputmode="url" placeholder="TikTok or Instagram link (optional)">
  <input id="gNote" class="field" maxlength="160" placeholder="Tip, e.g. best at golden hour (optional)">
  <p id="gErr"></p>
- <div class="two"><button class="ghost" id="gCancel">Cancel</button><button class="primary" id="gSave">Add spot</button></div>
+ <button class="ghost hidden" id="gCancel">Cancel</button><button class="cta" id="gSave" style="margin-top:12px">Add spot</button>
 </section>
 <div id="toast" class="glass" role="status"></div>
 
@@ -1210,7 +1373,7 @@ function skyPhase() {
   document.body.classList.remove('ph-golden', 'ph-blue', 'ph-night', 'ph-rain');
   if (ph) document.body.classList.add('ph-' + ph); if (rain) document.body.classList.add('ph-rain');
   moodSky(); if (document.body.classList.contains('home')) syncAtmos();
-  skyTag.textContent = ph === 'golden' ? '☀ Golden hour now' : ph === 'blue' ? '◐ Blue hour now' : '';
+  skyTag.innerHTML = ph === 'golden' ? `${IC.sun}Golden hour now` : ph === 'blue' ? `<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z" fill="currentColor"/></svg>Blue hour now` : '';
 }
 setInterval(skyPhase, 60000);
 // map credit: required by the map data's licence, so it stays one tap away behind a small ⓘ, closed by default
@@ -1303,24 +1466,29 @@ const fmtC = p => `${Math.abs(p.lat).toFixed(5)}° ${p.lat < 0 ? 'S' : 'N'}, ${M
 const fmtMin = m => m < 60 ? `${m} min` : `${Math.floor(m / 60)} h${m % 60 ? ' ' + (m % 60) + ' min' : ''}`;
 const fmtT = t => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).replace(/\s?([AP]M)/i, (m, x) => ' ' + x.toLowerCase());
 const pad = n => String(n).padStart(2, '0');
-const err = s => $('#err').textContent = s || '';
+// errors show as a small card in Your day with a way to try again, never as raw developer text
+const err = (s, retry = true) => { const el = $('#err'); if (!s) { el.innerHTML = ''; return; } el.innerHTML = `<span class="ei">${IC.alert}</span><span class="et">${esc(s)}</span>${retry ? '<button class="eb" data-retry>Try again</button>' : ''}`; };
+$('#err').onclick = e => { if (e.target.closest('[data-retry]')) { err(''); go(); } };
 let toastT;
 function toast(msg, undo) {
   const t = $('#toast'); t.textContent = msg;
   if (undo) { const u = Object.assign(document.createElement('button'), { className: 'undo', textContent: 'Undo' }); u.onclick = () => { t.classList.remove('show'); undo(); }; t.append(u); }
   t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), undo ? 4500 : 2600);
 }
-function setState(st) { resetSheets(); const keep = ['editing', 'clear', 'rating', 'intro'].filter(c => document.body.classList.contains(c) && st !== 'results').concat([...document.body.classList].filter(c => c.startsWith('ph-'))); document.body.className = st; keep.forEach(c => document.body.classList.add(c)); if (st === 'results' && S.float) document.body.classList.add('rfloat'); guardHistory(); if ($('#hTiles').childElementCount) { markDock(); if (st === 'home' || st === 'results') drawDock(); } if (st === 'home') setTimeout(dockOrb, 0); syncAtmos(); }
+function setState(st) { resetSheets(); document.body.classList.remove('adding', 'clipping'); const keep = ['editing', 'clear', 'rating', 'intro'].filter(c => document.body.classList.contains(c) && st !== 'results').concat([...document.body.classList].filter(c => c.startsWith('ph-'))); document.body.className = st; keep.forEach(c => document.body.classList.add(c)); if (st === 'results' && S.float) document.body.classList.add('rfloat'); guardHistory(); if ($('#hTiles').childElementCount) { markDock(); if (st === 'home' || st === 'results') drawDock(); } if (st === 'home') setTimeout(dockOrb, 0); syncAtmos(); }
 
 // ---- moods: which atmosphere each screen wears (one at a time; see fx.js) ----
 let lastSt = '';
 function syncAtmos() {
-  const b = document.body.classList, L = $('#fxLayer'), st = ['loading', 'results', 'plan', 'sun', 'explored', 'gems', 'home'].find(c => b.contains(c)) || '';
+  const b = document.body.classList, L = $('#fxLayer'), st = ['loading', 'results', 'plan', 'sun', 'explored', 'gems', 'gem', 'home'].find(c => b.contains(c)) || '';
   const was = lastSt; lastSt = st;
   if (b.contains('intro') || b.contains('video') || b.contains('recording')) return atmos(null);
   if (st !== 'results') L.classList.remove('out');
   if (st === 'explored') return b.contains('pmap') ? atmos(null) : atmos($('#explored'), 'stardust', { intensity: .85 });
+  if (b.contains('video')) return atmos($('#ready'), 'sunset', { intensity: .75, bloomY: 1.08, instant: true });
+  if (b.contains('adding')) return atmos(L, 'aurora', { intensity: .55, stars: true });
   if (st === 'gems') return atmos($('#gemsSheet'), 'aurora', { intensity: .6, stars: true });
+  if (st === 'gem') return atmos(L, 'aurora', { intensity: .5, stars: true });
   if (st === 'loading') return atmos(L, 'aurora', { intensity: 1, speed: 2.6, stars: true });
   if (st === 'plan') { atmos($('#plan'), 'sunset', { intensity: .85, bloomY: .97 }); if (was !== 'plan' && was !== 'loading') setTimeout(() => sweep($('#plan [data-s="sum"] .q'), 'sunset'), 380); return; }
   if (st === 'sun') { atmos(L, 'embers', { intensity: .8, bloomY: 1.02 }); if (was !== 'sun') setTimeout(() => { embers($('#sunSheet'), 20); haptic(); }, 450); return; }
@@ -1356,6 +1524,9 @@ function goBack() {
   if (openM.length) return openM.forEach(m => m.classList.remove('on'));
   if ($('#bpop').classList.contains('on')) return closeBadge();
   if (b.contains('typing')) return endTyping();
+  if (b.contains('clipping')) return closeClip();
+  if ($('#rfCards .fc.flip')) return unflip();
+  if ($('#rfCards .fc.held')) return closeHeld();
   if (b.contains('intro')) return endIntro();
   if (b.contains('rating')) return closeRating();
   if (b.contains('editing')) return closeEditor();
@@ -1364,17 +1535,16 @@ function goBack() {
   if (b.contains('sun')) return closeSun();
   if (b.contains('gem')) return closeGem();
   if (b.contains('gems')) return $('#gsClose').click();
-  if (b.contains('pmap')) return b.remove('pmap');
+  if (b.contains('pmap')) return $('#pmapBack').click();
   if (b.contains('explored')) return closeExplored();
   if (b.contains('loading')) return cancelRun();
   if (b.contains('results')) return $('#back').click();
   if (b.contains('plan')) return $('#wBack').click();
-  if (b.contains('pmap')) return b.remove('pmap');
 }
 addEventListener('popstate', () => { goBack(); guardHistory(); });
 // full-screen pages: swipe in from the left edge to go back, like iOS
 { let ex = null; const eb = $('#edgeBack');
-  const canBack = () => { const b = document.body.classList; return !b.contains('home') || b.contains('typing') || b.contains('editing') || b.contains('rating') || $('#bpop').classList.contains('on') || $$('.menu.on').length; };
+  const canBack = () => { const b = document.body.classList; return !b.contains('home') || b.contains('typing') || b.contains('clipping') || b.contains('editing') || b.contains('rating') || $('#bpop').classList.contains('on') || $$('.menu.on').length; };
   addEventListener('touchstart', e => { const t = e.touches[0]; ex = t.clientX < 28 && e.touches.length === 1 && canBack() ? { x: t.clientX, y: t.clientY, dx: 0 } : null; if (ex) { eb.style.transition = 'none'; eb.style.top = t.clientY + 'px'; } }, { passive: true, capture: true });
   addEventListener('touchmove', e => { if (!ex) return; const t = e.touches[0]; ex.dx = t.clientX - ex.x; if (Math.abs(t.clientY - ex.y) > 80 && ex.dx < 30) { ex = null; eb.style.opacity = 0; return; } const k = Math.min(1, Math.max(0, ex.dx) / 90); eb.style.transform = `translateX(${-60 + k * 82}px)`; eb.style.opacity = k; eb.classList.toggle('go', k >= 1); }, { passive: true, capture: true });
   addEventListener('touchend', () => { if (!ex) return; const go = ex.dx > 90; ex = null; eb.style.transition = 'transform .3s var(--spring),opacity .25s'; eb.style.transform = 'translateX(-60px)'; eb.style.opacity = 0; eb.classList.remove('go'); if (go) { try { navigator.vibrate?.(8); } catch {} goBack(); } }, { passive: true, capture: true }); }
@@ -1511,7 +1681,7 @@ function openEditor(kind) {
 function closeEditor() { document.body.classList.remove('editing', 'clear'); saveF(); summarise(); drawDay(); if (S.place && document.body.classList.contains('plan')) fitCircle(500); }
 $$('#plan [data-ed]').forEach(b => b.onclick = () => openEditor(b.dataset.ed));
 $('#dietWrap').classList.toggle('hidden', !F.vibes.includes('food'));
-$('#edDone').onclick = closeEditor; $('#edBack').onclick = closeEditor; $('#scrim').onclick = () => { const b = document.body.classList; if (b.contains('rating')) return closeRating(); if (b.contains('video')) return $('#vDone').click(); closeEditor(); };
+$('#edDone').onclick = closeEditor; $('#edBack').onclick = closeEditor; $('#scrim').onclick = () => { const b = document.body.classList; if (b.contains('clipping')) return closeClip(); if (b.contains('rating')) return closeRating(); if (b.contains('video')) return $('#vDone').click(); closeEditor(); };
 
 /* ---------------- place + radius preview ---------------- */
 function setStart(p) {
@@ -1960,21 +2130,59 @@ function drawTonight() {
   $('#tnNear').classList.toggle('hidden', !HOME); if (HOME) $('#tnPlace').textContent = HOME.name;
   const sunUp = L.t && L.kind === 'sunset' && L.t > now + 10 * 60000;
   // the dock: Been there and Gems on the left, Explore raised in the middle, Sunset and Surprise on the right
-  const dkUnused = (k, c, icon, label, cnt = '') => `<button class="dk" data-k="${k}" style="--c:${c}" aria-label="${esc(label)}"><span class="ic"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">${icon}</svg></span>${cnt ? `<span class="cnt">${cnt}</span>` : ''}<span>${esc(label)}</span></button>`;
   const gemsN = S.gemsOn ? FEED.length : 0;
   drawDock(x, L, sunUp, gemsN);
   // today's side quest floats above the dock, and can be put away for the day
   const st = streak(), hidQ = (() => { try { return localStorage.getItem('wander-quest-hide') === new Date().toDateString(); } catch { return false; } })();
+  if (!HOME && !S.trip) { $('#hQuestBox').innerHTML = `<div class="hquest glass hwhere" style="--c:var(--gold)"><span class="hwi">${IC.pinL}</span><span class="qt"><span class="hqk">Get started</span><b>Where are you exploring?</b><small>${S.noGeo ? 'Location is off, so pick a place to begin.' : 'Use your location, or pick any place.'}</small><span class="hwb">${S.noGeo ? '' : '<button class="cta sm" data-k="locate">Use my location</button>'}<button class="vbtn sm" data-k="pickplace">Pick a place</button></span></span></div>`; questPhoto(); return; }
   if (S.trip && S.spots.length) { const i = tripIdx(), s = S.spots[i] || S.spots[0]; $('#hQuestBox').innerHTML = `<button class="hquest glass" data-k="resume" style="--c:var(--ok)"><span class="ph" data-rph></span><span class="qt"><span class="hqk" style="color:var(--ok)">Trip in progress · stop ${i + 1} of ${S.spots.length}</span><b>${esc(s.name)}</b><small>Tap to carry on</small></span></button>`; photoFor(s).then(v => { const el = $('[data-rph]'); if (v && el) { el.style.backgroundImage = `url("${v.url}")`; el.closest('.hquest')?.classList.add('has-ph'); } }); }
-  else if (questFresh() && !hidQ) { const q = QUEST.spot, did = doneList().some(d => d.k === placeKey(q) && d.at > new Date().setHours(0, 0, 0, 0)); $('#hQuestBox').innerHTML = `<button class="hquest glass${did ? ' did' : ''}" data-k="quest" style="--c:${CATC[q.cat] || 'var(--acc)'}"><span class="ph" data-qph></span><span class="qt"><span class="hqk">${did ? '✓ Side quest done' : 'Today’s side quest'}${st ? ` · 🔥 ${st} wk` : ''}</span><b>${esc(q.name)}</b><small>${esc(q.kind)} · ${QUEST.min ? fmtMin(QUEST.min) + ' away' : 'nearby'}${did ? ' · new one tomorrow' : ''}</small></span><span class="qx" data-qx role="button" aria-label="Hide today’s side quest">×</span></button>`; }
+  else if (memoryCard()) {}
+  else if (questFresh() && !hidQ) { const q = QUEST.spot, did = doneList().some(d => d.k === placeKey(q) && d.at > new Date().setHours(0, 0, 0, 0)); $('#hQuestBox').innerHTML = `<button class="hquest glass${did ? ' did' : ''}" data-k="quest" style="--c:${CATC[q.cat] || 'var(--acc)'}"><span class="ph" data-qph></span><span class="qt"><span class="hqk">${did ? IC.tick + ' Side quest done' : 'Today’s side quest'}${st ? ` · ${IC.fire} ${st} wk` : ''}</span><b>${esc(q.name)}</b><small>${esc(q.kind)} · ${QUEST.min ? fmtMin(QUEST.min) + ' away' : 'nearby'}${did ? ' · new one tomorrow' : ''}</small></span><span class="qx" data-qx role="button" aria-label="Hide today’s side quest"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span></button>`; }
   else { $('#hQuestBox').innerHTML = ''; if (HOME && !questFresh()) loadQuest(); }
   questPhoto();
 }
+// memories on Home, at most one a day: a place from this day in an earlier month or year, or this month's reel near its end
+function memoryCard() {
+  const today = new Date(), key = today.toDateString();
+  try { if (localStorage.getItem('wander-mem-hide') === key) return false; } catch {}
+  const list = doneList(), M = 864e5, dom = today.getDate(), mon = today.getMonth(), yr = today.getFullYear();
+  let pick = null;
+  for (const d of list) for (const t of (d.visits || [d.at])) {
+    const v = new Date(t); if (v.getDate() !== dom || today - v < 25 * M) continue;
+    const months = (yr - v.getFullYear()) * 12 + mon - v.getMonth(); if (months < 1) continue;
+    if (!pick || months > pick.months) pick = { d, months };
+  }
+  const xb = '<span class="qx" data-mx role="button" aria-label="Hide for today"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span>';
+  if (pick) {
+    const ago = pick.months % 12 === 0 ? (pick.months === 12 ? 'A year' : `${pick.months / 12} years`) : pick.months === 1 ? 'A month' : `${pick.months} months`;
+    $('#hQuestBox').innerHTML = `<button class="hquest glass mem" data-k="memory" data-pk="${esc(pick.d.k)}" style="--c:${CATC[pick.d.cat] || '#34d399'}"><span class="ph" data-mph></span><span class="qt"><span class="hqk">On this day</span><b>${esc(pick.d.name)}</b><small>${ago} ago today</small></span>${xb}</button>`;
+    photoFor(pick.d).then(v => { const el = $('[data-mph]'); if (v && el) { el.style.backgroundImage = `url("${v.url}")`; el.closest('.hquest')?.classList.add('has-ph'); } }).catch(() => {});
+    return true;
+  }
+  // the month's reel, offered in its last two days or first three days after
+  const last = new Date(yr, mon + 1, 0).getDate(), early = dom <= 3, late = dom >= last - 1;
+  if ((early || late) && videoSupported?.()) {
+    const m0 = early ? new Date(yr, mon - 1, 1) : new Date(yr, mon, 1), m1 = early ? new Date(yr, mon, 1) : new Date(yr, mon + 1, 1);
+    const n = list.reduce((a, d) => a + (d.visits || [d.at]).filter(t => t >= m0 && t < m1).length, 0);
+    if (n >= 3) {
+      const name = m0.toLocaleDateString(undefined, { month: 'long' });
+      $('#hQuestBox').innerHTML = `<button class="hquest glass mem reel" data-k="reel" style="--c:#34d399"><span class="ph reelph">${IC.play}</span><span class="qt"><span class="hqk">Your ${esc(name)}</span><b>${n} places, ready as a reel</b><small>Tap to make it</small></span>${xb}</button>`;
+      return true;
+    }
+  }
+  return false;
+}
 async function questPhoto() { const el = $('[data-qph]'); if (!el || !QUEST) return; const v = await photoFor(QUEST.spot); if (v && el.isConnected) { el.style.backgroundImage = `url("${v.url}")`; el.closest('.htile,.hquest')?.classList.add('has-ph'); } }
-$('#hQuestBox').onclick = e => { if (e.target.closest('[data-qx]')) { e.stopPropagation(); try { localStorage.setItem('wander-quest-hide', new Date().toDateString()); } catch {} $('#hQuestBox').innerHTML = ''; return toast('Side quest hidden for today', () => { try { localStorage.removeItem('wander-quest-hide'); } catch {} drawTonight(); }); } $('#hTiles').onclick(e); };
+$('#hQuestBox').onclick = e => { if (e.target.closest('[data-k=pickplace]')) { e.stopPropagation(); return $('#q').focus(); }
+  if (e.target.closest('[data-mx]')) { e.stopPropagation(); try { localStorage.setItem('wander-mem-hide', new Date().toDateString()); } catch {} return drawTonight(); }
+  if (e.target.closest('[data-qx]')) { e.stopPropagation(); try { localStorage.setItem('wander-quest-hide', new Date().toDateString()); } catch {} $('#hQuestBox').innerHTML = ''; return toast('Side quest hidden for today', () => { try { localStorage.removeItem('wander-quest-hide'); } catch {} drawTonight(); }); } $('#hTiles').onclick(e); };
 $('#hTiles').onclick = e => {
   const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k;
   if (k === 'home') return toHome();
+  if (k === 'locate') { startCompass(); return locateQuiet(); }
+  if (k === 'memory') { try { localStorage.setItem('wander-mem-hide', new Date().toDateString()); } catch {} openExplored(); return setTimeout(() => showBadge(b.dataset.pk), 500); }
+  if (k === 'reel') { try { localStorage.setItem('wander-mem-hide', new Date().toDateString()); } catch {} return $('#reelBtn').click(); }
+  if (k === 'pickplace') { $('#q').focus(); return; }
   if (k === 'explore' && S.trip && S.spots.length) return document.body.classList.contains('results') ? setDetent('peek') : resumeTrip();
   if (k !== 'quest' && !document.body.classList.contains('home')) toHome();
   if (k === 'resume') return resumeTrip();
@@ -1989,7 +2197,18 @@ $('#hTiles').onclick = e => {
 };
 function openGems() {
   setState('gems'); sunRay(null);
-  $('#gemGrid').innerHTML = !FEED.length ? `<li class="gempty"><span class="gi"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true">${HI.gem}</svg></span><b>No gems pinned near you yet</b><p>Seen a great spot in a TikTok or Instagram clip? Pin it here so you and others can find it.</p><button class="cta" id="gemFirst">Pin a hidden gem</button></li>` : FEED.map((g, i) => { const c = clip(g.link); return `<li class="card" data-i="${i}" style="--c:#c084fc"><div class="top"><span class="plat">${c?.p ? '▶ ' + c.p : 'Community'}</span><span class="tm">▲ ${g.votes}</span></div><b>${esc(g.name)}</b><small>${g.km < 1 ? Math.round(g.km * 1000) + ' m' : g.km.toFixed(1) + ' km'} away</small></li>`; }).join('');
+  $('#gemGrid').innerHTML = !FEED.length ? `<li class="gempty"><span class="gi"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true">${HI.gem}</svg></span><b>No gems pinned near you yet</b><p>Seen a great spot in a TikTok or Instagram clip? Pin it here so you and others can find it.</p><button class="cta" id="gemFirst">Pin a hidden gem</button></li>` : FEED.map((g, i) => { const c = clip(g.link); return `<li class="card gcardv" data-i="${i}" style="--c:#c084fc"><div class="ph" data-gph="${i}"></div><span class="gart" aria-hidden="true">${IC.gemS}</span><div class="top"><span class="plat">${c?.p ? IC.play + ' ' + c.p : 'Community'}</span><span class="tm">${IC.up} ${g.votes}</span></div><b>${esc(g.name)}</b><small>${g.km < 1 ? Math.round(g.km * 1000) + ' m' : g.km.toFixed(1) + ' km'} away</small></li>`; }).join('');
+  FEED.forEach(async (g, i) => { const u = await gemThumb(g); const el = $(`#gemGrid [data-gph="${i}"]`); if (u && el) { el.style.backgroundImage = `url("${u.replace(/"/g, '%22')}")`; el.parentNode.classList.add('has-ph'); } });
+}
+// a picture for a gem: the clip's own thumbnail if the platform gives one, else a photo of the spot
+const THUMB = new Map();
+async function gemThumb(g) {
+  if (THUMB.has(g.id)) return THUMB.get(g.id);
+  let u = null; const y = (g.link || '').match(/(?:youtube\.com\/(?:shorts\/|watch\?v=|embed\/)|youtu\.be\/)([\w-]{11})/);
+  if (y) u = `https://i.ytimg.com/vi/${y[1]}/hqdefault.jpg`;
+  else if (/tiktok\.com/.test(g.link || '')) { try { const j = await (await fetch(`/api/thumb?url=${encodeURIComponent(g.link)}`)).json(); if (j.ok) u = j.url; } catch {} }
+  if (!u) { const v = await photoFor({ name: g.name, lat: g.lat, lon: g.lon }).catch(() => null); u = v?.url || null; }
+  THUMB.set(g.id, u); return u;
 }
 $('#gemGrid').onclick = e => { if (e.target.closest('#gemFirst')) return startAdd(); const c = e.target.closest('[data-i]'); if (c) openGem(FEED[+c.dataset.i]); };
 // page headers pick up a backdrop only once the page scrolls under them
@@ -2008,7 +2227,7 @@ function homePad() { return innerWidth >= 900 ? { left: 450, top: 120, right: 40
 // tap a visited dot on the map: its passport badge drops in
 function showBadge(key) {
   const list = doneList(), k = list.findIndex(d => d.k === key), d = list[k]; if (!d) return;
-  const RT = { love: '❤️', ok: '🙂', skip: '👎' }, pop = $('#bpop'), st = $('#bpStamp');
+  const RT = RATE_IC, pop = $('#bpop'), st = $('#bpStamp');
   pop.style.setProperty('--c', CATC[d.cat] || '#34d399'); st.style.setProperty('--rot', STAMP_ROT(k) + 'deg');
   st.className = 'bp-stamp';
   st.innerHTML = `<div class="ph"></div><span class="shine"></span>${(d.n || 1) > 1 ? `<span class="xn">${d.n}×</span>` : ''}${kic(d.cat, 34)}<b>${esc(d.name)}</b><small>${d.at ? esc(new Date(d.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })) : ''}</small>${d.r ? `<span class="rt">${RT[d.r]}</span>` : ''}`;
@@ -2060,7 +2279,8 @@ function clip(link) {
   if (/facebook\.com/.test(link)) return { p: 'Facebook', src: null };
   return { p: null, src: null };
 }
-const clipFrame = c => `<div class="clip"><iframe src="${esc(c.src)}" title="${esc(c.p)} clip" loading="lazy" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>`;
+// the clip sits on dark glass with a way out, because embeds sometimes refuse to load
+const clipFrame = (c, link) => `<div class="clip"><iframe src="${esc(c.src)}" title="${esc(c.p)} clip" loading="lazy" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe></div>${link ? `<a class="cliplink" href="${esc(link)}" target="_blank" rel="noopener">Open in ${esc(c.p)} ${IC.ext}</a>` : ''}`;
 const GEM_KIND = { lookout: ['Lookout', 'scenic'], beach: ['Beach', 'beaches'], waterfall: ['Waterfall', 'nature'], nature: ['Park', 'nature'], food: ['Restaurant', 'food'], cafe: ['Café', 'food'], streetart: ['Street art', 'culture'], other: ['Attraction', 'culture'] };
 let FEED = [];
 async function loadGemFeed() {
@@ -2073,16 +2293,19 @@ let gemMk = null, gemOpen = null;
 function openGem(g) {
   gemOpen = g; const c = clip(g.link), k = (GEM_KIND[g.type] || GEM_KIND.other)[0];
   $('#gvName').textContent = g.name;
-  $('#gvMeta').textContent = [k, `${g.km.toFixed(1)} km from ${HOME.name}`, `▲ ${g.votes}`].join(' · ');
+  $('#gvMeta').textContent = [k, `${g.km.toFixed(1)} km from ${HOME.name}`, `${g.votes} ${g.votes === 1 ? 'vote' : 'votes'}`].join(' · ');
   $('#gvNote').textContent = g.note || (c?.p ? `Pinned by someone who found it on ${c.p}.` : 'Pinned by someone who’s been there.');
-  $('#gvClip').innerHTML = c?.src ? clipFrame(c) : c ? `<a class="link" href="${esc(g.link)}" target="_blank" rel="noopener">Watch on ${esc(c.p || 'the web')} ↗</a>` : '';
+  // the clip waits behind its picture until you tap play, so a slow or blocked embed never shows a blank box
+  $('#gvClip').innerHTML = c ? `<button class="clipcover" data-play aria-label="Play the ${esc(c.p || '')} clip"><span class="cc-ph"></span><span class="cc-play">${IC.play}</span><span class="cc-p">${esc(c.p || 'Clip')}</span></button><a class="cliplink" href="${esc(g.link)}" target="_blank" rel="noopener">Open in ${esc(c.p || 'the app')} ${IC.ext}</a>` : '';
+  gemThumb(g).then(u => { const el = $('#gvClip .cc-ph'); if (u && el) el.style.backgroundImage = `url("${u.replace(/"/g, '%22')}")`; });
   $('#gvDir').href = dirUrl(HOME, g); $('#gvDir').dataset.dir = 0; $('#gvDir').dataset.kind = 'gem';
   setState('gem'); sunRay(null);
-  gemMk?.remove(); gemMk = new maplibregl.Marker({ element: Object.assign(document.createElement('div'), { className: 'mk gem', style: '--c:#ffc53d', innerHTML: '<span class="pin">★</span>' }) }).setLngLat([g.lon, g.lat]).addTo(map);
+  gemMk?.remove(); gemMk = new maplibregl.Marker({ element: Object.assign(document.createElement('div'), { className: 'mk gem', style: '--c:#ffc53d', innerHTML: `<span class="pin">${IC.gemS}</span>` }) }).setLngLat([g.lon, g.lat]).addTo(map);
   map.flyTo({ center: [g.lon, g.lat], zoom: 14.5, pitch: 50, padding: { ...homePad(), bottom: innerWidth >= 900 ? 40 : Math.min(innerHeight * .55, 300) }, duration: reduce ? 0 : 1400, essential: true });
 }
 function closeGem() { gemMk?.remove(); gemMk = null; $('#gvClip').innerHTML = ''; setState('home'); showHome(); }
 $('#gvClose').onclick = closeGem;
+$('#gvClip').onclick = e => { if (!e.target.closest('[data-play]') || !gemOpen) return; const c = clip(gemOpen.link); if (c?.src) $('#gvClip').innerHTML = clipFrame(c, gemOpen.link); else window.open(gemOpen.link, '_blank', 'noopener'); };
 $('#gvPlan').onclick = () => {
   const g = gemOpen; if (!g || !HOME) return;
   gemMk?.remove(); gemMk = null; $('#gvClip').innerHTML = '';
@@ -2099,6 +2322,15 @@ function mustStop(g) {
   S.pool.unshift({ id: 'c' + g.id, name: g.name, lat: g.lat, lon: g.lon, kind: k, cat, facts: k, why: g.note || 'A local favourite, pinned by the community.', hidden: true, community: { id: g.id, votes: g.votes, link: g.link || '' } });
 }
 
+// find where you are for Home without starting a plan; if location is off, Home asks instead
+function locateQuiet() {
+  if (!navigator.geolocation) return drawTonight();
+  navigator.geolocation.getCurrentPosition(async pos => {
+    const { latitude: lat, longitude: lon } = pos.coords; HERE = { lat, lon, at: Date.now() };
+    const p = await reverse(lat, lon).catch(() => ({})); if (!HOME) setHome({ ...p, lat, lon, name: p.name || 'Your location' });
+    loadLight?.(); loadGemFeed?.(); showHome(); drawTonight();
+  }, () => { S.noGeo = true; drawTonight(); }, { enableHighAccuracy: true, timeout: 12000 });
+}
 function locateMe() {
   if (!navigator.geolocation) { toast('Location isn’t available here. Type a place instead.'); $('#needPlace').classList.remove('hidden'); return $('#q').focus(); }
   $('#locate').classList.add('busy');
@@ -2106,7 +2338,7 @@ function locateMe() {
     const { latitude: lat, longitude: lon } = pos.coords; HERE = { lat, lon, at: Date.now() };
     const p = await reverse(lat, lon); $('#locate').classList.remove('busy');
     onPlace({ ...p, lat, lon, name: p.name || 'Your location', here: true });
-  }, () => { $('#locate').classList.remove('busy'); toast('Couldn’t get your location. Type a place instead.'); $('#needPlace').classList.remove('hidden'); $('#q').focus(); }, { enableHighAccuracy: true, timeout: 12000 });
+  }, () => { $('#locate').classList.remove('busy'); S.noGeo = true; drawTonight(); toast('Location is off. Type a place instead.'); $('#needPlace').classList.remove('hidden'); $('#q').focus(); }, { enableHighAccuracy: true, timeout: 12000 });
 }
 
 const say = s => { $('#statusTxt').textContent = s; if (document.body.classList.contains('loading')) $('#rSub').textContent = s; };
@@ -2191,6 +2423,32 @@ function swap(i) {
   replan(S.spots.map(s => s.id === cur.id ? next : baseOf(s))); toast(`Swapped in ${next.name}`);
   const j = S.spots.findIndex(s => s.id === next.id); if (j >= 0) select(j, true, true);
 }
+// rain coming at an outdoor stop: offer one tap to swap in something indoors
+const OUTDOOR = ['scenic', 'beaches', 'nature'], INDOOR = ['culture', 'food'];
+function rainAt(t) { const h = S.wxRaw?.hours; if (!h?.length || !t) return 0; let b = h[0]; for (const x of h) if (Math.abs(x.t - t) < Math.abs(b.t - t)) b = x; return Math.abs(b.t - t) < 90 * 60000 ? b.p || 0 : 0; }
+function rainRisk() {
+  if (S.shared && !S.shared.own) return null;
+  const used = new Set(S.spots.map(s => s.id));
+  for (let i = 0; i < S.spots.length; i++) {
+    const s = S.spots[i]; if (!OUTDOOR.includes(s.cat) || S.trip?.done.includes(s.id) || S.rainOk?.has(s.id)) continue;
+    const p = rainAt(s.arrive); if (p < 60) continue;
+    const alt = (S.pool || []).filter(c => INDOOR.includes(c.cat) && !used.has(c.id) && !S.skipped.has(c.id)).sort((a, b) => km(a, s) - km(b, s))[0];
+    if (alt) return { i, s, p, alt };
+  }
+  return null;
+}
+function drawRain() {
+  const r = rainRisk(), el = $('#rainSwap'); if (!el) return;
+  el.classList.toggle('hidden', !r || !document.body.classList.contains('results')); if (!r) return;
+  el.innerHTML = `<span class="ri">${IC.rain}</span><span class="rt"><b>${r.p}% chance of rain around ${esc(fmtT(r.s.arrive))}</b><small>Swap ${esc(r.s.name)} for ${esc(r.alt.name)}?</small></span><button class="rb" data-rs="swap">Swap</button><button class="ibtn rx" data-rs="keep" aria-label="Keep the plan"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>`;
+  el.dataset.i = r.i; el.dataset.alt = r.alt.id;
+}
+$('#rainSwap').onclick = e => {
+  const b = e.target.closest('[data-rs]'), el = $('#rainSwap'); if (!b) return; const i = +el.dataset.i, cur = S.spots[i];
+  if (b.dataset.rs === 'keep') { (S.rainOk ||= new Set()).add(cur.id); return drawRain(); }
+  const alt = S.pool.find(c => c.id === el.dataset.alt); if (!alt || !cur) return;
+  S.skipped.add(cur.id); replan(S.spots.map(s => s.id === cur.id ? alt : baseOf(s))); haptic(); toast(`Swapped in ${alt.name}, out of the rain`);
+};
 function skip(i) {
   if (S.spots.length <= 1) return toast('That’s the last stop');
   const cur = S.spots[i], before = S.spots.map(baseOf); S.skipped.add(cur.id);
@@ -2321,13 +2579,14 @@ function drawExplored() {
   $('#exStats').innerHTML = [[x.n, x.n === 1 ? 'place' : 'places'], [x.visits, x.visits === 1 ? 'visit' : 'visits'], [st, st === 1 ? 'week streak' : 'week streak']].map(([v, l]) => `<div class="stat"><b>${v}</b><small>${l}</small></div>`).join('');
   const pct = explored(list); $('#fogLine').innerHTML = HOME && list.length ? `<b>${pct < .01 && pct > 0 ? '<1' : Math.round(pct * 100)}%</b> of the 10 km around ${esc(HOME.name)} explored` : '';
   const won = MILESTONES.filter(m => m.ok(x)), next = MILESTONES.find(m => !m.ok(x));
-  $('#exBadges').innerHTML = won.map(m => `<span class="badge">★ ${esc(m.t)}</span>`).join('') + (next ? `<span class="badge next">Next: ${esc(next.t)}</span>` : '');
+  $('#exBadges').innerHTML = won.map(m => `<span class="badge">${IC.star}${esc(m.t)}</span>`).join('') + (next ? `<span class="badge next">Next: ${esc(next.t)}</span>` : '');
   $('#reelBtn').classList.toggle('hidden', !videoSupported() || list.filter(d => d.at > Date.now() - 31 * 864e5).length < 2);
-  const sel = S.exSel, RT = { love: '❤️', ok: '🙂', skip: '👎' };
+  const sel = S.exSel, RT = RATE_IC;
   const cards = list.map((d, k) => `<li class="stampc${sel === k ? ' on' : ''}" data-k="${k}" style="--c:${CATC[d.cat] || '#34d399'};--rot:${STAMP_ROT(k)}deg" role="button" tabindex="0" aria-label="${esc(d.name)}, ${d.n || 1} time${(d.n || 1) > 1 ? 's' : ''}"><div class="ph" data-ph="${k}" data-from="done"></div>${(d.n || 1) > 1 ? `<span class="xn">${d.n}×</span>` : ''}${kic(d.cat, 22)}<b>${esc(d.name)}</b><small>${d.at ? esc(new Date(d.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })) : ''}</small>${d.r ? `<span class="rt">${RT[d.r]}</span>` : ''}</li>`);
-  if (list[sel]) { const d = list[sel]; cards.splice(Math.min(list.length, sel - (sel % 3) + 3), 0, `<li class="detail" data-k="${sel}"><h4>${esc(d.name)}</h4><p class="meta">Been here ${d.n || 1}×${d.at ? ` · last on ${esc(new Date(d.at).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }))}` : ''}</p><div class="acts"><button class="mini go" data-x="again">Go again</button><button class="mini" data-x="map">${IC.pin}Map</button><button class="mini" data-x="photo" data-pk="${esc(d.k)}">📷 Add photo</button><span class="sp"></span><button class="mini" data-x="forget">${IC.x}Forget</button></div></li>`); }
+  if (list[sel]) { const d = list[sel]; cards.splice(Math.min(list.length, sel - (sel % 3) + 3), 0, `<li class="detail" data-k="${sel}"><h4>${esc(d.name)}</h4><p class="meta">Been here ${d.n || 1}×${d.at ? ` · last on ${esc(new Date(d.at).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }))}` : ''}</p><div class="acts"><button class="mini go" data-x="again">Go again</button><button class="mini" data-x="map">${IC.pin}Map</button><button class="mini" data-x="photo" data-pk="${esc(d.k)}">${IC.cam}Add photo</button><span class="sp"></span><button class="mini" data-x="forget">${IC.x}Forget</button></div></li>`); }
   setTimeout(() => { const b = $('#exList [data-x=photo]'); if (b) myPhoto(b.dataset.pk).then(x => { if (x && b.isConnected) { b.textContent = 'Remove photo'; b.dataset.has = '1'; } }); });
-  $('#exList').innerHTML = cards.join('') || '<li class="hint" style="grid-column:1/-1">Tap ✓ Done at a stop and it gets stamped here. Every visit counts.</li>';
+  $('#exList').innerHTML = cards.join('') || '<li class="hint" style="grid-column:1/-1">Mark a stop done and it gets stamped here. Every visit counts.</li>';
+  drawSuburbs(list); drawSavedRow();
   hydratePhotos($('#exList'));
   // only stories of places still in your passport (older data could still hold forgotten ones)
   const have = new Set(list.map(d => d.k)), names = new Set(list.map(d => d.name));
@@ -2335,6 +2594,19 @@ function drawExplored() {
   $('#tripsWrap').classList.toggle('hidden', !trips.length);
   $('#tripList').innerHTML = trips.slice(0, 20).map(t => `<li><small>${esc(new Date(t.at).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }))}${t.place ? ' · ' + esc(t.place) : ''}</small><p>${esc(t.text || t.stops.map(s => s.name).join(' → '))}</p></li>`).join('');
 }
+// every suburb you've stamped a place in, brighter the more you've found there
+function drawSuburbs(list) {
+  const m = new Map(); list.forEach(d => { const k = (d.sub || '').trim(); if (k) m.set(k, (m.get(k) || 0) + 1); });
+  const subs = [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  $('#subWrap').classList.toggle('hidden', !subs.length); $('#subN').textContent = subs.length ? `· ${subs.length}` : '';
+  $('#subList').innerHTML = subs.map(([n, c]) => `<li style="--g:${Math.min(1, .25 + c * .18)}"><b>${esc(n)}</b><small>${c} ${c === 1 ? 'place' : 'places'}</small></li>`).join('');
+}
+// saved days live in the passport too, not only behind the bookmark
+function drawSavedRow() {
+  const list = savedList(); $('#savedWrap').classList.toggle('hidden', !list.length);
+  $('#savedRow').innerHTML = list.slice(0, 8).map((x, i) => `<li><button class="savedopen" data-i="${i}"><small>${esc(new Date(x.when).toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'short' }))}</small><p>${esc(x.title)}</p></button></li>`).join('');
+}
+$('#savedRow').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; const x = savedList()[+b.dataset.i]; if (x) loadPlan(decodePlan(x.plan)); };
 // the fog: everything greyed out except where you've been
 function drawFog(on) {
   const src = map.getSource('fog'); if (!src) return;
@@ -2347,9 +2619,11 @@ function drawFog(on) {
 let doneMks = [];
 function openExplored() {
   S.exSel = -1; drawExplored(); setState('explored'); bumpStats(); sunRay(null); drawFog(true); clearHomePins();
-  doneMks.forEach(m => m.remove()); const list = doneList();
+  doneMks.forEach(m => m.remove()); doneMks = []; const list = doneList();
+  setTimeout(() => { if (!document.body.classList.contains('explored')) return;
   doneMks = list.map(d => new maplibregl.Marker({ element: badgeDot(Object.assign(document.createElement('div'), { className: 'dmk', title: d.name, style: `--c:${CATC[d.cat] || '#34d399'}` }), d) }).setLngLat([d.lon, d.lat]).addTo(map));
   if (list.length) { const b = new maplibregl.LngLatBounds(); list.forEach(d => b.extend([d.lon, d.lat])); clearPad(); try { map.fitBounds(b, { padding: innerWidth >= 900 ? { left: 460, top: 60, right: 60, bottom: 60 } : { top: 70, left: 40, right: 40, bottom: Math.min(innerHeight * .6, 460) }, maxZoom: 14, pitch: 30, duration: reduce ? 0 : 1200 }); } catch {} }
+  }, 420);
 }
 $('#exList').onclick = e => {
   const x = e.target.closest('[data-x]'), el = e.target.closest('[data-k]'); if (!el) return;
@@ -2480,13 +2754,16 @@ function setDetent(d, refit = true) {
 function floatMode(on) {
   S.float = on; document.body.classList.toggle('rfloat', on && document.body.classList.contains('results'));
   const icons = ['imgBtn', 'vidQuick', 'share', 'moreBtn'].map(id => $('#' + id)), rtop = $('#rhd .rtop');
-  if (on) { icons.forEach(b => $('#rfIcons').append(b)); $('#rfActs').append($('#startNav'), $('#tripBar')); $('#tripBar').classList.add('glass'); }
-  else { icons.forEach(b => rtop.append(b)); $('#rBtns').prepend($('#startNav')); $('#rhd').insertBefore($('#tripBar'), $('#tryLater')); $('#tripBar').classList.remove('glass'); }
+  if (on) { icons.forEach(b => $('#rfIcons').append(b)); $('#rfActs').append($('#startNav'), $('#tripBar'), $('#tryLater')); $('#tripBar').classList.add('glass'); }
+  else { icons.forEach(b => rtop.append(b)); $('#rBtns').prepend($('#startNav')); $('#rhd').insertBefore($('#tryLater'), $('#rBtns')); $('#rhd').insertBefore($('#tripBar'), $('#tryLater')); $('#tripBar').classList.remove('glass'); }
 }
 function drawFloat() {
-  const sp = S.spots, now = tripIdx();
+  const sp = S.spots, now = S.shared && !S.shared.own && S.liveCur >= 0 ? S.liveCur : tripIdx();
   $('#rfTitle').textContent = $('#rTitle').textContent; $('#rfSub').innerHTML = $('#rSub').innerHTML;
-  $('#rfCards').innerHTML = sp.map((s, i) => { const done = !!S.trip?.done.includes(s.id), first = tagsFor(s)[0]; return `<div role="button" tabindex="0" class="fc${S.sel === i ? ' on' : ''}${done ? ' done' : ''}${i === now ? ' now' : ''}" data-i="${i}" style="--c:${CATC[s.cat] || 'var(--acc)'}" aria-label="Stop ${i + 1}: ${esc(s.name)}"><span class="ph" data-fph="${i}"></span><span class="top"><span class="num">${done ? '✓' : i + 1}</span>${s.arrive ? `<span class="tm">${esc(fmtT(s.arrive))}</span>` : ''}</span><b>${esc(s.name)}</b><small>${esc([first?.[1], s.kind, s.suburb].filter(Boolean).join(' · '))}</small></div>`; }).join('');
+  if (!sp.length) { $('#rfCards').innerHTML = `<div class="fc fce"><b>${esc($('#rTitle').textContent)}</b><small>${$('#rSub').innerHTML}</small><button class="link" data-fa="change">Change the plan</button></div>`; return; }
+  $('#rfCards').innerHTML = sp.map((s, i) => { const done = !!S.trip?.done.includes(s.id) || !!S.liveDone?.has(s.id), first = tagsFor(s)[0]; return `<div role="button" tabindex="0" class="fc${S.sel === i ? ' on' : ''}${done ? ' done' : ''}${i === now ? ' now' : ''}" data-i="${i}" style="--c:${CATC[s.cat] || 'var(--acc)'}" aria-label="Stop ${i + 1}: ${esc(s.name)}"><span class="ph" data-fph="${i}"></span><span class="top"><span class="num">${done ? IC.tick : i + 1}</span><span class="tr">${S.shared?.votes?.[s.id] ? `<span class="fvb" aria-label="${S.shared.votes[s.id]} votes">${IC.up}${S.shared.votes[s.id]}</span>` : ''}${s.arrive ? `<span class="tm">${esc(fmtT(s.arrive))}</span>` : ''}</span></span><b>${esc(s.name)}</b><small>${esc([first?.[1], s.kind, s.suburb].filter(Boolean).join(' · '))}</small></div>`; }).join('');
+  let hint = false; try { hint = !localStorage.getItem('wander-hint-hold'); } catch {}
+  $('#fcHint')?.remove(); if (hint) $('#rfCards').insertAdjacentHTML('beforebegin', '<p id="fcHint" class="fchint"><span>Hold a card for actions</span><i></i><span>Swipe up for details</span></p>');
   sp.forEach(async (s, i) => { const v = await photoFor(s); const el = $(`#rfCards [data-fph="${i}"]`); if (v && el) { el.style.backgroundImage = `url("${v.url.replace(/"/g, '%22')}")`; el.parentNode.classList.add('has-ph'); } });
 }
 let floatScrolling = false, floatT = 0;
@@ -2504,39 +2781,110 @@ $('#rfCards').addEventListener('scroll', () => {
   }, 140);
 }, { passive: true });
 // tap a card: the map flies to that stop, nothing else opens. Hold a card: its actions appear on it, icons only.
+const SV = d => `<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const FCI = {
+  info: '<circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v5.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="7.8" r="1.25" fill="currentColor"/>',
+  earlier: '<path d="M14.5 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
+  later: '<path d="M9.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
   swap: '<path d="M7 7h11l-3-3M17 17H6l3 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
   remove: '<path d="M5 7h14M10 11v6M14 11v6M7 7l1 12h8l1-12M9.5 7V4.5h5V7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
   dir: '<path d="M12 2.5l7.5 18-7.5-4-7.5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" transform="rotate(45 12 12)"/>',
   done: '<path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
   undo: '<path d="M9 14L4 9l5-5M4 9h10a6 6 0 010 12h-3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
+  vote: '<path d="M12 4.5l7 8.5h-4.2v6.5H9.2V13H5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
   cancel: '<path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
 };
-const FCL = { swap: 'Replace this stop', remove: 'Remove this stop', dir: 'Directions', done: 'Mark done', undo: 'Unmark done', cancel: 'Cancel' };
+const FCL = { info: 'Details', earlier: 'Move earlier', later: 'Move later', swap: 'Replace this stop', remove: 'Remove this stop', dir: 'Directions', done: 'Mark done', undo: 'Unmark done', vote: 'Vote for this stop', cancel: 'Cancel' };
 function holdCard(c) {
   closeHeld(); const i = +c.dataset.i, s = S.spots[i]; if (!s) return;
-  const isDone = S.doneHere.has(placeKey(s)), acts = [(S.pool || []).length ? 'swap' : null, 'remove', 'dir', isDone ? 'undo' : 'done', 'cancel'].filter(Boolean);
+  const isDone = S.doneHere.has(placeKey(s)), n = S.spots.length, voted = S.shared?.mine?.has(s.id);
+  const acts = S.shared && !S.shared.own ? ['info', 'vote', 'dir', 'cancel']
+    : ['info', i > 0 && !S.trip ? 'earlier' : null, i < n - 1 && !S.trip ? 'later' : null, (S.pool || []).length ? 'swap' : null, n > 1 ? 'remove' : null, 'dir', isDone ? 'undo' : 'done', 'cancel'].filter(Boolean);
   const box = document.createElement('div'); box.className = 'fc-acts'; box.setAttribute('role', 'toolbar'); box.setAttribute('aria-label', `Actions for ${s.name}`);
-  box.innerHTML = acts.map((a, k) => `<button data-fa="${a}" style="--k:${k}" aria-label="${FCL[a]}" title="${FCL[a]}"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">${FCI[a]}</svg></button>`).join('');
-  c.classList.add('held'); c.append(box); haptic();
+  box.classList.toggle('two', acts.length > 5); box.style.setProperty('--cols', Math.ceil(acts.length / 2));
+  box.innerHTML = acts.map((a, k) => `<button data-fa="${a}" class="${a === 'vote' && voted ? 'on' : ''}" style="--k:${k}" aria-label="${FCL[a]}" title="${FCL[a]}">${SV(FCI[a])}${a === 'vote' ? `<i>${S.shared?.votes?.[s.id] || 0}</i>` : ''}</button>`).join('');
+  unflip(); c.classList.add('held'); c.append(box); haptic();
+  try { localStorage.setItem('wander-hint-hold', '1'); } catch {} $('#fcHint')?.remove();
 }
+function openClip(s) {
+  const c = clip(s.community?.link); if (!c) return;
+  $('#clipT').textContent = s.name; $('#clipBody').innerHTML = clipFrame(c, s.community.link);
+  document.body.classList.add('clipping'); guardHistory();
+}
+function closeClip() { document.body.classList.remove('clipping'); $('#clipBody').innerHTML = ''; }
+$('#clipX').onclick = closeClip;
+// swipe a card up (or tap Details) and it turns over to show everything about the stop
+function backHTML(i) {
+  const s = S.spots[i], tags = tagsFor(s), vs = voted(), sp = S.spots;
+  const meta = [s.legMin != null && `${fmtMin(s.legMin)} ${S.mode === 'drive' ? 'drive' : 'trip'}`, s.stay && `${fmtMin(s.stay)} here`, s.wait ? `<b>${fmtMin(s.wait)} free before sunset</b>` : ''].filter(Boolean).join(' · ');
+  const been = isDone(s) && !S.doneHere.has(placeKey(s)), cl = s.community && clip(s.community.link);
+  const acts = [
+    s.community ? `<button class="bb${vs.has(s.community.id) ? ' on' : ''}" data-fb="upvote" aria-label="Upvote this gem">${SV(FCI.vote)}<i>${s.community.votes}</i></button>` : '',
+    cl ? (cl.src ? `<button class="bb" data-fb="clip" aria-label="Play the ${esc(cl.p)} clip">${SV('<path d="M8 5.5v13l11-6.5z" fill="currentColor"/>')}</button>` : `<a class="bb" href="${esc(s.community.link)}" target="_blank" rel="noopener" aria-label="Open the ${esc(cl.p)} clip">${SV('<path d="M8 5.5v13l11-6.5z" fill="currentColor"/>')}</a>`) : '',
+    S.shared ? `<button class="bb${S.shared.mine?.has(s.id) ? ' on' : ''}" data-fb="fvote" aria-label="Vote for this stop">${SV(FCI.vote)}<i>${S.shared.votes?.[s.id] || 0}</i></button>` : '',
+    `<a class="bb" href="${pinUrl(s)}" target="_blank" rel="noopener" aria-label="Open on a map">${SV('<path d="M12 21.5s7.5-7 7.5-12.5a7.5 7.5 0 00-15 0c0 5.5 7.5 12.5 7.5 12.5z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="9" r="2.6" fill="currentColor"/>')}</a>`,
+  ].filter(Boolean).join('');
+  return `<div class="fb" role="group" aria-label="Details for ${esc(s.name)}"><div class="fbs">
+    <div class="fbh"><span class="num">${i + 1}</span><b>${esc(s.name)}</b></div>
+    ${meta ? `<p class="dm">${meta}</p>` : ''}
+    ${been ? `<p class="bh">${IC.tick} Been here${timesBeen(s) > 1 ? ' ' + timesBeen(s) + ' times' : ''}</p>` : ''}
+    ${s.why ? `<p class="why">${esc(s.why)}</p>` : ''}
+    ${tags.length ? `<div class="tags">${tags.map(([c, t]) => `<span class="t ${c}">${esc(t)}</span>`).join('')}</div>` : ''}
+    ${photoTip(s)}${s.caution ? `<p class="warn">${esc(s.caution)}</p>` : ''}
+    <p class="phc" data-i="${i}"></p></div>
+    <div class="fba">${acts}<button class="bb" data-fb="close" aria-label="Turn the card back over">${SV('<path d="M6 9.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>')}</button></div></div>`;
+}
+async function flipCard(c) {
+  if (!c || c.classList.contains('fce')) return; const i = +c.dataset.i; closeHeld(); unflip(c);
+  if (c.classList.contains('flip')) return unflip();
+  c.insertAdjacentHTML('beforeend', backHTML(i)); c.classList.add('flip'); haptic();
+  if (S.sel !== i) select(i, true, true);
+  const el = c.querySelector('.phc'), v = await photoFor(S.spots[i]);
+  if (v && el?.isConnected) el.innerHTML = `Photo: ${v.link ? `<a href="${esc(v.link)}" target="_blank" rel="noopener">${esc(v.credit)}</a>` : esc(v.credit)}${v.mine ? ' · <button class="link" data-fb="rmphoto">Remove</button>' : ''}`;
+}
+function unflip(keep) { $$('#rfCards .fc.flip').forEach(c => { if (c === keep) return; c.classList.remove('flip'); c.querySelector('.fb')?.remove(); }); }
 function closeHeld() { $$('#rfCards .fc.held').forEach(c => { c.classList.remove('held'); c.querySelector('.fc-acts')?.remove(); }); }
 {
   const cards = $('#rfCards'); let tm = 0, x0 = 0, y0 = 0, fired = 0;
-  cards.addEventListener('pointerdown', e => { const c = e.target.closest('.fc'); if (!c || e.target.closest('.fc-acts')) return; x0 = e.clientX; y0 = e.clientY; clearTimeout(tm); tm = setTimeout(() => { fired = Date.now(); holdCard(c); }, 430); });
+  let sy = null, sx = 0, sc = null;
+  cards.addEventListener('pointerdown', e => { const c = e.target.closest('.fc'); if (e.target.closest('.fc-acts,.fb')) { fired = 0; return; } if (!c) return; sy = e.clientY; sx = e.clientX; sc = c; x0 = e.clientX; y0 = e.clientY; clearTimeout(tm); tm = setTimeout(() => { fired = Date.now(); holdCard(c); }, 430); });
   cards.addEventListener('pointermove', e => { if (Math.hypot(e.clientX - x0, e.clientY - y0) > 9) clearTimeout(tm); });
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => cards.addEventListener(t, () => clearTimeout(tm)));
-  cards.addEventListener('scroll', () => { clearTimeout(tm); closeHeld(); }, { passive: true });
+  ['pointercancel', 'pointerleave'].forEach(t => cards.addEventListener(t, () => { clearTimeout(tm); sy = null; }));
+  cards.addEventListener('pointerup', e => {
+    clearTimeout(tm); if (sy == null || !sc) return;
+    const dy = e.clientY - sy, dx = Math.abs(e.clientX - sx); sy = null;
+    if (dx < 40 && dy < -34 && !sc.classList.contains('flip')) { swiped = Date.now(); flipCard(sc); }
+  });
+  let swiped = 0;
+  cards.addEventListener('touchmove', e => { if (sy != null && Math.abs(e.touches[0].clientY - sy) > 12 && Math.abs(e.touches[0].clientX - sx) < 30) e.preventDefault(); }, { passive: false });
+  // a real swipe through the cards closes any open card; the programmatic centring after a tap doesn't cancel a hold
+  cards.addEventListener('scroll', () => { if (floatScrolling) return; closeHeld(); if (!document.activeElement?.closest?.('.fb')) unflip(); }, { passive: true });
   cards.addEventListener('contextmenu', e => e.preventDefault());
   cards.onclick = e => {
-    const b = e.target.closest('[data-fa]'), c = e.target.closest('.fc'); if (!c) return;
-    // only the click that ends the hold itself is ignored (iOS often sends none), never the next tap
-    if (!b && fired && Date.now() - fired < 700) { fired = 0; return; }
+    const b = e.target.closest('[data-fa]'), f = e.target.closest('[data-fb]'), c = e.target.closest('.fc'); if (!c) return;
+    // the click that ends the hold itself is ignored, even if an icon has appeared under the finger; a new tap resets this
+    if (fired && Date.now() - fired < 1200) { fired = 0; return; }
     fired = 0;
+    if (Date.now() - swiped < 500) return;
+    if (b?.dataset.fa === 'change') return showStep('sum');
+    if (f) {
+      e.stopPropagation(); const i = +c.dataset.i, a = f.dataset.fb, s = S.spots[i];
+      if (a === 'close') return unflip();
+      if (a === 'upvote') return vote(i, f);
+      if (a === 'fvote') return friendVote(i);
+      if (a === 'rmphoto') return removeMyPhoto(placeKey(s), s.name);
+      if (a === 'clip') return openClip(s);
+      return;
+    }
+    if (e.target.closest('.fb a')) return;
+    if (c.classList.contains('flip')) return;
     if (b) {
       e.stopPropagation(); const i = +c.dataset.i, a = b.dataset.fa, at = centreOf(b); closeHeld();
       if (a === 'done') { S.fxFrom = at; return toggleDone(i); }
       if (a === 'undo') { S.fxUndo = at; return toggleDone(i); }
+      if (a === 'info') return flipCard(c);
+      if (a === 'vote') return friendVote(i);
+      if (a === 'earlier' || a === 'later') { haptic(); return reorder(i, a === 'earlier' ? i - 1 : i + 1); }
       if (a === 'swap') return swap(i);
       if (a === 'remove') return skip(i);
       if (a === 'dir') { const url = k => dirUrl(i ? S.spots[i - 1] : S.place, S.spots[i], S.mode, [], k); return S.trip ? openNav(url(S.trip.app)) : pickNav(url, c); }
@@ -2546,7 +2894,7 @@ function closeHeld() { $$('#rfCards .fc.held').forEach(c => { c.classList.remove
     select(+c.dataset.i, true, true);
   };
   cards.addEventListener('keydown', e => { const c = e.target.closest('.fc'); if (!c || e.target !== c) return; if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); c.click(); } if (e.key === 'ContextMenu' || (e.key === 'F10' && e.shiftKey)) { e.preventDefault(); holdCard(c); c.querySelector('[data-fa]')?.focus(); } });
-  document.addEventListener('pointerdown', e => { if (!e.target.closest('#rfCards .fc.held')) closeHeld(); }, true);
+  document.addEventListener('pointerdown', e => { if (!e.target.closest('#rfCards .fc.held')) closeHeld(); if (!e.target.closest('#rfCards .fc.flip,#clipPop')) unflip(); }, true);
 }
 const centreOf = el => { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
 // drag the header to resize; a tap toggles peek <-> half
@@ -2752,7 +3100,24 @@ function drawTrip() {
   if (S.float && i >= 0 && S.sel !== i) setTimeout(() => select(i, true, false), 0);   // the floating cards follow the trip
   saveTrip();
 }
+const RATE_IC = {
+  love: '<svg class="rti" width="16" height="16" viewBox="0 0 24 24" aria-label="Loved it" style="color:#ff5a7a"><path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0112 7.3 4.3 4.3 0 0119.5 10c0 5.4-7.5 10-7.5 10z" fill="currentColor"/></svg>',
+  ok: '<svg class="rti" width="16" height="16" viewBox="0 0 24 24" aria-label="It was fine" style="color:#ffc53d"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M8.8 14.2c1.7 1.6 4.7 1.6 6.4 0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="9.3" cy="10" r="1.2" fill="currentColor"/><circle cx="14.7" cy="10" r="1.2" fill="currentColor"/></svg>',
+  skip: '<svg class="rti" width="16" height="16" viewBox="0 0 24 24" aria-label="Not again" style="color:#9aa0a9"><path d="M7 4.5v9M7 13.5h-2.5V4.5H7m0 9l3.6 6.2c1.3.3 2.4-.7 2.2-2l-.6-3.2h5.1a2 2 0 002-2.3l-1.1-6.1a2 2 0 00-2-1.6H7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></svg>',
+};
 const IC = {
+  rain: '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15.5a4.5 4.5 0 01-.6-9A6 6 0 0118 8a4 4 0 01-.5 7.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 18l-1 2.5M13 18l-1 2.5M17 18l-1 2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+  gemS: '<svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 4h11l3.5 5-9 11-9-11z" fill="currentColor"/></svg>',
+  pinL: '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.5s7.5-7 7.5-12.5a7.5 7.5 0 00-15 0c0 5.5 7.5 12.5 7.5 12.5z" fill="none" stroke="currentColor" stroke-width="1.9"/><circle cx="12" cy="9" r="2.6" fill="currentColor"/></svg>',
+  alert: '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7.5v5.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="12" cy="16.4" r="1.3" fill="currentColor"/></svg>',
+  fire: '<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c1 3.6 5.5 5.6 5.5 11a5.5 5.5 0 01-11 0c0-2.6 1.4-4.2 2.6-5.3.2 1.8 1 2.8 2 3.2-.6-3.5.1-6.2.9-8.9z" fill="currentColor"/></svg>',
+  ext: '<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h10v10M19 5L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  tick: '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  up: '<svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4l8 10h-5v6H9v-6H4z" fill="currentColor"/></svg>',
+  star: '<svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z" fill="currentColor"/></svg>',
+  play: '<svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>',
+  cam: '<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.5h6.8L17 8h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13.2" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
+  sun: '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2" fill="currentColor"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
   grip: '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="6" r="1.6" fill="currentColor"/><circle cx="15" cy="6" r="1.6" fill="currentColor"/><circle cx="9" cy="12" r="1.6" fill="currentColor"/><circle cx="15" cy="12" r="1.6" fill="currentColor"/><circle cx="9" cy="18" r="1.6" fill="currentColor"/><circle cx="15" cy="18" r="1.6" fill="currentColor"/></svg>',
   pin: '<svg width="15" height="15" viewBox="0 0 24 26" aria-hidden="true"><path d="M12 25s9-8.4 9-15A9 9 0 003 10c0 6.6 9 15 9 15z" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="10" r="3" fill="currentColor"/></svg>',
   swap: '<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h13l-3-3M20 15H7l3 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
@@ -2822,10 +3187,10 @@ function render() {
   $('#rSub').innerHTML = sp.length ? [S.t0 && end && esc(`${sameDay(S.t0) ? '' : new Date(S.t0).toLocaleDateString(undefined, { weekday: 'short' }) + ' '}${fmtT(S.t0)} – ${fmtT(end)}`), w?.sunset && `<b>sunset ${esc(fmtT(w.sunset))}</b>`, w && esc(w.text + (w.temp != null ? ` ${w.temp}°` : ''))].filter(Boolean).join(' · ')
     : esc(S.nothingOpen ? `Places nearby are closed at ${fmtT(S.t0)}, and it’s dark for outdoor spots. Try a later start.` : (S.place?.diets || []).length || (S.place?.access || []).length ? 'Few places list this info. Try a bigger area.' : 'Try a bigger area or more interests.');
   $('#startNav').lastChild.textContent = sp.length === 1 ? 'Go there' : 'Start trip';
-  const later = !sp.length && S.nothingOpen; $('#tryLater').classList.toggle('hidden', !later);
+  const later = !sp.length && S.nothingOpen; $('#tryLater').classList.toggle('hidden', !later); $('#startNav').classList.toggle('hidden', !sp.length);
   if (later) { const h = new Date(S.t0).getHours(), tmw = h >= 17 || h < 5; $('#tryLater').textContent = tmw ? 'Plan for tomorrow at 9 am' : 'Plan from 11 am instead'; }
   $('#mGem').classList.toggle('hidden', !S.gemsOn);
-  drawTrip(); drawList(); drawFloat();
+  drawTrip(); drawList(); drawFloat(); pushLive(); drawRain();
 }
 // photo tip for outdoor stops: which way to face and when the light is best
 // sunrise/sunset tips only when you're actually there for it: a 10 am lookout gets no golden-hour talk
@@ -2846,7 +3211,7 @@ function photoTip(s) {
     ? [`Face <b>${compass(az)}</b> for the sunrise`, `blue hour ${fmtT(t - 30 * M)}–${fmtT(t)}`, `golden hour until ${fmtT(t + 45 * M)}`]
     : [`Face <b>${compass(az)}</b> for the sunset`, `golden hour ${fmtT(t - 45 * M)}–${fmtT(t)}`, `blue hour until ${fmtT(t + 25 * M)}`];
   if (cl != null) parts.push(cl < 25 ? 'clear sky' : cl < 70 ? `${cl}% cloud (often the best colour)` : `${cl}% cloud, may be grey`);
-  return `<p class="ptip">📷 ${parts.join(' · ')}</p>`;
+  return `<p class="ptip">${IC.cam} ${parts.join(' · ')}</p>`;
 }
 function drawList() {
   const sp = S.spots, canEdit = (S.pool || []).length > 0, vs = voted(), now = tripIdx();
@@ -2856,9 +3221,9 @@ function drawList() {
     const fv = S.shared?.votes?.[s.id];
     return `<li class="card${S.sel === i ? ' on' : ''}${tdone ? ' done' : ''}${i === now ? ' now' : ''}" data-i="${i}" style="--c:${CATC[s.cat] || 'var(--acc)'};animation-delay:${i * 45}ms" role="button" tabindex="0" aria-label="Stop ${i + 1}: ${esc(s.name)}, ${esc(s.kind || '')}${s.arrive ? ', ' + esc(fmtT(s.arrive)) : ''}${tdone ? ', done' : ''}">
       <div class="ph" data-ph="${i}"></div><span class="kic">${kic(s.cat)}</span><span class="edge"></span>
-      <div class="top"><span class="num">${tdone ? '✓' : i + 1}</span>${s.arrive ? `<span class="tm">${esc(fmtT(s.arrive))}</span>` : ''}</div>${fv ? `<span class="fv">▲ ${fv}</span>` : ''}
+      <div class="top"><span class="num">${tdone ? IC.tick : i + 1}</span>${s.arrive ? `<span class="tm">${esc(fmtT(s.arrive))}</span>` : ''}</div>${fv ? `<span class="fv">${IC.up} ${fv}</span>` : ''}
       <b>${esc(s.name)}</b><small>${esc(s.kind || '')}${s.suburb ? ' · ' + esc(s.suburb) : ''}</small>
-      ${been && !tdone ? `<span class="t been">✓ Been here${timesBeen(s) > 1 ? ' ' + timesBeen(s) + '×' : ''}</span>` : first ? `<span class="t ${first[0]}">${esc(first[1])}</span>` : ''}
+      ${been && !tdone ? `<span class="t been">${IC.tick} Been here${timesBeen(s) > 1 ? ' ' + timesBeen(s) + '×' : ''}</span>` : first ? `<span class="t ${first[0]}">${esc(first[1])}</span>` : ''}
     </li>`;
   });
   const i = S.sel, s = sp[i];
@@ -2874,10 +3239,10 @@ function drawList() {
       ${photoTip(s)}
       ${s.caution ? `<p class="warn">${esc(s.caution)}</p>` : ''}
       <div class="acts">
-       <button class="mini been${tdone ? ' on' : ''}" data-act="been">${tdone ? '✓ Done' : '✓ Mark done'}</button>
+       <button class="mini been${tdone ? ' on' : ''}" data-act="been">${IC.tick} ${tdone ? 'Done' : 'Mark done'}</button>
        <a class="mini go" href="${dirUrl(i ? sp[i - 1] : S.place, s)}" data-dir="${i}" target="_blank" rel="noopener">Directions</a>
-       ${S.shared ? `<button class="mini vote${S.shared.mine?.has(s.id) ? ' done' : ''}" data-act="fvote" aria-label="Vote">▲ ${S.shared.votes?.[s.id] || 0}</button>` : ''}
-       ${s.community ? `<button class="mini vote${vs.has(s.community.id) ? ' done' : ''}" data-act="vote" aria-label="Upvote this gem">▲ ${s.community.votes}</button>${clip(s.community.link)?.src ? `<button class="mini ic" data-act="clip" aria-label="Play the clip">▶</button>` : clip(s.community.link) ? `<a class="mini ic" href="${esc(s.community.link)}" target="_blank" rel="noopener" aria-label="Watch the clip">▶</a>` : ''}` : ''}
+       ${S.shared ? `<button class="mini vote${S.shared.mine?.has(s.id) ? ' done' : ''}" data-act="fvote" aria-label="Vote">${IC.up} ${S.shared.votes?.[s.id] || 0}</button>` : ''}
+       ${s.community ? `<button class="mini vote${vs.has(s.community.id) ? ' done' : ''}" data-act="vote" aria-label="Upvote this gem">${IC.up} ${s.community.votes}</button>${clip(s.community.link)?.src ? `<button class="mini ic" data-act="clip" aria-label="Play the clip">${IC.play}</button>` : clip(s.community.link) ? `<a class="mini ic" href="${esc(s.community.link)}" target="_blank" rel="noopener" aria-label="Watch the clip">${IC.play}</a>` : ''}` : ''}
        ${canEdit ? `<button class="mini ic" data-act="swap" aria-label="Replace this stop" title="Replace">${IC.swap}</button>` : ''}
        ${sp.length > 1 ? `<button class="mini ic" data-act="skip" aria-label="Remove this stop" title="Remove">${IC.x}</button>` : ''}
        <a class="mini ic" href="${pinUrl(s)}" data-dir="${i}" data-kind="pin" target="_blank" rel="noopener" aria-label="Open on a map" title="Open on a map">${IC.pin}</a>
@@ -2909,7 +3274,7 @@ $('#list').addEventListener('click', e => {
   if (act === 'rmphoto') return removeMyPhoto(placeKey(S.spots[i]), S.spots[i].name);
   if (act === 'vote') return vote(i, e.target.closest('.vote'));
   if (act === 'fvote') return friendVote(i);
-  if (act === 'clip') { const ex = el.querySelector('.clip'); if (ex) return ex.remove(); el.querySelector('.acts').insertAdjacentHTML('beforebegin', clipFrame(clip(S.spots[i].community.link))); return; }
+  if (act === 'clip') { const ex = el.querySelector('.clip'); if (ex) return ex.remove(); el.querySelector('.acts').insertAdjacentHTML('beforebegin', clipFrame(clip(S.spots[i].community.link), S.spots[i].community.link)); return; }
   if (el.classList.contains('detail')) return;
   if (S.sel === i) { S.sel = -1; S.markers[i]?.getElement().classList.remove('on'); sunRay(null); drawList(); return; }
   select(i, false, true);
@@ -3005,10 +3370,35 @@ async function shareWithFriends() {
     const j = await (await fetch('/api/plans', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ plan: encodePlan(planObj()) }) })).json();
     if (!j.ok) throw 0;
     const link = `${location.origin}${location.pathname}?p=${j.id}`;
-    S.shared = { id: j.id, votes: {}, mine: new Set() }; render();
-    if (navigator.share) await navigator.share({ title: 'Help me pick', text: 'Vote ▲ on the stops you want', url: link }).catch(() => {});
-    else { await navigator.clipboard.writeText(link); toast('Link copied. Friends tap ▲ on the stops they want'); }
+    S.shared = { id: j.id, key: j.key, own: true, votes: {}, mine: new Set() }; try { localStorage.setItem('wander-live', JSON.stringify({ id: j.id, key: j.key })); } catch {} render();
+    if (navigator.share) await navigator.share({ title: 'Help me pick', text: 'Vote for the stops you want', url: link }).catch(() => {});
+    else { await navigator.clipboard.writeText(link); toast('Link copied. Friends hold a stop to vote for it'); }
   } catch { toast('Couldn’t make a shared link right now'); }
+}
+// live shared trips: your progress goes to the link, and friends watching it see each stop land
+let liveSig = '', liveT = 0;
+function pushLive() {
+  const sh = S.shared; if (!sh?.own || !sh.key) return;
+  const done = S.spots.filter(s => S.doneHere.has(placeKey(s)) || S.trip?.done.includes(s.id)).map(s => s.id), cur = S.trip ? tripIdx() : -1, sig = done.join() + '|' + cur;
+  if (sig === liveSig) return; liveSig = sig; clearTimeout(liveT);
+  liveT = setTimeout(() => fetch(`/api/plans/${sh.id}/live`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ key: sh.key, done, cur }) }).catch(() => {}), 800);
+}
+function applyLive(live, quiet) {
+  if (!live || !S.shared || S.shared.own) return;
+  const before = S.liveDone || new Set(), now = new Set(live.done || []), fresh = [...now].filter(x => !before.has(x));
+  S.liveDone = now; S.liveCur = live.cur; if (!fresh.length && quiet) return;
+  render();
+  if (!quiet) fresh.forEach((id, k) => { const i = S.spots.findIndex(s => s.id === id); const c = $(`#rfCards .fc[data-i="${i}"]`); if (i < 0) return;
+    setTimeout(() => { if (c) { c.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); collect(c, null); } haptic(); toast(`They’ve reached ${S.spots[i].name}`); }, k * 1600); });
+}
+let liveTimer = 0;
+function watchLive() {
+  clearInterval(liveTimer);
+  liveTimer = setInterval(async () => {
+    if (!S.shared || S.shared.own) return clearInterval(liveTimer);
+    if (document.hidden || !document.body.classList.contains('results')) return;
+    try { const j = await (await fetch(`/api/plans/${S.shared.id}/live`)).json(); if (j.ok) applyLive(j.live, false); } catch {}
+  }, 15000);
 }
 async function friendVote(i) {
   const sh = S.shared, s = S.spots[i]; if (!sh) return;
@@ -3023,8 +3413,10 @@ async function openShared(id) {
     const j = await (await fetch(`/api/plans/${encodeURIComponent(id)}`)).json();
     if (!j.ok) { toast(j.error || 'That plan link has expired'); return false; }
     let mine = []; try { mine = JSON.parse(localStorage.getItem('wander-fv-' + id) || '[]'); } catch {}
-    loadPlan(decodePlan(j.plan)); S.shared = { id, votes: j.votes || {}, mine: new Set(mine) };
-    setTimeout(() => { render(); toast('Tap a stop, then ▲ to vote for it'); }, 700);
+    loadPlan(decodePlan(j.plan)); let own = null; try { own = JSON.parse(localStorage.getItem('wander-live') || 'null'); } catch {}
+    S.shared = own?.id === id ? { id, key: own.key, own: true, votes: j.votes || {}, mine: new Set(mine) } : { id, votes: j.votes || {}, mine: new Set(mine) };
+    applyLive(j.live, true); if (!S.shared.own) watchLive();
+    setTimeout(() => { render(); toast('Hold a stop to vote for it'); }, 700);
     return true;
   } catch { return false; }
 }
@@ -3034,7 +3426,7 @@ function openMenu(id, btn) {
   m.classList.toggle('on');
   if (m.classList.contains('on')) { const h = m.offsetHeight, w = m.offsetWidth; m.style.top = (r.top - h - 8 > 10 ? r.top - h - 8 : r.bottom + 8) + 'px'; m.style.right = Math.max(12, Math.min(innerWidth - r.right, innerWidth - w - 12)) + 'px'; }
 }
-$('#share').onclick = e => { if (S.spots.length) { $('#sVideo').classList.toggle('hidden', !videoSupported()); openMenu('#shareMenu', e.currentTarget); } };
+$('#share').onclick = e => { if (S.spots.length) { openMenu('#shareMenu', e.currentTarget); } };
 $('#shareMenu').onclick = async e => {
   const b = e.target.closest('button'); if (!b) return; $('#shareMenu').classList.remove('on');
   if (b.dataset.s === 'video') return makeVideo();
@@ -3064,7 +3456,7 @@ function showMedia(kind, blob) {
   $('#mTitle').textContent = kind === 'image' ? 'Your day as a picture' : 'Your 3D video is ready';
   $('#mNote').textContent = /iP(hone|ad|od)/.test(navigator.userAgent) ? `Tap Save to Photos, then “Save ${kind === 'image' ? 'Image' : 'Video'}”` : '';
   if (kind === 'image') { $('#mImg').src = URL.createObjectURL(blob); $('#vid').pause(); }
-  document.body.classList.add('video');
+  document.body.classList.add('video'); syncAtmos();
 }
 $('#vShare').onclick = async () => {
   if (!video) return;
@@ -3083,7 +3475,8 @@ $('#vSave').onclick = async () => {
   const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(video.blob), download: file.name }); document.body.append(a); a.click(); a.remove();
   toast(video.ext === 'webm' ? 'Saved as WebM. Some apps need MP4.' : 'Saved');
 };
-$('#vDone').onclick = () => { document.body.classList.remove('video'); $('#vid').pause(); $('#ready').classList.remove('img'); };
+$('#vBack').onclick = () => $('#vDone').click();
+$('#vDone').onclick = () => { document.body.classList.remove('video'); setTimeout(syncAtmos); $('#vid').pause(); $('#ready').classList.remove('img'); };
 $('#imgBtn').onclick = () => shareImage();
 $('#vidQuick').onclick = () => videoSupported() ? makeVideo() : toast('This browser can’t record video. Try the picture instead.');
 // a real map for the story image: the same style as the app, rendered off screen around the day's stops,
@@ -3138,30 +3531,31 @@ function loadPlan(pl) {
   $('#pName').textContent = S.place.name.split(',')[0]; $('#tw').textContent = S.place.name.split(',')[0]; $('#ts').textContent = topLine({ ...S.place, r: S.r, mode: S.mode });
   spinning = false; map.stop(); proj(false); clear(); setStart(S.place);
   S.spots = pl.spots; setState('results');
-  const show = () => { render(); drawRoute(); setDetent('peek', false); frame(); };
-  map.loaded() && map.getSource('route') ? show() : map.once('idle', show);
+  let shown = false; const show = () => { if (shown) return; shown = true; render(); drawRoute(); setDetent('peek', false); frame(); };
+  if (map.loaded() && map.getSource('route')) show(); else { map.once('idle', show); setTimeout(show, 2500); }   // don't wait forever on slow tiles
 }
 
 /* ---------------- community hidden gems ---------------- */
 const uid = (() => { try { let u = localStorage.getItem('wander-uid'); if (!u) { u = Math.random().toString(36).slice(2) + Date.now().toString(36); localStorage.setItem('wander-uid', u); } return u; } catch { return ''; } })();
 fetch('/api/status').then(r => r.json()).then(j => { S.gemsOn = !!j.gems; $('#mGem').classList.toggle('hidden', !S.gemsOn); }).catch(() => {});
 function startAdd() {
-  document.body.classList.add('adding'); $('#gErr').textContent = ''; $('#gName').value = ''; $('#gLink').value = ''; $('#gNote').value = '';
+  document.body.classList.add('adding'); syncAtmos(); $('#gErr').textContent = ''; $('#gName').value = ''; $('#gLink').value = ''; $('#gNote').value = '';
   sunRay(null);
   requestAnimationFrame(() => { const h = $('#add').offsetHeight; $('#cross').style.top = Math.max(120, (innerHeight - h) / 2) + 'px'; map.easeTo({ zoom: Math.max(map.getZoom(), 15), pitch: 0, duration: 600 }); });
 }
 $('#gType').onclick = e => { const b = e.target.closest('.chip'); if (b) $$('#gType .chip').forEach(x => x.setAttribute('aria-pressed', x === b)); };
-$('#gCancel').onclick = () => { document.body.classList.remove('adding'); frame(); };
+$('#gCancel').onclick = $('#gBack').onclick = () => { document.body.classList.remove('adding'); syncAtmos(); frame(); };
+['#rfIcons', '#hTiles', '#top'].forEach(sel => $(sel).addEventListener('click', () => document.body.classList.remove('adding'), true));
 $('#gSave').onclick = async () => {
   const c = $('#cross').getBoundingClientRect(), ll = map.unproject([c.left, c.top]);
   const body = { name: $('#gName').value.trim(), type: $('#gType [aria-pressed=true]').dataset.t, lat: ll.lat, lon: ll.lng, link: $('#gLink').value.trim(), note: $('#gNote').value.trim(), uid };
   if (body.name.length < 3) return $('#gErr').textContent = 'Give the spot a name.';
   $('#gSave').disabled = true;
   try {
-    const r = await fetch('/api/gems', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }), j = await r.json();
-    if (!j.ok) throw new Error(j.error);
-    document.body.classList.remove('adding'); toast('Added. Thanks for sharing a gem!'); frame();
-  } catch (e) { $('#gErr').textContent = e.message || 'Couldn’t add it. Try again.'; }
+    const r = await fetch('/api/gems', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }), j = await r.json().catch(() => ({ ok: false }));
+    if (!j.ok) throw { user: j.error };
+    document.body.classList.remove('adding'); syncAtmos(); toast('Added. Thanks for sharing a gem!'); frame(); loadGemFeed?.();
+  } catch (e) { $('#gErr').textContent = (typeof e?.user === 'string' && e.user.length < 140 ? e.user : '') || 'Couldn’t add it just now. Check your connection and try again.'; }
   $('#gSave').disabled = false;
 };
 async function vote(i, btn) {
@@ -3170,7 +3564,7 @@ async function vote(i, btn) {
     const r = await fetch('/api/gems/vote', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ id: s.community.id, uid }) }), j = await r.json();
     if (!j.ok) throw 0;
     s.community.votes = j.votes; vs.add(s.community.id); localStorage.setItem('wander-votes', JSON.stringify([...vs]));
-    btn.textContent = `▲ ${j.votes}`; btn.classList.add('done');
+    if (btn?.querySelector('i')) { btn.querySelector('i').textContent = j.votes; btn.classList.add('on'); } else if (btn) { btn.innerHTML = `${IC.up} ${j.votes}`; btn.classList.add('done'); }
   } catch { toast('Couldn’t vote right now'); }
 }
 
@@ -3209,7 +3603,7 @@ function startOrbs() { ['a1', 'a2', 'a3'].forEach(k => ORB[k] || orbSetup(k)); o
 let introI = 0;
 function showIntroSlide(i) { introI = i; if (ORB.a1) { orbTo(['a1', 'a2', 'a3'][i]); if (reduce) orbPaint(performance.now()); } $$('#slides .slide').forEach((x, k) => x.classList.toggle('on', k === i)); $$('#introDots i').forEach((x, k) => x.classList.toggle('on', k === i)); $('#introNext').textContent = i === 2 ? 'Get started' : 'Next'; }
 function endIntro() { document.body.classList.remove('intro'); try { localStorage.setItem('wander-intro', '1'); } catch {} }
-$('#introNext').onclick = () => { if (introI < 2) return showIntroSlide(introI + 1); endIntro(); if (!HOME) { startCompass(); locateMe(); } };
+$('#introNext').onclick = () => { if (introI < 2) return showIntroSlide(introI + 1); endIntro(); if (!HOME) { startCompass(); locateQuiet(); } };
 $('#introSkip').onclick = endIntro;
 let introX = null; $('#intro').addEventListener('touchstart', e => introX = e.touches[0].clientX, { passive: true });
 $('#intro').addEventListener('touchend', e => { if (introX == null) return; const dx = e.changedTouches[0].clientX - introX; if (dx < -40 && introI < 2) showIntroSlide(introI + 1); if (dx > 40 && introI > 0) showIntroSlide(introI - 1); introX = null; });
@@ -3220,6 +3614,33 @@ const HINTS = ['Where to? Or describe your day', 'Try: sunset and halal food, 2 
 let hintI = 0; setInterval(() => { const q = $('#q'); if (!q || q.value || document.activeElement === q || !document.body.classList.contains('home')) return; hintI = (hintI + 1) % HINTS.length; q.placeholder = HINTS[hintI]; }, 4200);
 const sharedId = new URLSearchParams(location.search).get('p');
 if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));
+/* ---------------- golden hour alerts ---------------- */
+// one nudge a day, 35–50 minutes before sunset where you are. Needs Wander on the Home Screen (iOS) and your OK.
+const pushOK = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+async function pushSub() { try { const r = await navigator.serviceWorker.ready; return await r.pushManager.getSubscription(); } catch { return null; } }
+async function syncBell() { const on = !!(await pushSub()) && Notification.permission === 'granted'; $('#sunBell').setAttribute('aria-pressed', on); $('#sunBell').classList.toggle('on', on); return on; }
+const b64bytes = s => { const b = atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)); return Uint8Array.from(b, c => c.charCodeAt(0)); };
+async function sendSub(sub) {
+  const at = HOME || HERE || S.place; if (!sub || !at) return;
+  await fetch('/api/push/sub', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ sub: sub.toJSON(), lat: at.lat, lon: at.lon, tz: Intl.DateTimeFormat().resolvedOptions().timeZone }) }).catch(() => {});
+}
+$('#sunBell').onclick = async () => {
+  haptic();
+  if (!pushOK()) return toast(/iP(hone|ad)/.test(navigator.userAgent) ? 'Add Wander to your Home Screen to get golden hour alerts' : 'Alerts aren’t available in this browser');
+  const cur = await pushSub();
+  if (cur && Notification.permission === 'granted') { await cur.unsubscribe().catch(() => {}); fetch('/api/push/unsub', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ endpoint: cur.endpoint }) }).catch(() => {}); syncBell(); return toast('Golden hour alerts off'); }
+  if (await Notification.requestPermission() !== 'granted') return toast('Alerts are off for Wander in Settings');
+  try {
+    const { key } = await (await fetch('/api/push/key')).json(), r = await navigator.serviceWorker.ready;
+    const sub = await r.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64bytes(key) });
+    await sendSub(sub); syncBell(); toast('You’ll get a nudge about 40 min before sunset');
+  } catch { toast('Couldn’t turn alerts on just now'); }
+};
+if (pushOK()) { syncBell(); pushSub().then(sub => { if (sub && Notification.permission === 'granted') sendSub(sub); }); }
+// a tapped alert opens the sunset picker
+const openSun = () => { startCompass(); if (!document.body.classList.contains('home')) toHome(); sunFlow(); };
+navigator.serviceWorker?.addEventListener('message', e => { if (e.data?.open && /sun=1/.test(e.data.open)) openSun(); });
+try { if (new URLSearchParams(location.search).has('sun')) { history.replaceState(null, '', location.pathname); setTimeout(openSun, 900); } } catch {}
 let resumed = null; try { const t = JSON.parse(localStorage.getItem('wander-trip') || 'null'); if (t && Date.now() - t.at < 12 * 3600000) resumed = t; } catch {}
 if (sharedId) openShared(sharedId).then(ok => { if (!ok) showHome(true); });
 else if (location.hash.startsWith('#plan=')) loadPlan(decodePlan(location.hash.slice(6)));
