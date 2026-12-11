@@ -543,11 +543,24 @@ body.gems #gemsSheet{transform:none;opacity:1;pointer-events:auto}
 .appdot{flex:none;width:17px;height:17px;border-radius:6px;box-shadow:inset 0 0 0 2px rgba(255,255,255,.25)}
 .menu .mhead{margin:4px 12px 6px;font-size:12.5px;font-weight:600;color:var(--dim)}
 /* sunset label at the end of the sun line */
-.sunpill{display:flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:999px;background:rgba(24,20,10,.88);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 6px 20px rgba(0,0,0,.45),0 0 0 1px rgba(255,197,61,.4);font-size:12.5px;font-weight:700;color:#ffd57a;white-space:nowrap;pointer-events:none}
-.sunpill i{width:20px;height:20px;border-radius:50%;background:radial-gradient(circle,#fff6d0 0 28%,#ffc53d 30% 58%,rgba(255,197,61,0) 62%);box-shadow:0 0 14px #ffc53d}
+.sunpill{display:none}
+#sunEdge{position:fixed;left:0;top:0;z-index:6;display:flex;align-items:center;gap:7px;padding:5px 11px 5px 5px;border-radius:999px;pointer-events:none;opacity:0;transition:opacity .45s ease;will-change:transform;background:linear-gradient(90deg,rgba(255,138,92,.16),rgba(20,14,16,.72) 60%);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(255,179,120,.28),0 8px 24px rgba(0,0,0,.35)}
+#sunEdge.on{opacity:1}
+#sunEdge .se-sun{position:relative;width:26px;height:26px;flex:none}
+#sunEdge .se-sun::before{content:"";position:absolute;inset:-9px;border-radius:50%;background:radial-gradient(circle,rgba(255,170,90,.55),rgba(255,90,122,.18) 50%,transparent 70%);animation:sunbreath 3.6s ease-in-out infinite}
+#sunEdge .se-sun i{position:absolute;inset:4px;border-radius:50%;background:radial-gradient(circle at 50% 40%,#fff4d2 0 22%,#ffc56b 45%,#ff7a4f 80%,#ff5a7a);box-shadow:0 0 12px rgba(255,160,90,.9)}
+#sunEdge[data-k=sunrise] .se-sun i{background:radial-gradient(circle at 50% 40%,#fffbe8 0 26%,#ffe08a 50%,#ffb38a 85%,#f9a8c4)}
+#sunEdge .se-t{display:flex;flex-direction:column;line-height:1.1}
+#sunEdge .se-t b{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:rgba(255,214,170,.85)}
+#sunEdge .se-t small{font-size:14px;font-weight:700;color:#fff}
+#sunEdge .se-dir{position:absolute;left:18px;top:50%;width:0;height:0;transform:rotate(var(--ang,0deg))}
+#sunEdge .se-dir i{position:absolute;left:20px;top:-4px;width:0;height:0;border-left:7px solid rgba(255,190,120,.95);border-top:4px solid transparent;border-bottom:4px solid transparent;filter:drop-shadow(0 0 4px rgba(255,140,90,.8))}
+@keyframes sunbreath{50%{transform:scale(1.18);opacity:.75}}
+@media(prefers-reduced-motion:reduce){#sunEdge .se-sun::before{animation:none}}
 /* which way you're facing */
-.start .beam{display:none;position:absolute;left:50%;bottom:50%;width:96px;height:84px;transform:translateX(-50%);pointer-events:none;background:radial-gradient(ellipse 50% 100% at 50% 100%,rgba(96,165,250,.6),rgba(96,165,250,.18) 55%,rgba(96,165,250,0) 80%);clip-path:polygon(50% 100%,8% 0,92% 0)}
-.start.facing .beam{display:block}
+.start .rot{position:absolute;left:50%;top:50%;width:0;height:0;will-change:transform;opacity:0;transition:opacity .5s ease}
+.start .beam{position:absolute;left:0;bottom:0;width:96px;height:84px;transform:translateX(-50%);pointer-events:none;background:radial-gradient(ellipse 50% 100% at 50% 100%,rgba(96,165,250,.6),rgba(96,165,250,.18) 55%,rgba(96,165,250,0) 80%);clip-path:polygon(50% 100%,8% 0,92% 0)}
+.start.facing .rot{opacity:1}
 /* home card */
 .tonight .xbtn{position:absolute;top:8px;right:8px;z-index:2;color:var(--mut);margin:0}
 .tn-h{margin:10px 0 0;font-size:13px;color:var(--ink);opacity:.85;position:relative;display:flex;align-items:center;gap:8px}
@@ -1101,6 +1114,7 @@ body.ph-blue .skytag{color:#c7d2fe!important}
 
 <button class="ibtn" id="qBack" aria-label="Back"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 <div id="fxLayer" aria-hidden="true"></div>
+<div id="sunEdge" aria-hidden="true"><span class="se-dir"><i></i></span><span class="se-sun"><i></i></span><span class="se-t"><b>Sunset</b><small></small></span></div>
 <div id="search" class="glass" role="search">
  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
  <input id="q" placeholder="Where to? Or describe your day" aria-label="Search a place or describe your day" enterkeyhint="search" autocomplete="off" spellcheck="false">
@@ -1436,8 +1450,12 @@ function addLayers() {
   map.addLayer({ id: 'radius-line', type: 'line', source: 'radius', paint: { 'line-color': '#ff6a3d', 'line-width': 1.6, 'line-opacity': .85, 'line-dasharray': [2, 2.5] } });
   map.addSource('fog', { type: 'geojson', data: E });
   map.addLayer({ id: 'fog', type: 'fill', source: 'fog', paint: { 'fill-color': '#000000', 'fill-opacity': .28 } });
-  map.addSource('sun', { type: 'geojson', data: E });
-  map.addLayer({ id: 'sun-ray', type: 'line', source: 'sun', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#ffc53d', 'line-width': 3.5, 'line-opacity': .95, 'line-dasharray': DASH[0] } });
+  // a beam of evening light: a wide soft haze, a warmer glow, and a bright core, all fading out towards the horizon
+  map.addSource('sun', { type: 'geojson', data: E, lineMetrics: true });
+  const fade = (a, b, c) => ['interpolate', ['linear'], ['line-progress'], 0, a, .5, b, 1, c];
+  map.addLayer({ id: 'sun-haze', type: 'line', source: 'sun', layout: { 'line-cap': 'round' }, paint: { 'line-width': 46, 'line-blur': 34, 'line-gradient': fade('rgba(255,170,90,.30)', 'rgba(255,106,90,.14)', 'rgba(194,91,180,0)') } });
+  map.addLayer({ id: 'sun-glow', type: 'line', source: 'sun', layout: { 'line-cap': 'round' }, paint: { 'line-width': 12, 'line-blur': 9, 'line-gradient': fade('rgba(255,200,120,.55)', 'rgba(255,120,90,.28)', 'rgba(255,90,122,0)') } });
+  map.addLayer({ id: 'sun-core', type: 'line', source: 'sun', layout: { 'line-cap': 'round' }, paint: { 'line-width': 1.8, 'line-blur': .8, 'line-gradient': fade('rgba(255,244,210,.95)', 'rgba(255,170,110,.6)', 'rgba(255,110,130,0)') } });
   map.addLayer({ id: 'route-glow', type: 'line', source: 'route', layout: { 'line-cap': 'round' }, paint: { 'line-width': 10, 'line-blur': 9, 'line-opacity': .38, 'line-gradient': ROUTE_GRAD } });
   map.addLayer({ id: 'route-line', type: 'line', source: 'route', layout: { 'line-cap': 'round' }, paint: { 'line-width': 3.2, 'line-gradient': ROUTE_GRAD } });
   map.addLayer({ id: 'route-dash', type: 'line', source: 'route', paint: { 'line-color': '#fff', 'line-width': 1.2, 'line-opacity': .55, 'line-dasharray': [0, 4, 3] } });
@@ -1483,7 +1501,7 @@ function toast(msg, undo) {
   if (undo) { const u = Object.assign(document.createElement('button'), { className: 'undo', textContent: 'Undo' }); u.onclick = () => { t.classList.remove('show'); undo(); }; t.append(u); }
   t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), undo ? 4500 : 2600);
 }
-function setState(st) { resetSheets(); document.body.classList.remove('adding', 'clipping'); const keep = ['editing', 'clear', 'rating', 'intro'].filter(c => document.body.classList.contains(c) && st !== 'results').concat([...document.body.classList].filter(c => c.startsWith('ph-'))); document.body.className = st; keep.forEach(c => document.body.classList.add(c)); if (st === 'results' && S.float) document.body.classList.add('rfloat'); guardHistory(); if ($('#hTiles').childElementCount) { markDock(); if (st === 'home' || st === 'results') drawDock(); } if (st === 'home') setTimeout(dockOrb, 0); syncAtmos(); }
+function setState(st) { resetSheets(); document.body.classList.remove('adding', 'clipping'); const keep = ['editing', 'clear', 'rating', 'intro'].filter(c => document.body.classList.contains(c) && st !== 'results').concat([...document.body.classList].filter(c => c.startsWith('ph-'))); document.body.className = st; keep.forEach(c => document.body.classList.add(c)); if (st === 'results' && S.float) document.body.classList.add('rfloat'); guardHistory(); if ($('#hTiles').childElementCount) { markDock(); if (st === 'home' || st === 'results') drawDock(); } if (st === 'home') setTimeout(dockOrb, 0); syncAtmos(); if (typeof placeSunEdge === 'function') placeSunEdge(); }
 
 // ---- moods: which atmosphere each screen wears (one at a time; see fx.js) ----
 let lastSt = '';
@@ -1693,7 +1711,8 @@ $('#edDone').onclick = closeEditor; $('#edBack').onclick = closeEditor; $('#scri
 
 /* ---------------- place + radius preview ---------------- */
 function setStart(p) {
-  if (!S.startMk) S.startMk = new maplibregl.Marker({ element: Object.assign(document.createElement('div'), { className: 'start', innerHTML: '<i class="beam"></i>' }), rotationAlignment: 'map', pitchAlignment: 'map' });
+  if (!S.startMk) S.startMk = new maplibregl.Marker({ element: Object.assign(document.createElement('div'), { className: 'start', innerHTML: '<i class="rot"><i class="beam"></i></i>' }), rotationAlignment: 'map', pitchAlignment: 'map' });
+  S.startMk.getElement().onclick = startCompass;
   S.startMk.setLngLat([p.lon, p.lat]).addTo(map); drawHeading();
 }
 /* the beam on your dot shows which way your phone faces; only when the dot is where you actually are */
@@ -1708,13 +1727,28 @@ function onOri(e) {
   let h = typeof e.webkitCompassHeading === 'number' ? e.webkitCompassHeading : e.absolute && e.alpha != null ? 360 - e.alpha : null;
   if (h == null) return;
   heading = (h + (screen.orientation?.angle || 0) + 360) % 360;
-  const now = performance.now(); if (now - headT > 120) { headT = now; drawHeading(); }
+  if (!headRaf) headRaf = requestAnimationFrame(headTick);
+  const now = performance.now(); if (now - headT > 400) { headT = now; drawHeading(); }
 }
+// the cone glides to the compass reading every frame (like Maps) instead of jumping on each sensor event:
+// shortest way round, eased, and never unwound through 360
+let headShown = null, headRaf = 0, headLast = 0;
+function headTick(now) {
+  headRaf = 0; const el = S.startMk?.getElement().querySelector('.rot'); if (!el || heading == null) return;
+  if (headShown == null) headShown = heading;
+  const dt = Math.min(64, now - (headLast || now)); headLast = now;
+  const d = ((heading - headShown) % 360 + 540) % 360 - 180;
+  headShown += Math.abs(d) < .15 ? d : d * (1 - Math.exp(-dt / 70));
+  el.style.transform = `rotate(${headShown.toFixed(2)}deg)`;
+  if (Math.abs(d) >= .15) headRaf = requestAnimationFrame(headTick); else headLast = 0;
+}
+// ask for the compass on the first tap anywhere (iPhone needs a tap), so the dot can show which way you face
+addEventListener('touchend', function first(e) { if (e.target.closest?.('input,textarea')) return; removeEventListener('touchend', first, true); startCompass(); }, true);
 function atHere() { const p = S.startMk?.getLngLat(); return !!(p && HERE && Date.now() - HERE.at < 30 * 60000 && km(HERE, { lat: p.lat, lon: p.lng }) < .4); }
 function drawHeading() {
   const mk = S.startMk; if (!mk) return;
   const on = heading != null && atHere(); mk.getElement().classList.toggle('facing', on);
-  if (on) mk.setRotation(heading);
+  if (on && !headRaf) headRaf = requestAnimationFrame(headTick);
   sunHint();
 }
 // "the sunset is to your left" — only on the home card, when we know which way you face
@@ -1762,7 +1796,7 @@ function onPlace(place, label) {
   addRecent(place); endPick();
   S.place = { ...place, label: label ?? place.name };
   $('#q').value = ''; $('#q').blur(); $('#sugg').classList.add('hidden'); err('');
-  spinning = false; map.stop(); proj(false); clearHomePins(); setHome(S.place); F.sunset = !!S.sunMode; S.askSun = !S.sunMode && !S.justExplore; S.sunMode = S.justExplore = false; S.sunAnswered = false; loadLight().then(() => step === 'sum' && showStep('sum')); showStep('sum'); gemMk?.remove(); sunMk?.remove(); sunMk = null; map.getSource('sun')?.setData(E);
+  spinning = false; map.stop(); proj(false); clearHomePins(); setHome(S.place); F.sunset = !!S.sunMode; S.askSun = !S.sunMode && !S.justExplore; S.sunMode = S.justExplore = false; S.sunAnswered = false; loadLight().then(() => step === 'sum' && showStep('sum')); showStep('sum'); gemMk?.remove(); sunShow(null);
   $('#pName').textContent = S.place.name.split(',')[0];
   setState('plan'); syncControls(); setStart(S.place); showRadius();
   requestAnimationFrame(() => fitCircle(1800));
@@ -2035,11 +2069,11 @@ async function sunFlow() {
   $('#sunTitle').textContent = SUN.kind === 'sunrise' ? 'Sunrise spots' : 'Sunset spots';
   $('#sunSub').textContent = [SUN.t && `${SUN.kind === 'sunrise' ? 'Sunrise' : 'Sunset'} ${fmtT(SUN.t)}${sameDay(SUN.t) ? '' : ' tomorrow'}`, `from ${HOME.name}`].filter(Boolean).join(' · ');
   $('#sunAsk').classList.remove('hidden'); $('#sunPick').classList.add('hidden'); syncSunR();
-  clearHomePins(); setState('sun'); S.place = { ...HOME }; setStart(HOME); showRadius(SUN.r); fitCircle(900, { r: SUN.r, bottom: Math.round(innerHeight * .5), pitch: 20 });
+  clearHomePins(); setState('sun'); S.place = { ...HOME }; setStart(HOME); sunFromPick(); showRadius(SUN.r); fitCircle(900, { r: SUN.r, bottom: Math.round(innerHeight * .5), pitch: 20 });
 }
 function syncSunR() { $$('#sunR button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.r === SUN.r))); }
 $('#sunR').onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; SUN.r = +b.dataset.r; syncSunR(); showRadius(SUN.r); fitCircle(700, { r: SUN.r, bottom: Math.round(innerHeight * .5), pitch: 20 }); };
-function closeSun() { SUN.mks.forEach(m => m.remove()); SUN.mks = []; S.place = null; if (map.getSource('radius')) map.getSource('radius').setData(E); S.handle?.remove(); S.handle = null; setState('home'); showHome(); }
+function closeSun() { sunShow(null); SUN.mks.forEach(m => m.remove()); SUN.mks = []; S.place = null; if (map.getSource('radius')) map.getSource('radius').setData(E); S.handle?.remove(); S.handle = null; setState('home'); showHome(); }
 $('#sunClose').onclick = closeSun;
 $('#sunFind').onclick = async () => {
   const p = { ...SUN.from, r: SUN.r }, btn = $('#sunFind'); btn.textContent = 'Looking for views…'; scan(true);
@@ -2055,9 +2089,11 @@ $('#sunFind').onclick = async () => {
   SUN.list = pool.filter(c => ['scenic', 'beaches', 'nature'].includes(c.cat)).sort((a, b) => score(b) - score(a)).slice(0, 16);
   if (!SUN.list.length) return toast(`No viewpoints found within ${SUN.r} km. Try further.`);
   SUN.wx = await getWeather(p.lat, p.lon).catch(() => null);
-  SUN.page = 0; SUN.sel = -1; drawSun();
+  SUN.page = 0; SUN.sel = -1; drawSun(); sunFromPick();
   $('#sunAsk').classList.add('hidden'); $('#sunPick').classList.remove('hidden');
 };
+// in the picker the light comes from the spot you've picked, or from you until you pick one
+function sunFromPick() { const c = sunPage()[SUN.sel] || SUN.from; if (SUN.t && c) sunShow(c, sunAzimuth(new Date(SUN.t), c.lat, c.lon), SUN.t, SUN.kind); else sunShow(null); }
 function sunPage() { return SUN.list.slice(SUN.page * 4, SUN.page * 4 + 4); }
 function drawSun() {
   const list = sunPage(), from = SUN.from;
@@ -2069,11 +2105,11 @@ function drawSun() {
   clearPad(); try { map.fitBounds(b, { padding: { top: 110, left: 40, right: 40, bottom: Math.min(innerHeight * .6, $('#sunSheet').offsetHeight + 30) }, maxZoom: 14.5, pitch: 30, duration: reduce ? 0 : 1100 }); } catch {}
   $('#sunMore').textContent = SUN.list.length > 4 ? 'Show others' : 'Search further';
 }
-function pickSun(i) { SUN.sel = SUN.sel === i ? -1 : i; $$('#sunList li').forEach((li, k) => { li.classList.toggle('on', k === SUN.sel); li.setAttribute('aria-checked', String(k === SUN.sel)); }); SUN.mks.forEach((m, k) => m.getElement().classList.toggle('on', k === SUN.sel)); if (SUN.sel >= 0) { const c = sunPage()[SUN.sel]; clearPad(); map.easeTo({ center: [c.lon, c.lat], padding: { top: 60, bottom: Math.min(innerHeight * .7, $('#sunSheet').offsetHeight + 10), left: 0, right: 0 }, duration: reduce ? 0 : 600 }); } }
+function pickSun(i) { SUN.sel = SUN.sel === i ? -1 : i; sunFromPick(); $$('#sunList li').forEach((li, k) => { li.classList.toggle('on', k === SUN.sel); li.setAttribute('aria-checked', String(k === SUN.sel)); }); SUN.mks.forEach((m, k) => m.getElement().classList.toggle('on', k === SUN.sel)); if (SUN.sel >= 0) { const c = sunPage()[SUN.sel]; clearPad(); map.easeTo({ center: [c.lon, c.lat], padding: { top: 60, bottom: Math.min(innerHeight * .7, $('#sunSheet').offsetHeight + 10), left: 0, right: 0 }, duration: reduce ? 0 : 600 }); } }
 $('#sunList').onclick = e => { const li = e.target.closest('[data-i]'); if (li) pickSun(+li.dataset.i); };
 $('#sunMore').onclick = () => {
   if (SUN.list.length <= 4) { $('#sunAsk').classList.remove('hidden'); $('#sunPick').classList.add('hidden'); SUN.mks.forEach(m => m.remove()); SUN.mks = []; SUN.r = Math.min(40, SUN.r * 2); syncSunR(); showRadius(SUN.r); return; }
-  SUN.page = (SUN.page + 1) % Math.ceil(SUN.list.length / 4); SUN.sel = -1; drawSun();
+  SUN.page = (SUN.page + 1) % Math.ceil(SUN.list.length / 4); SUN.sel = -1; drawSun(); sunFromPick();
 };
 $('#sunGo').onclick = () => {
   const c = sunPage()[SUN.sel]; if (!c) return toast(`Pick the spot you want for the ${SUN.kind}`);
@@ -2085,7 +2121,7 @@ $('#sunGo').onclick = () => {
   const arriveBy = SUN.t ? SUN.t - (SUN.kind === 'sunrise' ? 30 : 25) * M : Date.now() + leg * M;
   const t0 = Math.max(Date.now(), arriveBy - leg * M - 5 * M);
   S.place = { ...from, r: SUN.r }; S.r = SUN.r; S.mode = F.mode; S.pool = SUN.list.slice(); S.skipped = new Set(); S.trip = null; saveTrip(); S.doneHere = new Set();
-  S.sunset = day.sunset || (SUN.kind === 'sunset' ? SUN.t : null); S.endAtSunset = SUN.kind === 'sunset'; S.stops = 1; S.budget = 60;
+  S.sunset = day.sunset || (SUN.kind === 'sunset' ? SUN.t : null); S.endAtSunset = SUN.kind === 'sunset'; S.stops = 1; S.budget = 60; S.sunKind = SUN.kind; S.sunAt = SUN.t;
   S.wx = SUN.wx ? { ...weatherFor(SUN.wx, arriveBy, 60), sunset: S.sunset, sunrise: day.sunrise || null } : null; S.wxRaw = SUN.wx;
   let tl;
   if (SUN.kind === 'sunset') { const d = buildDay({ start: S.place, pool: S.pool, mode: S.mode, t0, budget: 60, sunset: S.sunset, endAtSunset: true, fixed: [c] }); tl = d.tl.map(x => { const leave = Math.max(x.leave, (S.sunset || x.leave) + 20 * M); return { ...x, leave, stay: Math.round((leave - x.arrive) / M) }; }); S.t0 = d.t0; }   // stay until the colour fades
@@ -2225,12 +2261,52 @@ $('#gsClose').onclick = () => { setState('home'); showHome(); };
 setInterval(() => { if (document.body.classList.contains('home')) { if (LIGHT.t && LIGHT.t < Date.now()) loadLight(); else drawTonight(); } }, 60000);
 // on the home map: a line from where you are towards the setting (or rising) sun
 function homeSun() {
-  const src = map.getSource('sun'); if (!src || S.place) return;
-  if (!HOME || LIGHT.at !== HOME || !LIGHT.t || !sunCard()) { sunMk?.remove(); sunMk = null; src.setData(E); return; }
-  sunMk?.remove(); const end = at(HOME, 2.4, LIGHT.az);
-  src.setData({ type: 'Feature', geometry: { type: 'LineString', coordinates: [[HOME.lon, HOME.lat], end] } });
-  sunMk = new maplibregl.Marker({ element: sunEl(`${LIGHT.kind === 'sunset' ? 'Sunset' : 'Sunrise'} ${fmtT(LIGHT.t)}`) }).setLngLat(end).addTo(map);
+  if (S.place) return;
+  if (!HOME || LIGHT.at !== HOME || !LIGHT.t || !sunCard()) return sunShow(null);
+  sunShow(HOME, LIGHT.az, LIGHT.t, LIGHT.kind);
 }
+/* ---------------- the sun's direction ----------------
+   A soft beam of warm light runs from the place towards where the sun sets (or rises), fading as it goes, and the sun
+   itself sits at the edge of the screen in that direction, because it's on the horizon, not in a suburb. */
+let SUNV = null, sunRaf = 0;
+function sunShow(o, az, t, kind) {
+  SUNV = o ? { o: { lat: o.lat, lon: o.lon }, az, t, kind } : null;
+  const el = $('#sunEdge'); if (SUNV) { el.querySelector('b').textContent = kind === 'sunrise' ? 'Sunrise' : 'Sunset'; el.querySelector('small').textContent = fmtT(t); el.dataset.k = kind; }
+  drawSunBeam(); placeSunEdge();
+}
+function drawSunBeam() {
+  const src = map.getSource('sun'); if (!src) return;
+  if (!SUNV) return src.setData(E);
+  const { o, az } = SUNV, kmPx = 40.075e3 * Math.cos(o.lat * Math.PI / 180) / (512 * 2 ** map.getZoom());
+  const L = Math.max(.12, Math.min(400, kmPx * Math.hypot(innerWidth, innerHeight) * .75));
+  src.setData({ type: 'Feature', geometry: { type: 'LineString', coordinates: [[o.lon, o.lat], at(o, L / 2, az), at(o, L, az)] } });
+}
+// keep the sun at the screen's edge, in its true direction from the place, clear of the header and the cards
+function placeSunEdge() {
+  cancelAnimationFrame(sunRaf);
+  sunRaf = requestAnimationFrame(() => {
+    const el = $('#sunEdge'), b = document.body.classList, show = SUNV && (b.contains('home') || b.contains('results') || b.contains('sun')) && !b.contains('typing') && !b.contains('pmap');
+    el.classList.toggle('on', !!show); if (!show) return;
+    const vis = sel => { const e = $(sel); if (!e) return null; const r = e.getBoundingClientRect(), cs = getComputedStyle(e); return r.height && cs.opacity !== '0' && cs.visibility !== 'hidden' && cs.display !== 'none' ? r : null; };
+    const tops = ['#search', '#top', '.hhead2'].map(vis).filter(Boolean).map(r => r.bottom), bots = ['#rFloat', '#results', '#sunSheet', '#hQuestBox .hquest', '#hTiles'].map(vis).filter(Boolean).map(r => r.top);
+    const w = el.offsetWidth || 130, h = el.offsetHeight || 40, m = 10;
+    const safe = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-t')) || 0;
+    const x0 = m + w / 2, x1 = innerWidth - m - w / 2, Y0 = safe + m + h / 2, Y1 = innerHeight - m - h / 2;
+    const y0 = Math.max(Y0, ...tops.map(t => t + m + h / 2)), y1 = Math.max(y0, Math.min(Y1, ...bots.map(t => t - m - h / 2)));
+    const P = map.project([SUNV.o.lon, SUNV.o.lat]), Q = map.project(at(SUNV.o, 50, SUNV.az));
+    let dx = Q.x - P.x, dy = Q.y - P.y; const n = Math.hypot(dx, dy) || 1; dx /= n; dy /= n;
+    const sx = Math.min(x1, Math.max(x0, P.x)), sy = Math.min(Y1, Math.max(Y0, P.y));
+    const tx = dx > 0 ? (x1 - sx) / dx : dx < 0 ? (x0 - sx) / dx : Infinity, ty = dy > 0 ? (Y1 - sy) / dy : dy < 0 ? (Y0 - sy) / dy : Infinity, t = Math.max(0, Math.min(tx, ty));
+    const ex = sx + dx * t; let ey = Math.min(y1, Math.max(y0, sy + dy * t));
+    // slide along the edge rather than sit on a stop's name
+    const tags = [...document.querySelectorAll('.mk:not(.off) .tag, .mk .pin')].map(e => e.getBoundingClientRect()).filter(r => r.width);
+    const clash = y => tags.some(r => ex - w / 2 < r.right + 6 && ex + w / 2 > r.left - 6 && y - h / 2 < r.bottom + 6 && y + h / 2 > r.top - 6);
+    if (clash(ey)) for (let k = 1; k < 12; k++) { const up = ey - k * 14, dn = ey + k * 14; if (up >= y0 && !clash(up)) { ey = up; break; } if (dn <= y1 && !clash(dn)) { ey = dn; break; } }
+    el.style.transform = `translate(${(ex - w / 2).toFixed(1)}px,${(ey - h / 2).toFixed(1)}px)`;
+    el.style.setProperty('--ang', Math.atan2(dy, dx) * 180 / Math.PI + 'deg');
+  });
+}
+map.on('move', placeSunEdge); map.on('moveend', placeSunEdge); map.on('zoomend', drawSunBeam); addEventListener('resize', placeSunEdge);
 function homePad() { return innerWidth >= 900 ? { left: 450, top: 120, right: 40, bottom: 120 } : { top: 150, left: 20, right: 20, bottom: $('#hQuestBox').childElementCount ? 210 : 120 }; }
 // tap a visited dot on the map: its passport badge drops in
 function showBadge(key) {
@@ -2707,20 +2783,19 @@ function drawRoute() {
   });
   declutter();
 }
-// where the sun sets, seen from the selected outdoor stop
-let sunMk = null;
-function sunEl(label) { const el = document.createElement('div'); el.className = 'sunpill'; el.innerHTML = `<i></i>${esc(label)}`; return el; }
-// the dashes flow towards the sun, so the line reads as "that way"
-let dashI = 0;
-setInterval(() => { if (reduce || !sunMk || document.hidden || !map.getLayer('sun-ray')) return; dashI = (dashI + 1) % DASH.length; map.setPaintProperty('sun-ray', 'line-dasharray', DASH[dashI]); }, 80);
+// the sun, seen from a stop: shown for the selected stop if it's a sun stop, otherwise for the day's sunset or sunrise stop
+function sunFor(o) {
+  if (!o || !SUNSET_KINDS.has(o.kind)) return null;
+  if (S.sunKind === 'sunrise' && S.sunAt && S.spots.length === 1) return { t: S.sunAt, kind: 'sunrise' };
+  if (o.sunsetStop && S.sunset) return { t: S.sunset, kind: 'sunset' };
+  if (S.endAtSunset && S.sunset && S.spots.length === 1) return { t: S.sunset, kind: 'sunset' };
+  const st = sunTime(o); return st ? { t: st.t, kind: st.morning ? 'sunrise' : 'sunset' } : null;
+}
 function sunRay(s) {
-  const src = map.getSource('sun'); sunMk?.remove(); sunMk = null;
-  if (!src) return;
-  if (!s || !S.sunset || !SUNSET_KINDS.has(s.kind) || !(s.sunsetStop || sunTime(s) && !sunTime(s).morning)) return src.setData(E);
-  const az = sunAzimuth(new Date(S.sunset), s.lat, s.lon), len = Math.max(.4, 1.6 * Math.pow(2, 13 - Math.max(11, Math.min(16, map.getZoom()))));
-  const end = at(s, len, az);
-  src.setData({ type: 'Feature', geometry: { type: 'LineString', coordinates: [[s.lon, s.lat], end] } });
-  sunMk = new maplibregl.Marker({ element: sunEl(`Sunset ${fmtT(S.sunset)}`) }).setLngLat(end).addTo(map);
+  if (s === null) return sunShow(null);
+  const pick = [s, S.spots.find(x => x.sunsetStop), S.spots.length === 1 ? S.spots[0] : null].find(x => x && sunFor(x));
+  if (!pick) return sunShow(null);
+  const f = sunFor(pick); sunShow(pick, sunAzimuth(new Date(f.t), pick.lat, pick.lon), f.t, f.kind);
 }
 
 // place each label right of its pin, or left if there's no room; hide it if it would cover
@@ -3006,6 +3081,9 @@ function frame() {
   if (!S.spots.length) { map.flyTo({ center: [S.place.lon, S.place.lat], zoom: 11, pitch: 45 }); return; }
   const b = new maplibregl.LngLatBounds([S.place.lon, S.place.lat], [S.place.lon, S.place.lat]);
   S.spots.forEach(s => b.extend([s.lon, s.lat]));
+  // leave room for the sunset beam to run out from the sun stop, so you can see which way to look
+  const ss = S.spots.find(x => sunFor(x));
+  if (ss) { const f = sunFor(ss), span = Math.max(.6, km({ lat: b.getSouth(), lon: b.getWest() }, { lat: b.getNorth(), lon: b.getEast() }) * .35); b.extend(at(ss, span, sunAzimuth(new Date(f.t), ss.lat, ss.lon))); }
   const wide = wideMQ.matches;
   try { map.fitBounds(b, { padding: { top: 90, bottom: wide ? 50 : visibleH() + 24, left: wide ? 460 : 40, right: wide ? 60 : 90 }, pitch: 45, bearing: -12, duration: reduce ? 0 : 1800, maxZoom: 15 }); } catch {}
 }
@@ -3222,6 +3300,7 @@ function render() {
   if (later) { const h = new Date(S.t0).getHours(), tmw = h >= 17 || h < 5; $('#tryLater').textContent = tmw ? 'Plan for tomorrow at 9 am' : 'Plan from 11 am instead'; }
   $('#mGem').classList.toggle('hidden', !S.gemsOn);
   drawTrip(); drawList(); drawFloat(); pushLive(); drawRain();
+  if (document.body.classList.contains('results')) sunRay(S.spots[S.sel]);
 }
 // photo tip for outdoor stops: which way to face and when the light is best
 // sunrise/sunset tips only when you're actually there for it: a 10 am lookout gets no golden-hour talk
@@ -3307,7 +3386,7 @@ $('#list').addEventListener('click', e => {
   if (act === 'fvote') return friendVote(i);
   if (act === 'clip') { const ex = el.querySelector('.clip'); if (ex) return ex.remove(); el.querySelector('.acts').insertAdjacentHTML('beforebegin', clipFrame(clip(S.spots[i].community.link), S.spots[i].community.link)); return; }
   if (el.classList.contains('detail')) return;
-  if (S.sel === i) { S.sel = -1; S.markers[i]?.getElement().classList.remove('on'); sunRay(null); drawList(); return; }
+  if (S.sel === i) { S.sel = -1; S.markers[i]?.getElement().classList.remove('on'); sunRay(undefined); drawList(); return; }
   select(i, false, true);
 });
 // hold a card: lift it; drag to move it, or let go to get Remove / Replace / Done
