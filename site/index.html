@@ -1086,6 +1086,14 @@ body.pmap #search,body.pmap #sugg,body.pmap .skytag{opacity:0!important;pointer-
 #gemView{padding-bottom:calc(var(--dockH) + 12px)!important}
 .skytag{color:#ffe2a8!important}
 body.ph-blue .skytag{color:#c7d2fe!important}
+
+/* lifting and moving a trip card */
+.fc{touch-action:pan-x}
+.fc.lift{z-index:6;transition:box-shadow .2s,transform 0s!important;box-shadow:0 22px 50px -12px rgba(0,0,0,.85),0 0 0 2px color-mix(in srgb,var(--c) 70%,transparent),0 0 30px -6px var(--c)!important}
+.rf-cards.dragging{scroll-snap-type:none!important}
+.rf-cards.dragging .fc:not(.lift){transition:transform .28s var(--spring)!important}
+.fbeen{display:inline-flex;align-items:center;gap:3px;font-size:11.5px;font-weight:800;padding:3px 8px;border-radius:999px;background:rgba(6,40,30,.72);color:#6ee7b7;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.fbeen svg{width:11px;height:11px}
 </style>
 </head>
 <body class="home">
@@ -2761,9 +2769,9 @@ function drawFloat() {
   const sp = S.spots, now = S.shared && !S.shared.own && S.liveCur >= 0 ? S.liveCur : tripIdx();
   $('#rfTitle').textContent = $('#rTitle').textContent; $('#rfSub').innerHTML = $('#rSub').innerHTML;
   if (!sp.length) { $('#rfCards').innerHTML = `<div class="fc fce"><b>${esc($('#rTitle').textContent)}</b><small>${$('#rSub').innerHTML}</small><button class="link" data-fa="change">Change the plan</button></div>`; return; }
-  $('#rfCards').innerHTML = sp.map((s, i) => { const done = !!S.trip?.done.includes(s.id) || !!S.liveDone?.has(s.id), first = tagsFor(s)[0]; return `<div role="button" tabindex="0" class="fc${S.sel === i ? ' on' : ''}${done ? ' done' : ''}${i === now ? ' now' : ''}" data-i="${i}" style="--c:${CATC[s.cat] || 'var(--acc)'}" aria-label="Stop ${i + 1}: ${esc(s.name)}"><span class="ph" data-fph="${i}"></span><span class="top"><span class="num">${done ? IC.tick : i + 1}</span><span class="tr">${S.shared?.votes?.[s.id] ? `<span class="fvb" aria-label="${S.shared.votes[s.id]} votes">${IC.up}${S.shared.votes[s.id]}</span>` : ''}${s.arrive ? `<span class="tm">${esc(fmtT(s.arrive))}</span>` : ''}</span></span><b>${esc(s.name)}</b><small>${esc([first?.[1], s.kind, s.suburb].filter(Boolean).join(' · '))}</small></div>`; }).join('');
+  $('#rfCards').innerHTML = sp.map((s, i) => { const done = !!S.trip?.done.includes(s.id) || !!S.liveDone?.has(s.id), first = tagsFor(s)[0]; return `<div role="button" tabindex="0" class="fc${S.sel === i ? ' on' : ''}${done ? ' done' : ''}${i === now ? ' now' : ''}" data-i="${i}" style="--c:${CATC[s.cat] || 'var(--acc)'}" aria-label="Stop ${i + 1}: ${esc(s.name)}"><span class="ph" data-fph="${i}"></span><span class="top"><span class="num">${done ? IC.tick : i + 1}</span><span class="tr">${!done && isDone(s) ? `<span class="fbeen">${IC.tick}Been here</span>` : ''}${S.shared?.votes?.[s.id] ? `<span class="fvb" aria-label="${S.shared.votes[s.id]} votes">${IC.up}${S.shared.votes[s.id]}</span>` : ''}${s.arrive ? `<span class="tm">${esc(fmtT(s.arrive))}</span>` : ''}</span></span><b>${esc(s.name)}</b><small>${esc([first?.[1], s.kind, s.suburb].filter(Boolean).join(' · '))}</small></div>`; }).join('');
   let hint = false; try { hint = !localStorage.getItem('wander-hint-hold'); } catch {}
-  $('#fcHint')?.remove(); if (hint) $('#rfCards').insertAdjacentHTML('beforebegin', '<p id="fcHint" class="fchint"><span>Hold a card for actions</span><i></i><span>Swipe up for details</span></p>');
+  $('#fcHint')?.remove(); if (hint) $('#rfCards').insertAdjacentHTML('beforebegin', '<p id="fcHint" class="fchint"><span>Hold a card to move it</span><i></i><span>Hold and let go for actions</span></p>');
   sp.forEach(async (s, i) => { const v = await photoFor(s); const el = $(`#rfCards [data-fph="${i}"]`); if (v && el) { el.style.backgroundImage = `url("${v.url.replace(/"/g, '%22')}")`; el.parentNode.classList.add('has-ph'); } });
 }
 let floatScrolling = false, floatT = 0;
@@ -2784,8 +2792,6 @@ $('#rfCards').addEventListener('scroll', () => {
 const SV = d => `<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const FCI = {
   info: '<circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 11v5.2" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="7.8" r="1.25" fill="currentColor"/>',
-  earlier: '<path d="M14.5 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
-  later: '<path d="M9.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>',
   swap: '<path d="M7 7h11l-3-3M17 17H6l3 3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>',
   remove: '<path d="M5 7h14M10 11v6M14 11v6M7 7l1 12h8l1-12M9.5 7V4.5h5V7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
   dir: '<path d="M12 2.5l7.5 18-7.5-4-7.5 4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" transform="rotate(45 12 12)"/>',
@@ -2794,12 +2800,12 @@ const FCI = {
   vote: '<path d="M12 4.5l7 8.5h-4.2v6.5H9.2V13H5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
   cancel: '<path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
 };
-const FCL = { info: 'Details', earlier: 'Move earlier', later: 'Move later', swap: 'Replace this stop', remove: 'Remove this stop', dir: 'Directions', done: 'Mark done', undo: 'Unmark done', vote: 'Vote for this stop', cancel: 'Cancel' };
+const FCL = { info: 'Details', swap: 'Replace this stop', remove: 'Remove this stop', dir: 'Directions', done: 'Mark done', undo: 'Unmark done', vote: 'Vote for this stop', cancel: 'Cancel' };
 function holdCard(c) {
   closeHeld(); const i = +c.dataset.i, s = S.spots[i]; if (!s) return;
   const isDone = S.doneHere.has(placeKey(s)), n = S.spots.length, voted = S.shared?.mine?.has(s.id);
   const acts = S.shared && !S.shared.own ? ['info', 'vote', 'dir', 'cancel']
-    : ['info', i > 0 && !S.trip ? 'earlier' : null, i < n - 1 && !S.trip ? 'later' : null, (S.pool || []).length ? 'swap' : null, n > 1 ? 'remove' : null, 'dir', isDone ? 'undo' : 'done', 'cancel'].filter(Boolean);
+    : ['info', (S.pool || []).length ? 'swap' : null, n > 1 ? 'remove' : null, 'dir', isDone ? 'undo' : 'done', 'cancel'].filter(Boolean);
   const box = document.createElement('div'); box.className = 'fc-acts'; box.setAttribute('role', 'toolbar'); box.setAttribute('aria-label', `Actions for ${s.name}`);
   box.classList.toggle('two', acts.length > 5); box.style.setProperty('--cols', Math.ceil(acts.length / 2));
   box.innerHTML = acts.map((a, k) => `<button data-fa="${a}" class="${a === 'vote' && voted ? 'on' : ''}" style="--k:${k}" aria-label="${FCL[a]}" title="${FCL[a]}">${SV(FCI[a])}${a === 'vote' ? `<i>${S.shared?.votes?.[s.id] || 0}</i>` : ''}</button>`).join('');
@@ -2813,7 +2819,7 @@ function openClip(s) {
 }
 function closeClip() { document.body.classList.remove('clipping'); $('#clipBody').innerHTML = ''; }
 $('#clipX').onclick = closeClip;
-// swipe a card up (or tap Details) and it turns over to show everything about the stop
+// Details in the hold actions turns the card over to show everything about the stop
 function backHTML(i) {
   const s = S.spots[i], tags = tagsFor(s), vs = voted(), sp = S.spots;
   const meta = [s.legMin != null && `${fmtMin(s.legMin)} ${S.mode === 'drive' ? 'drive' : 'trip'}`, s.stay && `${fmtMin(s.stay)} here`, s.wait ? `<b>${fmtMin(s.wait)} free before sunset</b>` : ''].filter(Boolean).join(' · ');
@@ -2846,17 +2852,44 @@ function unflip(keep) { $$('#rfCards .fc.flip').forEach(c => { if (c === keep) r
 function closeHeld() { $$('#rfCards .fc.held').forEach(c => { c.classList.remove('held'); c.querySelector('.fc-acts')?.remove(); }); }
 {
   const cards = $('#rfCards'); let tm = 0, x0 = 0, y0 = 0, fired = 0;
-  let sy = null, sx = 0, sc = null;
-  cards.addEventListener('pointerdown', e => { const c = e.target.closest('.fc'); if (e.target.closest('.fc-acts,.fb')) { fired = 0; return; } if (!c) return; sy = e.clientY; sx = e.clientX; sc = c; x0 = e.clientX; y0 = e.clientY; clearTimeout(tm); tm = setTimeout(() => { fired = Date.now(); holdCard(c); }, 430); });
-  cards.addEventListener('pointermove', e => { if (Math.hypot(e.clientX - x0, e.clientY - y0) > 9) clearTimeout(tm); });
-  ['pointercancel', 'pointerleave'].forEach(t => cards.addEventListener(t, () => { clearTimeout(tm); sy = null; }));
-  cards.addEventListener('pointerup', e => {
-    clearTimeout(tm); if (sy == null || !sc) return;
-    const dy = e.clientY - sy, dx = Math.abs(e.clientX - sx); sy = null;
-    if (dx < 40 && dy < -34 && !sc.classList.contains('flip')) { swiped = Date.now(); flipCard(sc); }
+  // hold a card: it lifts. Move and it follows your finger, the others make room, and the row scrolls at the edges;
+  // let go to drop it there. Let go without moving and its actions open on the card instead.
+  let drag = null;
+  const canDrag = () => S.spots.length > 1 && !S.trip && !(S.shared && !S.shared.own);
+  const slotW = () => { const f = cards.querySelectorAll('.fc'); return f.length > 1 ? f[1].offsetLeft - f[0].offsetLeft : 1; };
+  function lift(c, e) {
+    fired = Date.now(); haptic();
+    if (!canDrag()) return holdCard(c);
+    closeHeld(); unflip();
+    drag = { c, i: +c.dataset.i, x0: e.clientX, px: e.clientX, sc0: cards.scrollLeft, slot: slotW(), target: +c.dataset.i, moved: false, raf: 0, id: e.pointerId };
+    c.classList.add('lift'); cards.classList.add('dragging');
+    try { c.setPointerCapture(e.pointerId); } catch {}
+    const tick = () => { if (!drag) return; const r = cards.getBoundingClientRect(), e2 = 56;
+      if (drag.moved) { if (drag.px < r.left + e2) cards.scrollLeft -= 9; else if (drag.px > r.right - e2) cards.scrollLeft += 9; }
+      place(); drag.raf = requestAnimationFrame(tick); };
+    drag.raf = requestAnimationFrame(tick);
+  }
+  function place() {
+    const d = drag, all = [...cards.querySelectorAll('.fc')], n = all.length, dx = d.px - d.x0 + (cards.scrollLeft - d.sc0);
+    d.target = Math.max(0, Math.min(n - 1, d.i + Math.round(dx / d.slot)));
+    d.c.style.transform = `translateX(${dx}px) scale(1.04)`;
+    all.forEach((f, j) => { if (f === d.c) return; const sh = d.i < d.target && j > d.i && j <= d.target ? -d.slot : d.target < d.i && j >= d.target && j < d.i ? d.slot : 0; f.style.transform = sh ? `translateX(${sh}px)` : ''; });
+  }
+  function drop() {
+    const d = drag; if (!d) return; drag = null; cancelAnimationFrame(d.raf); fired = Date.now();
+    [...cards.querySelectorAll('.fc')].forEach(f => { f.style.transform = ''; }); d.c.classList.remove('lift'); cards.classList.remove('dragging');
+    if (!d.moved) return holdCard(d.c);
+    if (d.target !== d.i) { haptic(); reorder(d.i, d.target); }
+  }
+  cards.addEventListener('pointerdown', e => { const c = e.target.closest('.fc'); if (e.target.closest('.fc-acts,.fb')) { fired = 0; return; } if (!c || c.classList.contains('fce') || c.classList.contains('flip')) return; x0 = e.clientX; y0 = e.clientY; clearTimeout(tm); tm = setTimeout(() => lift(c, e), 380); });
+  cards.addEventListener('pointermove', e => {
+    if (drag) { drag.px = e.clientX; if (Math.abs(e.clientX - drag.x0) > 8) drag.moved = true; return; }
+    if (Math.hypot(e.clientX - x0, e.clientY - y0) > 9) clearTimeout(tm);
   });
-  let swiped = 0;
-  cards.addEventListener('touchmove', e => { if (sy != null && Math.abs(e.touches[0].clientY - sy) > 12 && Math.abs(e.touches[0].clientX - sx) < 30) e.preventDefault(); }, { passive: false });
+  cards.addEventListener('pointerup', () => { clearTimeout(tm); drop(); });
+  cards.addEventListener('pointercancel', () => { clearTimeout(tm); if (drag) { drag.moved = true; drag.target = drag.i; drop(); } });
+  // while a card is lifted the row must not scroll under the finger
+  cards.addEventListener('touchmove', e => { if (drag) e.preventDefault(); }, { passive: false });
   // a real swipe through the cards closes any open card; the programmatic centring after a tap doesn't cancel a hold
   cards.addEventListener('scroll', () => { if (floatScrolling) return; closeHeld(); if (!document.activeElement?.closest?.('.fb')) unflip(); }, { passive: true });
   cards.addEventListener('contextmenu', e => e.preventDefault());
@@ -2865,7 +2898,6 @@ function closeHeld() { $$('#rfCards .fc.held').forEach(c => { c.classList.remove
     // the click that ends the hold itself is ignored, even if an icon has appeared under the finger; a new tap resets this
     if (fired && Date.now() - fired < 1200) { fired = 0; return; }
     fired = 0;
-    if (Date.now() - swiped < 500) return;
     if (b?.dataset.fa === 'change') return showStep('sum');
     if (f) {
       e.stopPropagation(); const i = +c.dataset.i, a = f.dataset.fb, s = S.spots[i];
@@ -2884,7 +2916,6 @@ function closeHeld() { $$('#rfCards .fc.held').forEach(c => { c.classList.remove
       if (a === 'undo') { S.fxUndo = at; return toggleDone(i); }
       if (a === 'info') return flipCard(c);
       if (a === 'vote') return friendVote(i);
-      if (a === 'earlier' || a === 'later') { haptic(); return reorder(i, a === 'earlier' ? i - 1 : i + 1); }
       if (a === 'swap') return swap(i);
       if (a === 'remove') return skip(i);
       if (a === 'dir') { const url = k => dirUrl(i ? S.spots[i - 1] : S.place, S.spots[i], S.mode, [], k); return S.trip ? openNav(url(S.trip.app)) : pickNav(url, c); }
