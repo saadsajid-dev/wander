@@ -12,15 +12,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Wander">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&display=swap" rel="stylesheet">
+
 <link href="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.css" rel="stylesheet">
 <style>
 /* Wander — map first, one question at a time. Graphite + frosted glass, one orange accent,
    amber for sunset and hidden gems, green for dietary labels, blue for access. */
 :root{
  --bg:#090a0c;--ink:#f5f6f8;--mut:#b0b5bd;--dim:#8d939c;
- --disp:'Bricolage Grotesque',-apple-system,BlinkMacSystemFont,'SF Pro Display',Inter,system-ui,sans-serif;
+ --disp:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text',Inter,system-ui,sans-serif;
  --acc:#ff6a3d;--gold:#ffc53d;--ok:#34d399;--blue:#60a5fa;
  --glass:rgba(26,27,32,.34);--line:rgba(255,255,255,.10);--hi:rgba(255,255,255,.09);--fill:rgba(255,255,255,.06);--fill2:rgba(255,255,255,.10);
  --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px);--ease:cubic-bezier(.2,.8,.2,1);
@@ -1283,7 +1282,7 @@ body.home .hpin.done,body.sun .hpin.done{width:7px!important;height:7px!importan
 /* every floating surface is the same glass */
 .glass:not(.page):not(.full):not(.hdock):not(#search){background:var(--slabbg)!important;-webkit-backdrop-filter:blur(24px) saturate(170%)!important;backdrop-filter:blur(24px) saturate(170%)!important;border:0!important;box-shadow:var(--hi),inset 0 -1px 0 rgba(0,0,0,.4),var(--lift)!important}
 .sheet:not(.full){border-radius:30px!important}
-.sheet .grab{width:38px;height:5px;border-radius:3px;background:rgba(255,255,255,.28)}
+
 .pop{border-radius:30px!important}
 .menu{border-radius:22px!important;background:var(--slabbg)!important;-webkit-backdrop-filter:blur(24px) saturate(170%)!important;backdrop-filter:blur(24px) saturate(170%)!important;border:0!important;box-shadow:var(--hi),var(--lift)!important}
 #toast{border-radius:999px!important;background:var(--slabbg)!important;-webkit-backdrop-filter:blur(24px)!important;backdrop-filter:blur(24px)!important;border:0!important;box-shadow:var(--hi),var(--lift)!important}
@@ -1443,6 +1442,79 @@ body.findone #finDone{opacity:1;pointer-events:auto}
 .pcx .pf::after,.pcx .pf::before{will-change:auto}
 .pcx:active .pin{scale:1}
 @media(prefers-reduced-motion:reduce){.pcx.flip .pin,.pcx.unflip .pin{animation-duration:.01s}}
+
+/* =====================================================================
+   CALM: Apple's system font · one accent, solid · glass only on what floats · quiet labels
+   ===================================================================== */
+:root{--acc:#ff6a3d;--s1:#1c1c1e;--s2:#2c2c2e;--s3:#3a3a3c;--lab2:rgba(235,235,245,.6);--lab3:rgba(235,235,245,.3);--mut:rgba(235,235,245,.6)}
+h1,h2,h3,#hTitle,.fd-t,#moment .ml,.q{letter-spacing:-.012em!important}
+#hTitle{font-weight:700!important;font-size:38px!important}
+#plan.full .step .q,.page .shead h2{font-weight:700!important}
+/* content sits on solid surfaces (iOS grouped cells), not glass */
+.yt,.opt,.stat,.tile,.tile2,.gcard,.card,.trips li,.subs li,.rows .prow,.stamps .detail,#sunList li,.rateopts button,.dietgrid button,.mood .mchip,.field,.timein,#savedItems .row,#exMem .hquest{
+  background:var(--s1)!important;box-shadow:none!important;border:0!important;border-radius:16px!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.sheet .opt,.sheet #sunList li,.sheet .field,.sheet .timein,.sheet .rows .prow,.sheet .dietgrid button,.sheet .card,.pop .rateopts button,#rate .rateopts button,.sheet .mood .mchip{background:rgba(255,255,255,.08)!important}
+#sunList li.on,.opt[aria-pressed=true],.dietgrid button[aria-pressed=true],.rateopts button[aria-pressed=true],.mood .mchip[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--acc)!important;background:rgba(255,106,61,.12)!important}
+.gcard{overflow:hidden}
+/* one accent, solid, no glow */
+.cta,.hgo,.ygo,.pbb.go,.mini.go,#rateDone,.vbtn.ok{background:var(--acc)!important;background-image:none!important;color:#fff!important;box-shadow:none!important;text-shadow:none!important}
+.cta:active,.hgo:active{background:#e55a2f!important}
+#tbDone{background:var(--s2)!important;color:#fff!important}
+#tbDone svg{color:#34d399}
+.ghost,.vbtn:not(.ok),.mini:not(.go),.badge,#sunWider,.chip,.pbb:not(.go){background:var(--s2)!important;box-shadow:none!important;border:0!important;color:#fff}
+.sheet .ghost,.sheet .vbtn:not(.ok),.sheet .chip,.sheet .mini:not(.go),.pop .ghost{background:rgba(255,255,255,.1)!important}
+.badge{color:var(--lab2)!important}.badge svg{color:var(--acc)}
+.seg{background:rgba(118,118,128,.24)!important;box-shadow:none!important}
+.seg button[aria-pressed=true]{background:#636366!important;color:#fff!important;box-shadow:0 3px 8px rgba(0,0,0,.12)!important}
+.chip[aria-pressed=true]{background:var(--acc)!important;box-shadow:none!important}
+.hgems{background:rgba(28,28,30,.72)!important;color:#fff!important;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.14),0 8px 20px rgba(0,0,0,.3)!important}
+.hgems svg:first-child{color:#c4b5fd}
+/* quiet labels: sentence case, secondary colour, no tracking */
+.hqk,.hpick .hqk,.fa-k,.fd-k,.tb-k,#rateK,#moment .mkick,.se-t b,.rk,.kick,.kicker{text-transform:none!important;letter-spacing:0!important;font-size:13px!important;font-weight:600!important;color:var(--lab2)!important}
+.tb-k{color:var(--acc)!important}
+/* search: a calm focus, not a rainbow */
+body.typing #search::after{display:none!important}
+body.typing #search{box-shadow:0 0 0 1.5px rgba(255,255,255,.28),0 10px 26px rgba(0,0,0,.35)!important}
+/* no decorative glows */
+.dk.cur .ic{filter:none!important}
+.fc .num{box-shadow:none!important}
+#sunEdge{box-shadow:inset 0 0 0 .5px rgba(255,255,255,.16),0 8px 20px rgba(0,0,0,.35)!important}
+/* ===================== the passport: stamps on paper ===================== */
+.pcard{background:radial-gradient(120% 80% at 20% 0%,#f6f1e6,#ece4d4 60%,#e2d8c5)!important;color:#2a231d}
+.pcard::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:.5;
+  background:repeating-linear-gradient(0deg,transparent 0 3px,rgba(120,100,70,.04) 3px 4px),radial-gradient(circle at 80% 90%,rgba(140,110,70,.12),transparent 45%)}
+.pcard::after{background:none!important}
+.pcard .pk,.pcard .psun,.pcard .pmoon,.pcard .pland{display:none!important}
+.pcard{--ink:color-mix(in oklch,var(--h) 74%,#2a0a2a)}
+.pcard .stw{position:absolute;left:50%;top:9%;width:74%;aspect-ratio:1;margin-left:-37%;color:var(--ink);transform:rotate(var(--srot,-4deg));mix-blend-mode:multiply;opacity:1}
+.pcard .stw .stp{width:100%;height:100%;display:block;overflow:visible}
+.pcard .stw text{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,system-ui,sans-serif}
+.pcard .ptx{position:absolute;left:12px;right:12px;bottom:11px;z-index:1}
+.pcard b{color:#241c16!important;font-family:var(--disp);font-size:15px!important;font-weight:650!important;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-shadow:none!important;text-transform:none!important;letter-spacing:-.01em!important}
+.pcard small{color:#7a6e62!important;font-size:11.5px!important;font-weight:500!important;text-transform:none!important;letter-spacing:0!important}
+.pcard .xn{position:absolute;right:10px;top:10px;z-index:2;background:var(--ink)!important;color:#f6f1e6!important;font-size:11px;font-weight:800;border-radius:999px;padding:2px 7px}
+.pcard .rt{position:absolute;left:10px;top:9px;z-index:2}
+/* with your photo: the photo, and the stamp pressed onto its corner in white */
+.pcard.has-ph .ph{opacity:1!important;mix-blend-mode:normal!important;z-index:0}
+.pcard.has-ph::before{opacity:1;background:linear-gradient(rgba(0,0,0,.08),transparent 35%,transparent 52%,rgba(0,0,0,.78))!important;z-index:1}
+.pcard.has-ph .stw{left:auto;right:6%;top:5%;width:44%;margin-left:0;color:#fff;mix-blend-mode:normal;opacity:.92;filter:drop-shadow(0 1px 3px rgba(0,0,0,.45));z-index:2}
+.pcard.has-ph b{color:#fff!important}
+.pcard.has-ph small{color:rgba(255,255,255,.8)!important}
+.pcard.has-ph .xn{right:auto;left:10px;background:#fff!important;color:#111!important}
+/* the passport page itself: paper cards on the dark page */
+.pcx .pf{box-shadow:0 10px 24px rgba(0,0,0,.4),0 1px 3px rgba(0,0,0,.3)!important}
+.pcx .pb{background:var(--s1)!important;box-shadow:0 10px 24px rgba(0,0,0,.4)!important}
+.pcx .pbs{border-color:color-mix(in oklab,var(--h,#888) 60%,transparent)!important}
+/* ticking a place off: the page drops in, then the stamp thumps onto it */
+#stamp .stampin.pcard{background:radial-gradient(120% 80% at 20% 0%,#f6f1e6,#ece4d4 60%,#e2d8c5)!important}
+#stamp.go .stampin .stw{animation:stampPress .5s .32s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes stampPress{0%{transform:rotate(var(--srot)) scale(1.9);opacity:0}55%{opacity:.95}100%{transform:rotate(var(--srot)) scale(1);opacity:.9}}
+#stamp .pcard b{color:#241c16!important}
+.bp-stamp.pcard b{color:#241c16!important}
+.bp-stamp.pcard .stw{top:8%}
+.bp-orb{display:none!important}
+@media(prefers-reduced-motion:reduce){#stamp.go .stampin .stw{animation:none}}
+#sugg .presets button{background:rgba(255,255,255,.1)!important;color:#fff!important;box-shadow:none!important;border:0!important}
 </style>
 </head>
 <body class="home">
@@ -1630,6 +1702,7 @@ body.findone #finDone{opacity:1;pointer-events:auto}
  <button class="cta" id="rateDone">Done</button>
 </section>
 <div id="bpop" role="dialog" aria-modal="true" aria-label="Your badge"><div class="bp-wrap"><div class="bp-orb"></div><div class="bp-halo"></div><div class="bp-halo b"></div><div class="bp-wave"></div><div class="bp-stamp" id="bpStamp"></div></div><p class="bp-meta" id="bpMeta"></p><div class="bp-acts"><button class="mini go" id="bpAgain">Go again</button><button class="mini" id="bpClose">Close</button></div></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="ink" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="1.7" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency="2.4" numOctaves="1" seed="11" result="s"/><feColorMatrix in="s" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.5 1.7" result="m"/><feComposite in="d" in2="m" operator="in"/></filter></svg>
 <div id="finScrim" aria-hidden="true"></div>
 <section id="finAsk" class="pop glass" role="alertdialog" aria-modal="true" aria-labelledby="faT"><p class="fa-k">Your trip</p><h2 id="faT">Finish this trip?</h2><p class="fa-s" id="faSub"></p><button class="cta" id="faYes">Finish trip</button><button class="ghost" id="faNo">Keep exploring</button></section>
 <section id="finDone" role="dialog" aria-modal="true" aria-labelledby="fdT"><div class="fd-in"><p class="fd-k">Trip complete</p><h2 class="fd-t" id="fdT"></h2><p class="fd-s" id="fdS"></p><div class="fd-cards" id="fdCards"></div><p class="fd-story" id="fdStory"></p><button class="cta" id="fdGo">See your passport</button><button class="ghost" id="fdVid">Make a video of it</button><button class="link" id="fdDone">Done</button></div></section>
@@ -1853,13 +1926,14 @@ function syncAtmos() {
   const b = document.body.classList, L = $('#fxLayer'), st = ['loading', 'results', 'plan', 'sun', 'explored', 'gems', 'gem', 'home'].find(c => b.contains(c)) || '';
   const was = lastSt; lastSt = st;
   if (b.contains('intro') || b.contains('video') || b.contains('recording')) return atmos(null);
+  if (!b.contains('loading')) return atmos(null);   // the sky is Wander's one signature; the particle moods are retired (only a quiet glow while it thinks)
   if (st !== 'results') L.classList.remove('out');
   if (st === 'explored') return b.contains('pmap') ? atmos(null) : atmos($('#explored'), 'stardust', { intensity: .85 });
   if (b.contains('video')) return atmos($('#ready'), 'sunset', { intensity: .75, bloomY: 1.08, instant: true });
   if (b.contains('adding')) return atmos(L, 'aurora', { intensity: .55, stars: true });
   if (st === 'gems') return atmos($('#gemsSheet'), 'aurora', { intensity: .6, stars: true });
   if (st === 'gem') return atmos(L, 'aurora', { intensity: .5, stars: true });
-  if (st === 'loading') return atmos(L, 'aurora', { intensity: 1, speed: 2.6, stars: true });
+  if (st === 'loading') return atmos(L, 'aurora', { intensity: .45, speed: 1.2, stars: false });
   if (st === 'plan') { atmos($('#plan'), 'sunset', { intensity: .85, bloomY: .97 }); if (was !== 'plan' && was !== 'loading') setTimeout(() => sweep($('#plan [data-s="sum"] .q'), 'sunset'), 380); return; }
   if (st === 'sun') { atmos(L, 'embers', { intensity: .8, bloomY: 1.02 }); if (was !== 'sun') setTimeout(() => { embers($('#sunSheet'), 20); haptic(); }, 450); return; }
   if (st === 'results') {
@@ -2310,7 +2384,7 @@ function whenFromText(text, j) {
   return '';
 }
 async function describe(text) {
-  $('#sugg').classList.add('hidden'); $('#q').blur(); toast('Reading your day…'); $('#fxLayer').classList.remove('out'); atmos($('#fxLayer'), 'aurora', { intensity: .9, speed: 2.2, stars: true });
+  $('#sugg').classList.add('hidden'); $('#q').blur(); toast('Reading your day…'); $('#fxLayer').classList.remove('out'); atmos($('#fxLayer'), 'aurora', { intensity: .45, speed: 1.2, stars: false });
   let j = null;
   try { const r = await fetch('/api/intent', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text }) }); j = await r.json(); } catch {}
   if (j?.ok) {
@@ -2832,7 +2906,7 @@ function showBadge(key) {
   st.innerHTML = pcInner(d) + `<span class="shine"></span>`;
   $('#bpMeta').innerHTML = `${d.kind ? esc(d.kind) + ' · ' : ''}Been here <b>${d.n || 1}×</b>${d.sub ? ' · ' + esc(d.sub) : ''}`;
   if (!history.state?.b) try { history.pushState({ w: 1, b: 1 }, '', location.href); } catch {}
-  pop.dataset.k = key; pop.classList.remove('on'); void pop.offsetWidth; pop.classList.add('on'); setTimeout(() => sweep(pop.querySelector('#bpStamp b'), 'stardust'), 420);
+  pop.dataset.k = key; pop.classList.remove('on'); void pop.offsetWidth; pop.classList.add('on'); 
   photoFor(d).then(v => { if (v && pop.dataset.k === key) { st.querySelector('.ph').style.backgroundImage = `url("${v.url.replace(/"/g, '%22')}")`; st.classList.add('has-ph'); } }).catch(() => {});
   try { navigator.vibrate?.(12); } catch {}
 }
@@ -3099,7 +3173,7 @@ function stampAnim(s, then) {
   card.setAttribute('style', pcStyle(d)); card.innerHTML = pcInner(d);
   photoFor(s).then(v => { if (v && card.isConnected) { card.querySelector('.ph').style.backgroundImage = `url("${v.url.replace(/"/g, '%22')}")`; card.classList.add('has-ph'); } }).catch(() => {});
   el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
-  haptic(); sweep(card.querySelector('b'), 'stardust');
+  haptic();
   collect($('#stamp .stampin'), () => $('#hTiles [data-k="been"] .ic'), { from: S.fxFrom || null, delay: 60,
     onLand: () => { drawDock(); markDock(); const ic = $('#hTiles [data-k="been"] .ic'); ic?.classList.add('fx-land'); },
     onDone: () => then?.() }); S.fxFrom = null;
@@ -3205,46 +3279,37 @@ function bumpStats() {
   const now = {}; $$('#exStats .stat').forEach((el, i) => { const b = el.querySelector('b'), v = +b.textContent || 0; now[i] = v; if (seen[i] != null && v > seen[i]) setTimeout(() => sweep(b, 'stardust'), 420 + i * 140); });
   try { localStorage.setItem('wander-seen-n', JSON.stringify(now)); } catch {}
 }
-// one postcard design everywhere: the passport, the moment you tick a place off, and the full-size view
-// night skies are drawn a little richer than the real thing, so a night visit reads as night, not as black
+// one card design everywhere: a passport page with a stamp, inked in the colour of the sky you were under.
+// No photo: the stamp on plain paper. With your photo: the photo, with the stamp pressed onto its corner.
 const pcSky = alt => alt < -8 ? ['#0a0f2e', '#18245a', '#33407e'] : skyAt(alt);
-function pcStyle(d, t = d.at || Date.now()) { const { p } = skyNow(d, new Date(t)), c = pcSky(p.alt); return `--t:${c[0]};--m:${c[1]};--h:${c[2]};--c:${CATC[d.cat] || '#34d399'};--win:${p.alt < -4 ? .95 : .16}`; }
+function pcStyle(d, t = d.at || Date.now()) { const { p } = skyNow(d, new Date(t)), c = pcSky(p.alt); return `--t:${c[0]};--m:${c[1]};--h:${c[2]};--c:${CATC[d.cat] || '#34d399'};--srot:${((hashN(d.k || d.name, 15)()) - 7)}deg`; }
 const hashN = (str, n) => { let h = 2166136261; for (const ch of String(str)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return () => ((h = Math.imul(h ^ (h >>> 13), 1274126177)) >>> 0) % n; };
-// a little landscape for the kind of place: ridges, trees, the sea, a street, a skyline; lit windows after dark
-function pcArt(d) {
-  const r = hashN(d.k || d.name, 1000), v = () => r() / 1000, cat = d.cat || 'scenic';
-  const B = 'class="b"', F = 'class="f"', W = 'class="w"';
-  let back = '', front = '', extra = '';
-  if (cat === 'beaches') {
-    back = `<rect x="0" y="28" width="100" height="22" class="sea"/>` + [0, 1, 2, 3].map(i => `<rect x="${38 - i * 3 + v() * 4}" y="${31 + i * 3.4}" width="${24 + i * 6 - v() * 6}" height=".8" class="ref"/>`).join('');
-    front = `<path ${F} d="M0 43 Q30 ${36 + v() * 3} 60 41 T100 ${40 + v() * 3} V50H0Z"/>`;
-  } else if (cat === 'food') {
-    let x = 0, bk = '', fr = '', win = '';
-    while (x < 100) { const w = 7 + v() * 9, h = 10 + v() * 12; bk += `<rect x="${x}" y="${44 - h - 6}" width="${w}" height="${h + 6}"/>`; x += w + .6; }
-    x = -2; while (x < 100) { const w = 10 + v() * 12, h = 8 + v() * 7; fr += `<rect x="${x}" y="${50 - h}" width="${w}" height="${h}"/><path d="M${x} ${50 - h} l${w / 2} -2.6 l${w / 2} 2.6z"/>`; for (let k = 0; k < 2; k++) win += `<rect ${W} x="${x + 2 + k * (w / 2 - 1)}" y="${50 - h + 2.6}" width="${w / 2 - 3}" height="2.4"/>`; x += w + 1; }
-    back = `<g ${B}>${bk}</g>`; front = `<g ${F}>${fr}</g>${win}`;
-  } else if (cat === 'culture') {
-    let x = 0, bk = '', win = '';
-    while (x < 100) { const w = 5 + v() * 8, h = 12 + v() * 20; bk += `<rect x="${x}" y="${50 - h}" width="${w}" height="${h}"/>`; for (let y = 50 - h + 3; y < 46; y += 4) if (v() > .45) win += `<rect ${W} x="${x + 1.4}" y="${y}" width="1.3" height="1.6"/>`; x += w + 1; }
-    back = `<g ${B}>${bk}</g>${win}`;
-    front = `<path ${F} d="M0 50V40h22v-4h6v-6a8 8 0 0116 0v6h6v4h12v-8h3l2-8 2 8h3v8h28v10z"/>`;
-  } else if (cat === 'nature') {
-    back = `<path ${B} d="M0 32 Q22 ${20 + v() * 6} 44 30 T88 ${26 + v() * 4} T100 30 V50H0Z"/>`;
-    let trees = ''; for (let k = 0; k < 9; k++) { const x = k * 12 + v() * 6, y = 41 + v() * 4, s = 2.4 + v() * 2.6; trees += `<path d="M${x} ${y - s * 3.2}L${x + s} ${y}H${x - s}Z"/>`; }
-    front = `<g ${F}><path d="M0 41 Q30 35 60 41 T100 39 V50H0Z"/>${trees}</g>`;
-  } else {
-    const p1 = [0, 30, 12 + v() * 4, 20 + v() * 6, 24, 27, 38, 12 + v() * 6, 52, 25, 64, 17 + v() * 5, 80, 28, 92, 21, 100, 27];
-    back = `<path ${B} d="M${p1.slice(0, 2).join(' ')} ${[...Array(8)].map((_, i) => `L${p1[2 + i * 2]} ${p1[3 + i * 2]}`).join(' ')} V50H0Z"/>`;
-    front = `<path ${F} d="M0 39 L16 ${29 + v() * 3} L30 35 L46 ${25 + v() * 4} L60 37 L76 ${30 + v() * 3} L90 38 L100 33 V50H0Z"/>`;
-  }
-  // stars for a night visit, the same stars every time you look at this card
-  const sr = hashN((d.k || d.name) + 's', 1000); for (let k = 0; k < 16; k++) extra += `<circle class="st" cx="${sr() / 10}" cy="${sr() / 40}" r="${sr() > 900 ? .55 : .3}"/>`;
-  return `<svg class="pland" viewBox="0 0 100 50" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g class="stars">${extra}</g>${back}${front}</svg>`;
+let stampN = 0;
+// each kind of place has its own stamp shape, so a passport reads as a collection
+const STAMP_SHAPE = {
+  scenic: ['<circle cx="60" cy="60" r="56"/>', '<circle cx="60" cy="60" r="50.5"/>'],
+  nature: [poly(8, 57.5, 22.5), poly(8, 52, 22.5)],
+  food: ['<rect x="5" y="5" width="110" height="110" rx="20"/>', '<rect x="10.5" y="10.5" width="99" height="99" rx="15"/>'],
+  culture: [poly(6, 59, 0), poly(6, 53.5, 0)],
+  beaches: [scallop(56, 2.6, 22), '<circle cx="60" cy="60" r="49.5"/>']
+};
+function poly(n, r, rot) { const pts = []; for (let i = 0; i < n; i++) { const a = (rot + i * 360 / n) * Math.PI / 180; pts.push(`${(60 + r * Math.cos(a)).toFixed(1)},${(60 + r * Math.sin(a)).toFixed(1)}`); } return `<polygon points="${pts.join(' ')}"/>`; }
+function scallop(r, a, n) { let dd = ''; for (let i = 0; i <= 120; i++) { const t = i / 120 * Math.PI * 2, rr = r + a * Math.cos(t * n); dd += `${i ? 'L' : 'M'}${(60 + rr * Math.cos(t)).toFixed(1)} ${(60 + rr * Math.sin(t)).toFixed(1)}`; } return `<path d="${dd}Z"/>`; }
+function stampSVG(d, t = d.at || Date.now()) {
+  const id = 'st' + (++stampN), when = new Date(t), sh = STAMP_SHAPE[d.cat] || STAMP_SHAPE.scenic;
+  const topTxt = String(d.sub || d.kind || 'Wander').toUpperCase().slice(0, 20);
+  const botTxt = when.toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' }).toUpperCase();
+  return `<svg class="stp" viewBox="0 0 120 120" aria-hidden="true"><g filter="url(#ink)"><g fill="none" stroke="currentColor"><g stroke-width="4">${sh[0]}</g><g stroke-width="1.6">${sh[1]}</g></g>
+  <path id="${id}a" d="M21 60 A39 39 0 0 1 99 60" fill="none"/><path id="${id}b" d="M15 61 A45 45 0 0 0 105 61" fill="none"/>
+  <text font-size="10.5" font-weight="800" letter-spacing="1.3" fill="currentColor"><textPath href="#${id}a" startOffset="50%" text-anchor="middle">${esc(topTxt)}</textPath></text>
+  <text font-size="8.6" font-weight="700" letter-spacing="1.2" fill="currentColor"><textPath href="#${id}b" startOffset="50%" text-anchor="middle">${esc(botTxt)}</textPath></text>
+  <text x="17" y="63.5" font-size="7" fill="currentColor" text-anchor="middle">★</text><text x="103" y="63.5" font-size="7" fill="currentColor" text-anchor="middle">★</text>
+  <svg x="46" y="38" width="28" height="28" viewBox="0 0 24 24" fill="currentColor">${KIC[d.cat] || KIC.scenic}</svg>
+  <text x="60" y="81" font-size="9.5" font-weight="800" letter-spacing=".6" fill="currentColor" text-anchor="middle">${esc(fmtT(t).toUpperCase())}</text></g></svg>`;
 }
 function pcInner(d, phAttr = '', t = d.at || Date.now()) {
-  const { p } = skyNow(d, new Date(t)), when = new Date(t), night = p.alt < -4;
-  const sun = p.alt > -4 ? `<i class="psun${p.alt < 8 ? ' low' : ''}" style="--sy:${(74 - Math.max(-4, Math.min(40, p.alt)) * 1.4).toFixed(0)}%"></i>` : `<i class="pmoon"></i>`;
-  return `${sun}${pcArt(d).replace('class="pland"', `class="pland${night ? ' night' : ''}"`)}<div class="ph" ${phAttr}></div><span class="pk">${kic(d.cat, 15)}</span>${(d.n || 1) > 1 ? `<span class="xn">${d.n}×</span>` : ''}<div class="ptx"><b>${esc(d.name)}</b><small>${esc(when.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }))} · ${esc(fmtT(t))}</small></div>`;
+  const when = new Date(t);
+  return `<div class="ph" ${phAttr}></div><div class="stw">${stampSVG(d, t)}</div>${(d.n || 1) > 1 ? `<span class="xn">${d.n}×</span>` : ''}<div class="ptx"><b>${esc(d.name)}</b><small>${esc(when.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }))} · ${esc(fmtT(t))}</small></div>`;
 }
 // the back of a postcard: what you did there, and what you can do with it
 function pcBack(d, k) {
