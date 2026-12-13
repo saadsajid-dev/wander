@@ -1371,7 +1371,10 @@ body.home .hpin.done,body.sun .hpin.done{width:7px!important;height:7px!importan
 .pcx .pbf{display:block;margin:6px auto 0;font-size:12px;font-weight:600;color:#ff9a9a;padding:4px 8px}
 .pcx .pbm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pcx .pbb{height:34px;white-space:nowrap;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:12.5px;font-weight:600;color:#fff;background:rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
-.pcx .pbb svg{width:14px;height:14px}
+.pcx .pbb svg{width:14px;height:14px;flex:none}
+.pcx .pbb span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.pcx .pbb{padding:0 8px;min-width:0}
+.pcx .pbb[data-has]{color:#ffb4b4}
 .pcx .pbb.go{background:linear-gradient(90deg,#ffb347,#ff6a3d);color:#fff}
 .pcx .pbb:active{transform:scale(.95)}
 .pcx .pbb[data-x=forget]{color:#ff9a9a}
@@ -3229,7 +3232,7 @@ function pcBack(d, k) {
   const RT = RATE_IC, when = d.at ? new Date(d.at).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }) : '';
   return `<div class="pb" aria-hidden="true"><div class="pbh"><span class="pbs">${kic(d.cat, 18)}</span><b>${esc(d.name)}</b><small>${esc([d.kind, d.sub].filter(Boolean).join(' · '))}</small></div>
   <p class="pbm">Been here <b>${d.n || 1}×</b>${when ? ` · last ${esc(when)}` : ''}${d.r ? ` ${RT[d.r]}` : ''}</p>
-  <div class="pba"><button class="pbb go" data-x="again"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">${HI.go}</svg>Go again</button><button class="pbb" data-x="map">${IC.pin}Map</button><button class="pbb" data-x="photo" data-pk="${esc(d.k)}">${IC.cam}Photo</button></div><button class="pbf" data-x="forget">Forget this place</button></div>`;
+  <div class="pba"><button class="pbb go" data-x="again"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">${HI.go}</svg>Go again</button><button class="pbb" data-x="map">${IC.pin}Map</button><button class="pbb" data-x="photo" data-pk="${esc(d.k)}" aria-label="Add a photo">${IC.cam}<span>Photo</span></button></div><button class="pbf" data-x="forget">Forget this place</button></div>`;
 }
 function drawExplored() {
   const list = doneList(), x = tally(list), st = streak(list);
@@ -3307,7 +3310,7 @@ $('#exList').onclick = e => {
   S.exSel = was ? -1 : k; haptic();
   if (!was) {
     el.classList.add('flip'); el.querySelector('.pb').setAttribute('aria-hidden', 'false');
-    const pb = el.querySelector('[data-x=photo]'); myPhoto(d.k).then(has => { if (has && pb?.isConnected) { pb.lastChild.textContent = 'Remove photo'; pb.dataset.has = '1'; } });
+    const pb = el.querySelector('[data-x=photo]'); myPhoto(d.k).then(has => { if (has && pb?.isConnected) { pb.innerHTML = `${IC.x}<span>Remove</span>`; pb.setAttribute('aria-label', 'Remove your photo'); pb.dataset.has = '1'; } });
   }
 };
 $('#exMap').onclick = () => { document.body.classList.add('pmap'); syncAtmos(); };
