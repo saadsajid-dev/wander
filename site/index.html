@@ -1414,6 +1414,13 @@ body.findone #finDone{opacity:1;pointer-events:auto}
 .fd-in .ghost{margin-top:8px;color:#fff}
 .fd-in .link{display:block;margin:12px auto 0;font-size:15px;color:rgba(255,255,255,.8)}
 @media(prefers-reduced-motion:reduce){.fd-cards .pcard{animation:none;opacity:1}}
+
+/* a postcard with a photo shows the photo, in colour; the drawing steps back */
+.pcard.has-ph .ph{opacity:1!important;mix-blend-mode:normal!important;background-size:cover;background-position:center}
+.pcard.has-ph .pland,.pcard.has-ph .psun,.pcard.has-ph .pmoon{opacity:0}
+.pcard.has-ph::after{background:linear-gradient(rgba(0,0,0,.18),transparent 30%,transparent 50%,rgba(6,5,8,.85))!important}
+.pcard.has-ph::before{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(transparent 60%,color-mix(in srgb,var(--h) 35%,transparent));mix-blend-mode:soft-light;pointer-events:none}
+.pcard .ph{transition:opacity .45s ease}
 </style>
 </head>
 <body class="home">
@@ -3132,9 +3139,9 @@ $('#ratePhoto').onchange = async e => {
   const blob = await shrink(f); await saveMyPhoto(rating.k, blob);
   PH.set(rating.k, { url: URL.createObjectURL(blob), credit: 'Your photo', mine: true });
   $('#ratePhotoL').classList.add('got'); $('#ratePhotoT').textContent = 'Photo added · change'; $('#ratePhotoX').classList.remove('hidden');
-  drawList(); e.target.value = '';
+  drawList(); drawExplored(); refreshPhotos(rating.k); e.target.value = '';
 };
-$('#ratePhotoX').onclick = async () => { if (!rating) return; await delMyPhoto(rating.k); $('#ratePhotoL').classList.remove('got'); $('#ratePhotoT').textContent = 'Add your photo'; $('#ratePhotoX').classList.add('hidden'); drawList(); drawExplored(); };
+$('#ratePhotoX').onclick = async () => { if (!rating) return; await delMyPhoto(rating.k); PH.delete(rating.k); $('#ratePhotoL').classList.remove('got'); $('#ratePhotoT').textContent = 'Add your photo'; $('#ratePhotoX').classList.add('hidden'); drawList(); drawExplored(); };
 $('#rateDone').onclick = () => { closeRating(); };
 function toggleDone(i) {
   const s = S.spots[i];
@@ -3871,13 +3878,30 @@ async function myPhoto(k) { const d = await photoDb(); if (!d) return null; retu
 async function delMyPhoto(k) { const d = await photoDb(); if (d) await new Promise(res => { try { const tx = d.transaction('photos', 'readwrite'); tx.objectStore('photos').delete(k); tx.oncomplete = res; tx.onerror = res; } catch { res(); } }); PH.delete(k); }
 // add or remove your own photo for a place, from wherever its photo shows
 async function removeMyPhoto(k, name) {
-  const blob = await myPhoto(k); await delMyPhoto(k); drawList(); drawExplored();
+  const blob = await myPhoto(k); await delMyPhoto(k); PH.delete(k); S.exSel = -1; drawList(); drawExplored();
   toast(`Removed your photo of ${name}`, blob ? async () => { await saveMyPhoto(k, blob); PH.delete(k); drawList(); drawExplored(); } : null);
 }
 async function pickMyPhoto(k) {
-  const inp = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*' });
-  inp.onchange = async () => { const f = inp.files?.[0]; if (!f) return; const blob = await shrink(f); await saveMyPhoto(k, blob); PH.set(k, { url: URL.createObjectURL(blob), credit: 'Your photo', mine: true }); drawList(); drawExplored(); toast('Photo added'); };
+  // the picker must live in the page on iPhone, or the chosen photo never arrives
+  const inp = Object.assign(document.createElement('input'), { type: 'file', accept: 'image/*' }); inp.hidden = true; document.body.append(inp);
+  inp.onchange = async () => {
+    const f = inp.files?.[0]; inp.remove(); if (!f) return;
+    const blob = await shrink(f); await saveMyPhoto(k, blob);
+    const old = PH.get(k); if (old?.mine) URL.revokeObjectURL(old.url);
+    PH.set(k, { url: URL.createObjectURL(blob), credit: 'Your photo', mine: true });
+    // turn the card back to its front so you see your photo on it straight away
+    S.exSel = -1; drawList(); drawExplored(); refreshPhotos(k); haptic(); toast('Photo added');
+  };
+  inp.addEventListener('cancel', () => inp.remove());
   inp.click();
+}
+// anything on screen showing this place picks up the new photo now: passport card, trip card, home card, open postcard
+function refreshPhotos(k) {
+  const v = PH.get(k); if (!v) return;
+  const list = doneList(), i = list.findIndex(d => d.k === k);
+  if (i >= 0) $$(`#exList [data-ph="${i}"]`).forEach(el => { el.style.backgroundImage = `url("${v.url.replace(/"/g, '%22')}")`; el.closest('.pcard')?.classList.add('has-ph', 'mine'); });
+  S.spots.forEach((s, j) => { if (placeKey(s) === k) { const el = $(`#rfCards [data-fph="${j}"]`); if (el) { el.style.backgroundImage = `url("${v.url.replace(/"/g, '%22')}")`; el.parentNode.classList.add('has-ph'); } } });
+  if ($('#bpop').classList.contains('on') && $('#bpop').dataset.k === k) { const ph = $('#bpStamp .ph'); if (ph) { ph.style.backgroundImage = `url("${v.url}")`; $('#bpStamp').classList.add('has-ph', 'mine'); } }
 }
 async function saveMyPhoto(k, blob) { const d = await photoDb(); if (!d) return; await new Promise(res => { try { const tx = d.transaction('photos', 'readwrite'); tx.objectStore('photos').put(blob, k); tx.oncomplete = res; tx.onerror = res; } catch { res(); } }); }
 async function shrink(file, max = 900) {
@@ -3898,7 +3922,7 @@ function hydratePhotos(root = document) {
     const i = +el.dataset.ph, list = el.dataset.from === 'done' ? doneList() : S.spots, p = list[i]; if (!p) return;
     const v = await photoFor(p); if (!v) return;
     const host = el.closest('.card,.stampc,.pcard');   // a passport card's photo is on its front face
-    el.style.backgroundImage = `url("${v.url.replace(/"/g, '%22')}")`; host?.classList.add('has-ph');
+    el.style.backgroundImage = `url("${v.url.replace(/"/g, '%22')}")`; host?.classList.add('has-ph'); if (v.mine) host?.classList.add('mine');
   });
 }
 const KIC = {
