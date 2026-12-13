@@ -42,6 +42,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 body.home .maplibregl-ctrl-bottom-left,body.sun .maplibregl-ctrl-bottom-left{left:auto;right:8px;top:calc(140px + var(--safe-t))}
 body.home .maplibregl-ctrl-bottom-left .maplibregl-ctrl,body.sun .maplibregl-ctrl-bottom-left .maplibregl-ctrl{float:right}
 .maplibregl-ctrl-attrib.maplibregl-compact{min-height:24px;opacity:.55}
+body.loading .maplibregl-ctrl-bottom-left{opacity:0;pointer-events:none;transition:opacity .3s}
 .maplibregl-ctrl-attrib.maplibregl-compact-show{opacity:1}
 .maplibregl-ctrl-bottom-right{bottom:auto;top:calc(70px + var(--safe-t))}
 .hidden{display:none!important}
@@ -716,6 +717,8 @@ body.results #top{opacity:1;pointer-events:auto}
 @media(min-width:900px){#top{left:24px}}
 
 /* ---------- status while scouting ---------- */
+#statusTxt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#stCancel{flex:none}
 #stCancel{margin-left:6px;padding:6px 12px;border-radius:999px;background:var(--fill2);font-size:13.5px;font-weight:600;color:var(--ink)}
 #status{position:fixed;z-index:4;left:50%;bottom:calc(24px + var(--safe-b));transform:translateX(-50%);border-radius:999px;padding:11px 18px;font-size:14px;display:none;align-items:center;gap:10px;white-space:nowrap;max-width:calc(100% - 24px)}
 body.loading #status{display:flex}
@@ -1579,8 +1582,8 @@ body.typing #search{box-shadow:0 0 0 1.5px rgba(255,255,255,.28),0 10px 26px rgb
  <div class="grab" aria-hidden="true"></div>
  <div class="shead"><button class="ibtn" id="sunClose" aria-label="Back"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div style="flex:1;min-width:0"><h2 id="sunTitle">Sunset spots</h2><p class="qs" id="sunSub" style="margin:2px 0 0"></p></div><button class="ibtn bell" id="sunBell" aria-label="Golden hour alerts" aria-pressed="false" title="Golden hour alerts"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0112 0v5.5l1.5 2H4.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 21h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
  <div id="sunAsk">
-  <p class="sec2">How far will you go?</p>
-  <div class="seg" id="sunR"><button data-r="3">3 km</button><button data-r="5">5 km</button><button data-r="10">10 km</button><button data-r="20">20 km</button><button data-r="40">40 km</button></div>
+  <p class="lab"><span>How far will you go?</span><b id="sunRv">10 km</b></p>
+  <input type="range" id="sunR" min="1" max="40" step="0.05" value="10" aria-label="How far will you go, in kilometres">
   <button class="cta" id="sunFind" style="margin-top:14px">Find spots</button>
  </div>
  <div id="sunPick" class="hidden">
@@ -1644,7 +1647,7 @@ body.typing #search{box-shadow:0 0 0 1.5px rgba(255,255,255,.28),0 10px 26px rgb
   <h3>Getting there</h3>
   <div class="seg" id="mode"><button data-m="drive" aria-pressed="true">Drive</button><button data-m="transit" aria-pressed="false">Public transport</button></div>
   <p class="lab"><span>Search within</span><b id="rv">10 km</b></p>
-  <input type="range" id="r" min="1" max="40" value="10" aria-label="Radius in kilometres">
+  <input type="range" id="r" min="1" max="40" step="0.05" value="10" aria-label="Radius in kilometres">
   <p class="note">You can also drag the handle on the map.</p>
  </div>
  <div class="ed" data-ed="more">
@@ -1860,11 +1863,16 @@ const E = { type: 'FeatureCollection', features: [] };
 function addLayers() {
   map.addSource('radius', { type: 'geojson', data: E });
   map.addSource('route', { type: 'geojson', data: E, lineMetrics: true });
-  map.addLayer({ id: 'radius-fill', type: 'fill', source: 'radius', paint: { 'fill-color': '#ffffff', 'fill-opacity': .035 } });
+  map.addSource('radmask', { type: 'geojson', data: E });
+  map.addLayer({ id: 'radius-dim', type: 'fill', source: 'radmask', paint: { 'fill-color': '#000000', 'fill-opacity': .34 } });
+  map.addLayer({ id: 'radius-fill', type: 'fill', source: 'radius', paint: { 'fill-color': '#ffffff', 'fill-opacity': .03 } });
   map.addSource('scan', { type: 'geojson', data: E });
   map.addLayer({ id: 'scan-fill', type: 'fill', source: 'scan', filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'fill-color': '#ff6a3d', 'fill-opacity': ['get', 'o'] } });
   map.addLayer({ id: 'scan-edge', type: 'line', source: 'scan', filter: ['==', ['geometry-type'], 'LineString'], layout: { 'line-cap': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': 2, 'line-opacity': .9 } });
-  map.addLayer({ id: 'radius-line', type: 'line', source: 'radius', paint: { 'line-color': '#ff6a3d', 'line-width': 1.6, 'line-opacity': .85, 'line-dasharray': [2, 2.5] } });
+  map.addLayer({ id: 'radius-line', type: 'line', source: 'radius', paint: { 'line-color': '#ff6a3d', 'line-width': 1.5, 'line-opacity': .9 } });
+  map.addSource('found', { type: 'geojson', data: E });
+  map.addLayer({ id: 'found-halo', type: 'circle', source: 'found', paint: { 'circle-radius': ['*', 9, ['get', 's']], 'circle-color': ['get', 'c'], 'circle-opacity': ['*', .25, ['get', 'o']], 'circle-blur': .6 } });
+  map.addLayer({ id: 'found', type: 'circle', source: 'found', paint: { 'circle-radius': ['*', 3.6, ['get', 's']], 'circle-color': ['get', 'c'], 'circle-opacity': ['get', 'o'], 'circle-stroke-color': '#0b0c0e', 'circle-stroke-width': 1, 'circle-stroke-opacity': ['get', 'o'] } });
   map.addSource('fog', { type: 'geojson', data: E });
   map.addLayer({ id: 'fog', type: 'fill', source: 'fog', paint: { 'fill-color': '#000000', 'fill-opacity': .28 } });
   // a beam of evening light: a wide soft haze, a warmer glow, and a bright core, all fading out towards the horizon
@@ -1918,7 +1926,7 @@ function toast(msg, undo) {
   if (undo) { const u = Object.assign(document.createElement('button'), { className: 'undo', textContent: 'Undo' }); u.onclick = () => { t.classList.remove('show'); undo(); }; t.append(u); }
   t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), undo ? 4500 : 2600);
 }
-function setState(st) { resetSheets(); document.body.classList.remove('adding', 'clipping'); const keep = ['editing', 'clear', 'rating', 'intro'].filter(c => document.body.classList.contains(c) && st !== 'results').concat([...document.body.classList].filter(c => c.startsWith('ph-'))); document.body.className = st; keep.forEach(c => document.body.classList.add(c)); if (st === 'results' && S.float) document.body.classList.add('rfloat'); guardHistory(); if ($('#hTiles').childElementCount) { markDock(); if (st === 'home' || st === 'results') drawDock(); } if (st === 'home') setTimeout(dockOrb, 0); syncAtmos(); try { SE.box = null; sunSync(); } catch {} }
+function setState(st) { resetSheets(); document.body.classList.remove('adding', 'clipping'); const keep = ['editing', 'clear', 'rating', 'intro'].filter(c => document.body.classList.contains(c) && st !== 'results').concat([...document.body.classList].filter(c => c.startsWith('ph-'))); document.body.className = st; keep.forEach(c => document.body.classList.add(c)); if (st === 'results' && S.float) document.body.classList.add('rfloat'); guardHistory(); if ($('#hTiles').childElementCount) { markDock(); if (st === 'home' || st === 'results') drawDock(); } if (st === 'home') setTimeout(dockOrb, 0); syncAtmos(); try { ringMask(); } catch {} try { SE.box = null; sunSync(); } catch {} }
 
 // ---- moods: which atmosphere each screen wears (one at a time; see fx.js) ----
 let lastSt = '';
@@ -1926,7 +1934,7 @@ function syncAtmos() {
   const b = document.body.classList, L = $('#fxLayer'), st = ['loading', 'results', 'plan', 'sun', 'explored', 'gems', 'gem', 'home'].find(c => b.contains(c)) || '';
   const was = lastSt; lastSt = st;
   if (b.contains('intro') || b.contains('video') || b.contains('recording')) return atmos(null);
-  if (!b.contains('loading')) return atmos(null);   // the sky is Wander's one signature; the particle moods are retired (only a quiet glow while it thinks)
+  return atmos(null);   // the sky is Wander's one signature: no particle moods anywhere, searching included
   if (st !== 'results') L.classList.remove('out');
   if (st === 'explored') return b.contains('pmap') ? atmos(null) : atmos($('#explored'), 'stardust', { intensity: .85 });
   if (b.contains('video')) return atmos($('#ready'), 'sunset', { intensity: .75, bloomY: 1.08, instant: true });
@@ -2114,7 +2122,8 @@ $('#vibes').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) ret
 $('#diets').onclick = e => { const b = e.target.closest('[data-d]'); if (!b) return; F.diets = toggle(F.diets, b.dataset.d); syncControls(); };
 $('#access').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; F.access = toggle(F.access, b.dataset.a); syncControls(); };
 $('#gems').onclick = () => { F.gems = !F.gems; syncControls(); };
-$('#r').addEventListener('input', e => { F.r = +e.target.value; $('#rv').textContent = F.r + ' km'; summarise(); showRadius(); clearTimeout(fT); fT = setTimeout(() => fitCircle(500), 250); });
+$('#r').addEventListener('input', e => { const v = +e.target.value, d = Math.max(1, Math.round(v)); if (d !== F.r) { F.r = d; $('#rv').textContent = d + ' km'; summarise(); } showRadius(v); clearTimeout(fT); fT = setTimeout(() => fitCircle(800, { r: v }), 450); });
+$('#r').addEventListener('change', e => { clearTimeout(fT); e.target.value = F.r; showRadius(F.r); fitCircle(800); saveF(); });
 let fT;
 
 /* ---------------- editors (one focused question at a time) ---------------- */
@@ -2179,21 +2188,54 @@ function sunHint() {
   if (heading != null && atHere()) { const d = ((L.az - heading + 540) % 360) - 180, a = Math.abs(d); dir = a < 30 ? 'straight ahead of you' : a > 150 ? 'behind you' : `to your ${d > 0 ? 'right' : 'left'}`; }
   el.textContent = `in ${fmtIn(L.t - Date.now())} · ${dir}`;
 }
+// the search ring never jumps: it glides to each new size (and follows your finger exactly while you drag its handle)
+const RING = { cur: 0, to: 0, raf: 0, at: null, drag: false };
+const WORLD = [[-180, -85], [180, -85], [180, 85], [-180, 85], [-180, -85]];
+function ringTo(r, instant) {
+  if (!S.place || !map.getSource('radius')) return;
+  RING.to = r;
+  if (RING.cur === r && !RING.raf && RING.at === S.place) return drawRing();
+  if (instant || reduce || !RING.cur || RING.at !== S.place) { cancelAnimationFrame(RING.raf); RING.raf = 0; RING.cur = r; RING.at = S.place; return drawRing(); }
+  if (!RING.raf) RING.raf = requestAnimationFrame(ringTick);
+}
+let ringLast = 0;
+function ringTick(now) {
+  const dt = Math.min(48, ringLast ? now - ringLast : 16); ringLast = now;
+  const d = RING.to - RING.cur, k = 1 - Math.pow(.0009, dt / 1000);   // critically damped: quick, no overshoot, same feel at any frame rate
+  RING.cur = Math.abs(d) < .004 ? RING.to : RING.cur + d * k; drawRing();
+  if (RING.cur !== RING.to) RING.raf = requestAnimationFrame(ringTick); else { RING.raf = 0; ringLast = 0; }
+}
+function drawRing() {
+  const r = RING.cur, p = S.place; if (!p) return;
+  const c = circle(p.lat, p.lon, r);
+  map.getSource('radius').setData({ type: 'FeatureCollection', features: [c] });
+  ringMask(c);
+  if (S.handle && !RING.drag) S.handle.setLngLat(at(p, r, 90));
+}
+// outside the ring the map dims a little, so the area being searched stands out (only while choosing or searching)
+function ringMask(c) {
+  const src = map.getSource('radmask'); if (!src) return;
+  const b = document.body.classList, on = S.place && (b.contains('plan') || b.contains('loading') || b.contains('sun'));
+  if (!on) return src.setData(E);
+  c = c || circle(S.place.lat, S.place.lon, RING.cur || F.r);
+  src.setData({ type: 'Feature', geometry: { type: 'Polygon', coordinates: [WORLD, c.geometry.coordinates[0].slice().reverse()] } });
+}
+function ringOff() { cancelAnimationFrame(RING.raf); RING.raf = 0; RING.cur = 0; RING.at = null; if (map.getSource('radius')) map.getSource('radius').setData(E); map.getSource('radmask')?.setData(E); }
 function showRadius(r = F.r) {
   if (!S.place || !map.getSource('radius')) return;
-  map.getSource('radius').setData({ type: 'FeatureCollection', features: [circle(S.place.lat, S.place.lon, r)] });
   if (!S.handle) {
     const el = document.createElement('div'); el.className = 'rh'; el.title = 'Drag to change the search area';
     el.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span>';
-    S.handle = new maplibregl.Marker({ element: el, draggable: true }).setLngLat(at(S.place, r, 90)).addTo(map);
+    S.handle = new maplibregl.Marker({ element: el, draggable: true }).setLngLat(at(S.place, RING.cur || r, 90)).addTo(map);
+    S.handle.on('dragstart', () => { RING.drag = true; });
     S.handle.on('drag', () => {
-      const ll = S.handle.getLngLat(), d = Math.max(1, Math.min(40, Math.round(km(S.place, { lat: ll.lat, lon: ll.lng }))));
-      F.r = d; $('#r').value = d; $('#rv').textContent = d + ' km'; el.querySelector('span').textContent = d + ' km'; summarise();
-      map.getSource('radius').setData({ type: 'FeatureCollection', features: [circle(S.place.lat, S.place.lon, d)] });
+      const ll = S.handle.getLngLat(), raw = Math.max(1, Math.min(40, km(S.place, { lat: ll.lat, lon: ll.lng }))), d = Math.round(raw);
+      if (d !== F.r) { F.r = d; $('#r').value = d; $('#rv').textContent = d + ' km'; el.querySelector('span').textContent = d + ' km'; summarise(); }
+      ringTo(raw, true);
     });
-    S.handle.on('dragend', () => { showRadius(); fitCircle(); saveF(); });
+    S.handle.on('dragend', () => { RING.drag = false; ringTo(F.r); fitCircle(); saveF(); });
   }
-  S.handle.setLngLat(at(S.place, r, 90)); S.handle.getElement().querySelector('span').textContent = r + ' km';
+  ringTo(r); S.handle.getElement().querySelector('span').textContent = Math.round(r) + ' km';
 }
 // frame the search circle in the part of the map that the sheet doesn't cover
 // MapLibre keeps the padding from the last flyTo/easeTo and adds it to fitBounds padding, which zooms
@@ -2491,9 +2533,12 @@ async function sunFlow() {
   $('#sunAsk').classList.remove('hidden'); $('#sunPick').classList.add('hidden'); syncSunR();
   clearHomePins(); setState('sun'); S.place = { ...HOME }; setStart(HOME); sunFromPick(); showRadius(SUN.r); fitCircle(900, { r: SUN.r, bottom: Math.round(innerHeight * .5), pitch: 20 });
 }
-function syncSunR() { $$('#sunR button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.r === SUN.r))); }
-$('#sunR').onclick = e => { const b = e.target.closest('[data-r]'); if (!b) return; SUN.r = +b.dataset.r; syncSunR(); showRadius(SUN.r); fitCircle(700, { r: SUN.r, bottom: Math.round(innerHeight * .5), pitch: 20 }); };
-function closeSun() { sunShow(null); SUN.mks.forEach(m => m.remove()); SUN.mks = []; S.place = null; if (map.getSource('radius')) map.getSource('radius').setData(E); S.handle?.remove(); S.handle = null; setState('home'); showHome(); }
+function syncSunR() { $('#sunR').value = SUN.r; $('#sunRv').textContent = SUN.r + ' km'; }
+let sunFT;
+const sunFit = (r, dur = 800) => fitCircle(dur, { r, bottom: Math.round(innerHeight * .5), pitch: 20 });
+$('#sunR').addEventListener('input', e => { const v = +e.target.value, d = Math.max(1, Math.round(v)); if (d !== SUN.r) { SUN.r = d; $('#sunRv').textContent = d + ' km'; } showRadius(v); clearTimeout(sunFT); sunFT = setTimeout(() => sunFit(v), 450); });
+$('#sunR').addEventListener('change', e => { clearTimeout(sunFT); e.target.value = SUN.r; showRadius(SUN.r); sunFit(SUN.r); });
+function closeSun() { sunShow(null); SUN.mks.forEach(m => m.remove()); SUN.mks = []; S.place = null; ringOff(); S.handle?.remove(); S.handle = null; setState('home'); showHome(); }
 $('#sunClose').onclick = closeSun;
 $('#sunFind').onclick = async () => {
   const p = { ...SUN.from, r: SUN.r }, btn = $('#sunFind'); btn.textContent = 'Looking for views…'; scan(true);
@@ -2584,7 +2629,7 @@ function toHome() {
   if (b.contains('rating')) closeRating();
   if (b.contains('video')) $('#vDone').click();
   b.remove('pmap');
-  if (S.spots.length && !S.shared) { clearMarkers(); S.sel = -1; if (map.getSource('route')) map.getSource('route').setData(E); sunRay(null); S.startMk?.remove(); S.handle?.remove(); S.handle = null; if (map.getSource('radius')) map.getSource('radius').setData(E); setState('home'); showHome(); return drawTonight(); }
+  if (S.spots.length && !S.shared) { clearMarkers(); S.sel = -1; if (map.getSource('route')) map.getSource('route').setData(E); sunRay(null); S.startMk?.remove(); S.handle?.remove(); S.handle = null; ringOff(); setState('home'); showHome(); return drawTonight(); }
   if (b.contains('sun')) return closeSun();
   if (b.contains('explored')) return closeExplored();
   if (b.contains('gem')) { closeGem(); }
@@ -3059,7 +3104,10 @@ async function run(p, shuffle) {
     clearInterval(tick); scan(false); setState('plan'); err(e.user || 'Something went wrong. Try again.'); fitCircle(); return;
   }
   if (id !== S.runId) return;
-  clearInterval(tick); scan(false);
+  clearInterval(tick);
+  await revealFound(data.pool || data.spots);
+  if (id !== S.runId) return;
+  scan(false);
   S.pool = data.pool || data.spots || []; S.skipped = new Set();
   if (S.must) { mustStop(S.must); S.must = null; }
   S.trip = null; saveTrip(); S.doneHere = new Set();
@@ -3424,21 +3472,35 @@ function goAgain(d) {
   setTimeout(() => startTrip($('#startNav')), 900);
 }
 
-// radar sweep drawn on the map itself, so it shares the radius circle's centre, size and 3D tilt
+// while it searches: one soft pulse rippling out from where you are, inside the ring (no radar sweep, no aurora)
 let scanRAF = 0;
 function scan(on) {
   cancelAnimationFrame(scanRAF); const src = map.getSource('scan'); if (!src) return;
-  if (!on) return src.setData(E);
-  const p = S.place, r = S.r, t0 = performance.now();
+  if (!on) { map.getSource('found')?.setData(E); return src.setData(E); }
+  if (reduce) return src.setData(E);
+  const p = S.place, r = S.r, t0 = performance.now(), T = 2.4;
   const frameScan = now => {
-    const t = (now - t0) / 1000, a = reduce ? 0 : (t * 140) % 360, f = (t % 1.8) / 1.8, feats = [];
-    for (let k = 0; k < 12; k++) feats.push({ type: 'Feature', properties: { o: .38 * (1 - k / 12) }, geometry: { type: 'Polygon', coordinates: sector(p, r, a - (k + 1) * 4, a - k * 4) } });
-    feats.push({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: [[p.lon, p.lat], at(p, r, a)] } });
-    if (!reduce) feats.push({ type: 'Feature', properties: { o: .22 * (1 - f) }, geometry: { type: 'Polygon', coordinates: ring(p, r * f, Math.min(r, r * f + r * .05)) } });
-    src.setData({ type: 'FeatureCollection', features: feats });
-    if (!reduce) scanRAF = requestAnimationFrame(frameScan);
+    const f = ((now - t0) / 1000 % T) / T, e = 1 - Math.pow(1 - f, 3), r1 = Math.max(.02, r * e), w = r * .16 * (1 - f * .6);
+    src.setData({ type: 'FeatureCollection', features: [{ type: 'Feature', properties: { o: .2 * (1 - f) * Math.min(1, f * 6) }, geometry: { type: 'Polygon', coordinates: ring(p, Math.max(0, r1 - w), r1) } }] });
+    scanRAF = requestAnimationFrame(frameScan);
   };
   scanRAF = requestAnimationFrame(frameScan);
+}
+// what it found appears on the map as small dots (by kind of place) before the plan is drawn: real progress, not a spinner
+function revealFound(pool) {
+  const src = map.getSource('found'), pts = (pool || []).filter(c => isFinite(c.lat) && isFinite(c.lon)).slice(0, 60);
+  if (!src || !pts.length || reduce) return Promise.resolve();
+  cancelAnimationFrame(scanRAF); map.getSource('scan')?.setData(E);
+  const p = S.place, order = pts.map(c => ({ c, d: km(p, c) })).sort((a, b) => a.d - b.d), N = order.length, t0 = performance.now(), dur = 900;
+  say(`Found ${N} place${N === 1 ? '' : 's'} nearby`);
+  return new Promise(res => {
+    const step = now => {
+      const t = now - t0;
+      src.setData({ type: 'FeatureCollection', features: order.map(({ c }, i) => { const k = Math.max(0, Math.min(1, (t - i / N * dur * .7) / 260)), sp = 1 + .5 * Math.sin(k * Math.PI); return { type: 'Feature', properties: { o: k, s: sp, c: CATC[c.cat] || '#ffc53d' }, geometry: { type: 'Point', coordinates: [c.lon, c.lat] } }; }) });
+      if (t < dur + 260) requestAnimationFrame(step); else { say('Fitting it into your time…'); setTimeout(res, 380); }
+    };
+    requestAnimationFrame(step);
+  });
 }
 
 function clearMarkers() { S.markers.forEach(m => m.remove()); S.markers = []; }
@@ -3446,7 +3508,7 @@ function clear() { clearMarkers(); S.sel = -1; S.spots = []; if (map.getSource('
 
 function drawRoute() {
   if (!map.getSource('route') || !S.place) return;
-  map.getSource('radius').setData({ type: 'FeatureCollection', features: [circle(S.place.lat, S.place.lon, S.r)] });
+  ringTo(S.r);
   const coords = []; let prev = S.place;
   for (const s of S.spots) { const seg = []; arc(prev, s, seg); coords.push(...(coords.length ? seg.slice(1) : seg)); prev = s; }
   map.getSource('route').setData(coords.length > 1 ? { type: 'Feature', geometry: { type: 'LineString', coordinates: coords } } : E);
@@ -4181,7 +4243,7 @@ $('#menu').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; $('#menu').classList.remove('on');
   ({ fly: flyThrough, video: makeVideo, save: saveDay, gem: startAdd, edit: () => $('#back').click(), new: newSearch, explored: openExplored, intro: playIntro })[b.dataset.m]();
 };
-function newSearch() { S.shared = null; if (location.search) history.replaceState(null, '', location.pathname); S.trip = null; saveTrip(); S.place = null; clear(); sunRay(null); S.startMk?.remove(); S.handle?.remove(); S.handle = null; if (map.getSource('radius')) map.getSource('radius').setData(E); setState('home'); history.replaceState(null, '', location.pathname); if (HOME) showHome(); else { proj(true); map.flyTo({ zoom: 3, pitch: 0, duration: reduce ? 0 : 1500 }); } }
+function newSearch() { S.shared = null; if (location.search) history.replaceState(null, '', location.pathname); S.trip = null; saveTrip(); S.place = null; clear(); sunRay(null); S.startMk?.remove(); S.handle?.remove(); S.handle = null; ringOff(); setState('home'); history.replaceState(null, '', location.pathname); if (HOME) showHome(); else { proj(true); map.flyTo({ zoom: 3, pitch: 0, duration: reduce ? 0 : 1500 }); } }
 
 /* ---------------- 3D preview ---------------- */
 let flying = false;
