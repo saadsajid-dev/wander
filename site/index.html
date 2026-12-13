@@ -1424,6 +1424,25 @@ body.findone #finDone{opacity:1;pointer-events:auto}
 .pcard.has-ph::after{background:linear-gradient(rgba(0,0,0,.18),transparent 30%,transparent 50%,rgba(6,5,8,.85))!important}
 .pcard.has-ph::before{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(transparent 60%,color-mix(in srgb,var(--h) 35%,transparent));mix-blend-mode:soft-light;pointer-events:none}
 .pcard .ph{transition:opacity .45s ease}
+
+/* ===== postcard flip, smooth on iPhone =====
+   one symmetric curve, so halfway in time is exactly edge-on (90°); the faces swap at that instant,
+   driven by the same animation clock; nothing blurred inside the card while it turns */
+.pcx .pin{transition:none!important;will-change:transform;transform:rotateY(0deg)}
+.pcx.flip .pin{animation:pcFlip .56s cubic-bezier(.65,0,.35,1) both}
+.pcx.unflip .pin{animation:pcBack .56s cubic-bezier(.65,0,.35,1) both}
+@keyframes pcFlip{from{transform:rotateY(0deg)}to{transform:rotateY(180deg)}}
+@keyframes pcBack{from{transform:rotateY(180deg)}to{transform:rotateY(360deg)}}
+.pcx .pf,.pcx .pb{transition:none!important}
+.pcx .pf{visibility:visible}.pcx .pb{visibility:hidden}
+.pcx.flip .pf,.pcx.unflip .pb{animation:pcHide .56s linear both}
+.pcx.flip .pb,.pcx.unflip .pf{animation:pcShow .56s linear both}
+@keyframes pcHide{0%,49.9%{visibility:visible}50%,100%{visibility:hidden}}
+@keyframes pcShow{0%,49.9%{visibility:hidden}50%,100%{visibility:visible}}
+.pcx .pcard .pk{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(0,0,0,.45)!important}
+.pcx .pf::after,.pcx .pf::before{will-change:auto}
+.pcx:active .pin{scale:1}
+@media(prefers-reduced-motion:reduce){.pcx.flip .pin,.pcx.unflip .pin{animation-duration:.01s}}
 </style>
 </head>
 <body class="home">
@@ -3306,10 +3325,10 @@ $('#exList').onclick = e => {
   if (x?.dataset.x === 'forget') { const list = doneList(); list.splice(k, 1); saveDone(list); const was = forgetInTrips(d); S.exSel = -1; drawExplored(); return toast(`Forgot ${d.name}`, () => { const l = doneList(); l.splice(k, 0, d); saveDone(l); saveTrips(was); drawExplored(); }); }
   // turn the card over (and any other one back), without redrawing the list
   const was = el.classList.contains('flip');
-  $$('#exList .pcx.flip').forEach(c => { c.classList.remove('flip'); c.querySelector('.pb')?.setAttribute('aria-hidden', 'true'); });
+  $$('#exList .pcx.flip').forEach(c => { c.classList.remove('flip'); c.classList.add('unflip'); c.querySelector('.pb')?.setAttribute('aria-hidden', 'true'); });
   S.exSel = was ? -1 : k; haptic();
   if (!was) {
-    el.classList.add('flip'); el.querySelector('.pb').setAttribute('aria-hidden', 'false');
+    el.classList.remove('unflip'); el.classList.add('flip'); el.querySelector('.pb').setAttribute('aria-hidden', 'false');
     const pb = el.querySelector('[data-x=photo]'); myPhoto(d.k).then(has => { if (has && pb?.isConnected) { pb.innerHTML = `${IC.x}<span>Remove</span>`; pb.setAttribute('aria-label', 'Remove your photo'); pb.dataset.has = '1'; } });
   }
 };
