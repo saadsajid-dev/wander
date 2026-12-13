@@ -684,6 +684,7 @@ body.explored #explored{transform:none;opacity:1;pointer-events:auto}
 #scrim{position:fixed;inset:0;z-index:7;background:rgba(0,0,0,.38);opacity:0;pointer-events:none;transition:opacity .25s}
 body.editing #scrim{opacity:1;pointer-events:auto}
 body.editing.clear #scrim,body.editing #scrim{background:transparent}
+body.editing.clear #scrim{pointer-events:none}
 #editor{z-index:8}
 body.editing #editor{transform:none;opacity:1;pointer-events:auto}
 body.editing #plan,body.editing #start{opacity:0;pointer-events:none}
@@ -2122,8 +2123,8 @@ $('#vibes').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) ret
 $('#diets').onclick = e => { const b = e.target.closest('[data-d]'); if (!b) return; F.diets = toggle(F.diets, b.dataset.d); syncControls(); };
 $('#access').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; F.access = toggle(F.access, b.dataset.a); syncControls(); };
 $('#gems').onclick = () => { F.gems = !F.gems; syncControls(); };
-$('#r').addEventListener('input', e => { const v = +e.target.value, d = Math.max(1, Math.round(v)); if (d !== F.r) { F.r = d; $('#rv').textContent = d + ' km'; summarise(); } showRadius(v); clearTimeout(fT); fT = setTimeout(() => fitCircle(800, { r: v }), 450); });
-$('#r').addEventListener('change', e => { clearTimeout(fT); e.target.value = F.r; showRadius(F.r); fitCircle(800); saveF(); });
+$('#r').addEventListener('input', e => { const v = +e.target.value, d = Math.max(1, Math.round(v)); if (d !== F.r) { F.r = d; $('#rv').textContent = d + ' km'; summarise(); } showRadius(v); camFollow(v); });
+$('#r').addEventListener('change', e => { e.target.value = F.r; showRadius(F.r); camFollow(F.r); saveF(); });
 let fT;
 
 /* ---------------- editors (one focused question at a time) ---------------- */
@@ -2245,15 +2246,38 @@ function clearPad() {
   const c = map.unproject([map.getCanvas().clientWidth / 2, map.getCanvas().clientHeight / 2]);
   map.stop(); map.setPadding({ top: 0, bottom: 0, left: 0, right: 0 }); map.jumpTo({ center: c });
 }
+function fitPad(opt = {}) {
+  const wide = innerWidth >= 900, sheet = document.querySelector('body.editing #editor') || $('#plan');
+  const bottom = opt.bottom ?? (wide ? 40 : sheet.id === 'plan' ? Math.round(innerHeight * .45) : Math.min(innerHeight * .7, sheet.offsetHeight + 44 + dockSpace()));
+  return { top: 80, bottom, left: wide && opt.bottom == null ? 450 : 28, right: 28 };
+}
+const ringBox = r => { const p = S.place, dLat = r / 110.57, dLon = r / kLon(p.lat); return [[p.lon - dLon, p.lat - dLat], [p.lon + dLon, p.lat + dLat]]; };
 function fitCircle(dur = 900, opt = {}) {
   if (!S.place) return;
-  clearPad();
-  const r = opt.r || F.r, p = S.place, dLat = r / 110.57, dLon = r / kLon(p.lat), wide = innerWidth >= 900;
-  const sheet = document.querySelector('body.editing #editor') || $('#plan');
-  const bottom = opt.bottom ?? (wide ? 40 : sheet.id === 'plan' ? Math.round(innerHeight * .45) : Math.min(innerHeight * .7, sheet.offsetHeight + 24 + dockSpace()));
-  const left = wide && opt.bottom == null ? 450 : 28, top = 80;
-  try { map.fitBounds([[p.lon - dLon, p.lat - dLat], [p.lon + dLon, p.lat + dLat]], { padding: { top, bottom, left, right: 28 }, pitch: opt.pitch ?? 20, bearing: 0, duration: reduce ? 0 : dur, essential: true }); } catch {}
+  camStop(); clearPad();
+  try { map.fitBounds(ringBox(opt.r || F.r), { padding: fitPad(opt), pitch: opt.pitch ?? 20, bearing: 0, duration: reduce ? 0 : dur, essential: true }); } catch {}
 }
+// while you slide the distance, the map gently pulls back (or in) so the whole ring stays in view: the ring grows first, the map follows a beat behind
+const CAM = { raf: 0, to: null, last: 0 };
+function camStop() { cancelAnimationFrame(CAM.raf); CAM.raf = 0; }
+function camFollow(r, opt = {}) {
+  if (!S.place) return;
+  if (reduce) return fitCircle(0, { ...opt, r });
+  if (!CAM.raf) clearPad();
+  let c; try { c = map.cameraForBounds(ringBox(r), { padding: fitPad(opt), bearing: 0, pitch: map.getPitch() }); } catch {}
+  if (!c) return;
+  CAM.to = { center: maplibregl.LngLat.convert(c.center), zoom: c.zoom };
+  if (!CAM.raf) { CAM.last = 0; CAM.raf = requestAnimationFrame(camTick); }
+}
+function camTick(now) {
+  const dt = Math.min(48, CAM.last ? now - CAM.last : 16); CAM.last = now;
+  const k = 1 - Math.pow(.02, dt / 1000), z = map.getZoom(), ce = map.getCenter(), t = CAM.to, b = map.getBearing();
+  const dz = t.zoom - z, dx = t.center.lng - ce.lng, dy = t.center.lat - ce.lat;
+  if (Math.abs(dz) < .003 && Math.abs(dx) < 2e-6 && Math.abs(dy) < 2e-6 && Math.abs(b) < .05) { CAM.raf = 0; return; }
+  map.jumpTo({ zoom: z + dz * k, center: [ce.lng + dx * k, ce.lat + dy * k], bearing: b - b * k });
+  CAM.raf = requestAnimationFrame(camTick);
+}
+map.on('touchstart', camStop); map.on('mousedown', camStop); map.on('wheel', camStop);
 function onPlace(place, label) {
   addRecent(place); endPick();
   S.place = { ...place, label: label ?? place.name };
@@ -2534,10 +2558,10 @@ async function sunFlow() {
   clearHomePins(); setState('sun'); S.place = { ...HOME }; setStart(HOME); sunFromPick(); showRadius(SUN.r); fitCircle(900, { r: SUN.r, bottom: Math.round(innerHeight * .5), pitch: 20 });
 }
 function syncSunR() { $('#sunR').value = SUN.r; $('#sunRv').textContent = SUN.r + ' km'; }
-let sunFT;
+const SUNO = () => ({ bottom: Math.round(innerHeight * .5) });
 const sunFit = (r, dur = 800) => fitCircle(dur, { r, bottom: Math.round(innerHeight * .5), pitch: 20 });
-$('#sunR').addEventListener('input', e => { const v = +e.target.value, d = Math.max(1, Math.round(v)); if (d !== SUN.r) { SUN.r = d; $('#sunRv').textContent = d + ' km'; } showRadius(v); clearTimeout(sunFT); sunFT = setTimeout(() => sunFit(v), 450); });
-$('#sunR').addEventListener('change', e => { clearTimeout(sunFT); e.target.value = SUN.r; showRadius(SUN.r); sunFit(SUN.r); });
+$('#sunR').addEventListener('input', e => { const v = +e.target.value, d = Math.max(1, Math.round(v)); if (d !== SUN.r) { SUN.r = d; $('#sunRv').textContent = d + ' km'; } showRadius(v); camFollow(v, SUNO()); });
+$('#sunR').addEventListener('change', e => { e.target.value = SUN.r; showRadius(SUN.r); camFollow(SUN.r, SUNO()); });
 function closeSun() { sunShow(null); SUN.mks.forEach(m => m.remove()); SUN.mks = []; S.place = null; ringOff(); S.handle?.remove(); S.handle = null; setState('home'); showHome(); }
 $('#sunClose').onclick = closeSun;
 $('#sunFind').onclick = async () => {
