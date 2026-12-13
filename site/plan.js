@@ -16,6 +16,17 @@ export function sunAzimuth(date, lat, lon) {
   const az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(phi) - Math.tan(dec) * Math.cos(phi));
   return ((az / RAD) + 180 + 360) % 360;
 }
+// where the sun is right now: compass bearing and height above the horizon, in degrees
+export function sunPosition(date, lat, lon) {
+  const d = date.valueOf() / DAY - 0.5 + J1970 - J2000;
+  const M = RAD * (357.5291 + 0.98560028 * d);
+  const L = M + RAD * (1.9148 * Math.sin(M) + 0.02 * Math.sin(2 * M) + 0.0003 * Math.sin(3 * M)) + RAD * 102.9372 + Math.PI;
+  const dec = Math.asin(Math.sin(E) * Math.sin(L)), ra = Math.atan2(Math.sin(L) * Math.cos(E), Math.cos(L));
+  const H = RAD * (280.16 + 360.9856235 * d) - RAD * -lon - ra, phi = RAD * lat;
+  const az = Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(phi) - Math.tan(dec) * Math.cos(phi));
+  const alt = Math.asin(Math.sin(phi) * Math.sin(dec) + Math.cos(phi) * Math.cos(dec) * Math.cos(H));
+  return { az: ((az / RAD) + 180 + 360) % 360, alt: alt / RAD };
+}
 const COMPASS = { N: 0, NNE: 22.5, NE: 45, ENE: 67.5, E: 90, ESE: 112.5, SE: 135, SSE: 157.5, S: 180, SSW: 202.5, SW: 225, WSW: 247.5, W: 270, WNW: 292.5, NW: 315, NNW: 337.5 };
 export function parseDirection(v) {
   if (v == null || v === '') return null;
