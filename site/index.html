@@ -2364,9 +2364,11 @@ function sunBox() {
 }
 // keep the sun on the screen's edge where the beam leaves it, clear of the header and the cards; it glides there
 function placeSunEdge() {
-  cancelAnimationFrame(sunRaf);
+  // once per frame; never cancel a pending one, or a map that's always moving (inside its own frame) starves it
+  if (sunRaf) return;
   sunRaf = requestAnimationFrame(() => {
-    const el = $('#sunEdge'), b = document.body.classList, show = SUNV && ['home', 'results', 'sun'].some(c => b.contains(c))   // the plan sheets cover the map, so no tablet there && !b.contains('typing') && !b.contains('pmap');
+    sunRaf = 0;
+    const el = $('#sunEdge'), b = document.body.classList, show = SUNV && ['home', 'results', 'sun'].some(c => b.contains(c)) && !b.contains('typing') && !b.contains('pmap');   // the plan sheets cover the map, so no tablet there
     el.classList.toggle('on', !!show); if (!show) { SE.cur = null; return; }
     const B = sunBox();
     if (B.y1 - B.y0 < B.h) { el.classList.remove('on'); SE.cur = null; return; }   // no room above the sheet
