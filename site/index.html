@@ -1129,8 +1129,8 @@ body.home #sky{opacity:1}
 .skymoon{position:absolute;right:44px;top:calc(var(--safe-t) + 128px);width:28px;height:28px;border-radius:50%;opacity:0;transition:opacity 1.2s;box-shadow:inset -8px -3px 0 0 #efe9da;filter:drop-shadow(0 0 14px rgba(240,232,210,.45))}
 .hscrim.top{display:none}
 .skytag{display:none!important}
-body.home:not(.typing) #search{opacity:0;pointer-events:none;transform:translateY(-10px)}
-body.home:not(.typing) #sugg{opacity:0;pointer-events:none}
+body:not(.typing) #search:not(.picking){opacity:0;pointer-events:none;transform:translateY(-10px)}
+body:not(.typing) #sugg{opacity:0;pointer-events:none}
 .hhead2{top:calc(58px + var(--safe-t))!important;left:22px!important;right:22px!important}
 .hrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .hhead2 .brand{font-size:22px}
@@ -1193,11 +1193,11 @@ body.typing .hdock .dsearch{opacity:.45}
 .page,#plan.full,.sheet{isolation:isolate}
 /* ===== 4 · glass with weight: lit from above, the light slides as you tilt the phone ===== */
 .slab,#rFloat,#sugg,.sheet,#rate .rbox,#top .tpill{
-  background:radial-gradient(130% 70% at var(--lx,50%) -10%,rgba(255,255,255,.11),rgba(255,255,255,0) 55%),linear-gradient(180deg,rgba(56,58,68,.6),rgba(19,20,25,.76))!important;
+  background:radial-gradient(130% 70% at 50% -10%,rgba(255,255,255,.09),rgba(255,255,255,0) 55%),linear-gradient(180deg,rgba(56,58,68,.6),rgba(19,20,25,.76))!important;
   -webkit-backdrop-filter:blur(24px) saturate(170%)!important;backdrop-filter:blur(24px) saturate(170%)!important;border:0!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.24),inset 0 0 0 .5px rgba(255,255,255,.14),inset 0 -1px 0 rgba(0,0,0,.4),0 20px 44px rgba(0,0,0,.46),0 2px 6px rgba(0,0,0,.28)!important}
 .fc{box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 .5px rgba(255,255,255,.1),0 14px 30px rgba(0,0,0,.45),0 2px 5px rgba(0,0,0,.3)!important}
-.fc::after{border-radius:inherit;pointer-events:none;background:radial-gradient(120% 60% at var(--lx,50%) -15%,rgba(255,255,255,.12),transparent 55%),linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,0) 35%,rgba(0,0,0,.78))}
+.fc::after{border-radius:inherit;pointer-events:none;background:radial-gradient(120% 60% at 50% -15%,rgba(255,255,255,.1),transparent 55%),linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,0) 35%,rgba(0,0,0,.78))}
 /* ===== 7 · the actions are visible: ••• on every card ===== */
 .fc .fmore{display:inline-grid;place-items:center;width:30px;height:30px;margin-left:2px;border-radius:50%;color:#fff;background:rgba(0,0,0,.38);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
 .fc .fmore:active{transform:scale(.88)}
@@ -1243,6 +1243,34 @@ body.typing .hdock .dsearch{opacity:.45}
 #moment .ml{margin:0;font-family:var(--disp);font-size:34px;font-weight:700;line-height:1.15;letter-spacing:-.02em;color:#fff;text-shadow:0 2px 30px rgba(0,0,0,.25)}
 #moment small{display:block;margin-top:22px;font-size:13px;color:rgba(255,255,255,.55)}
 @media(prefers-reduced-motion:reduce){#moment .msun,#moment .mtx{transition:none}}
+
+/* ===== audit fixes ===== */
+/* every control is at least 44pt to the finger, without changing how big it looks */
+.ibtn,.link,.fmore,.qx,.xbtn,#changePlace{position:relative}
+.ibtn::before,.fc .fmore::before,.qx::before,#changePlace::before,.hplace::before{content:"";position:absolute;left:50%;top:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
+.rf-icons .ibtn{width:40px!important;height:40px!important}
+.shead .ibtn,.page .shead .ibtn{width:40px;height:40px}
+.seg button{height:42px}
+.chip{height:42px}
+.mini{min-height:40px}
+#sugg .chip,#sugg button.sp{min-height:40px}
+.fc .fmore{width:34px;height:34px}
+/* headings: one scale. 40 home · 32 screens · 22 sheets · 17 cards */
+#plan.full .step .q,.page .shead h2{font-size:32px!important}
+.hdock .dk .lb{font-size:11px}
+/* each screen opens under today's real sky, so the app feels like one place at one time of day */
+#plan.full::before,.page::before{height:46vh;border-radius:0;
+  background:linear-gradient(var(--sky-top,#101426) 0%,var(--sky-mid,#2a2440) 34%,color-mix(in srgb,var(--sky-hor,#5a3a4a) 55%,transparent) 50%,transparent 74%);opacity:.8}
+.page::before{height:36vh;opacity:.6}
+#plan.full .whead{position:relative;z-index:1}
+/* the place you're planning from, as a chip you can tap, like on Tonight */
+.wplace{display:inline-flex;align-items:center;gap:8px}
+#changePlace{font-size:14px;padding:6px 0}
+/* visited places stay quiet on Tonight; they glow fully on your passport map */
+body.home .hpin.done,body.sun .hpin.done{width:7px!important;height:7px!important;box-shadow:0 0 8px 1px var(--c,#34d399)!important;opacity:.6}
+/* postcards: a smaller, softer sun */
+.pcard .psun{width:24px;height:24px;margin:-12px 0 0 -12px;background:radial-gradient(circle,#fffaf0 0 34%,#ffe7b8 56%,rgba(255,200,130,0) 74%);box-shadow:0 0 28px 10px rgba(255,210,150,.18)}
+.pcard .psun.low{box-shadow:0 0 36px 14px rgba(255,130,80,.3)}
 </style>
 </head>
 <body class="home">
@@ -1864,12 +1892,6 @@ function startCompass() {   // must run inside a tap (iPhone asks for permission
   const D = window.DeviceOrientationEvent;
   if (typeof D?.requestPermission === 'function') D.requestPermission().then(r => r === 'granted' && listen()).catch(() => {}); else listen();
 }
-let tiltRaf = 0, tiltG = 0;
-function onTilt(e) {
-  if (e.gamma == null) return; tiltG = e.gamma;
-  if (!tiltRaf && !reduce) tiltRaf = requestAnimationFrame(() => { tiltRaf = 0; document.documentElement.style.setProperty('--lx', (50 + Math.max(-30, Math.min(30, tiltG)) * 1.2).toFixed(1) + '%'); });
-}
-addEventListener('deviceorientation', onTilt, true);
 function onOri(e) {
   let h = typeof e.webkitCompassHeading === 'number' ? e.webkitCompassHeading : e.absolute && e.alpha != null ? 360 - e.alpha : null;
   if (h == null) return;
@@ -2311,7 +2333,7 @@ function toHome() {
   if (b.contains('rating')) closeRating();
   if (b.contains('video')) $('#vDone').click();
   b.remove('pmap');
-  if (S.trip && S.spots.length) { clearMarkers(); S.sel = -1; if (map.getSource('route')) map.getSource('route').setData(E); sunRay(null); S.startMk?.remove(); S.handle?.remove(); S.handle = null; if (map.getSource('radius')) map.getSource('radius').setData(E); setState('home'); showHome(); return drawTonight(); }
+  if (S.spots.length && !S.shared) { clearMarkers(); S.sel = -1; if (map.getSource('route')) map.getSource('route').setData(E); sunRay(null); S.startMk?.remove(); S.handle?.remove(); S.handle = null; if (map.getSource('radius')) map.getSource('radius').setData(E); setState('home'); showHome(); return drawTonight(); }
   if (b.contains('sun')) return closeSun();
   if (b.contains('explored')) return closeExplored();
   if (b.contains('gem')) { closeGem(); }
@@ -2339,6 +2361,8 @@ function skyLine() {
   return { t: 'Out tonight?', s: `Sunrise at ${fmtT(nextRise || rise)}${wx ? ' · ' + wx : ''}` };
 }
 function daylight(ms) { const h = ms / 3600000; if (h < 2) return `${fmtIn(ms)} of daylight left`; const r = Math.round(h * 2) / 2; return `${Math.floor(r)}${r % 1 ? '½' : ''} hours of daylight left`; }
+// '7:45 – 10:03 pm' rather than '7:45 pm – 10:03 pm' when both are in the same half of the day
+function tRange(a, b) { const A = fmtT(a), B = fmtT(b), m = /\s?(am|pm)$/i, ma = A.match(m), mb = B.match(m); return ma && mb && ma[1] === mb[1] ? `${A.replace(m, '')} – ${B}` : `${A} – ${B}`; }
 function pickCard({ k, kick, title, meta, go, c = 'var(--acc)', ph = '', extra = '' }) {
   return `<div class="hpick slab" style="--c:${c}">${ph !== null ? `<div class="hp-top"><span class="ph" ${ph}></span><span class="qt"><span class="hqk">${kick}</span><b>${title}</b><small>${meta}</small></span></div>` : ''}<button class="cta hgo" data-k="${k}">${go}</button>${extra}</div>`;
 }
@@ -2351,19 +2375,19 @@ function drawTonight() {
   drawSky();
   const box = $('#hQuestBox'), gems = S.gemsOn && FEED.length ? `<button class="hgems" data-k="gems"><svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">${HI.gem}</svg>${FEED.length} hidden gem${FEED.length > 1 ? 's' : ''} near you<svg class="chev" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>` : '';
   if (!HOME && !S.trip) { box.innerHTML = pickCard({ k: 'locate', ph: null, go: `${HI.go ? `<svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">${HI.go}</svg>` : ''}Use my location`, extra: `${S.noGeo ? '<p class="hnote">Location is off on this phone, so pick a place to start.</p>' : ''}<button class="link hmore" data-k="pickplace">or pick a place</button>` }); return; }
-  if (S.trip && S.spots.length) {
-    const i = tripIdx(), s = S.spots[i] || S.spots[0];
-    box.innerHTML = pickCard({ k: 'resume', c: 'var(--ok)', kick: `On a trip · stop ${i + 1} of ${S.spots.length}`, title: esc(s.name), meta: esc(s.kind || ''), ph: 'data-rph', go: 'Back to your trip' });
+  // the sun is always one tap away, even when it isn't the headline
+  const sunLink = `<button class="link hmore" data-k="sunset">${L.kind === 'sunrise' ? 'or find a spot for the sunrise' : 'or find a spot for tonight’s sunset'}</button>`;
+  if (S.spots.length && !S.shared) {
+    const trip = !!S.trip, i = trip ? Math.max(0, tripIdx()) : 0, s = S.spots[i] || S.spots[0];
+    box.innerHTML = pickCard({ k: 'resume', c: trip ? 'var(--ok)' : 'var(--acc)', kick: trip ? `On a trip · stop ${i + 1} of ${S.spots.length}` : `Your plan · ${S.spots.length} stop${S.spots.length > 1 ? 's' : ''}`, title: esc(s.name), meta: esc([s.kind, s.arrive && !trip ? 'from ' + fmtT(s.arrive) : ''].filter(Boolean).join(' · ')), ph: 'data-rph', go: trip ? 'Back to your trip' : 'Open your plan', extra: trip ? '' : sunLink });
     photoFor(s).then(v => { const el = $('[data-rph]'); if (v && el) { el.style.backgroundImage = `url("${v.url}")`; el.closest('.hpick')?.classList.add('has-ph'); } });
     return;
   }
   if (line.sun) {
     const set = line.sun === 'sunset';
-    box.innerHTML = gems + pickCard({ k: 'sunset', c: set ? '#ff8a5c' : '#f2b0d6', kick: set ? 'Tonight’s sunset' : new Date().getHours() < 12 ? 'This morning’s sunrise' : 'Tomorrow’s sunrise', title: set ? 'Watch it from somewhere worth it' : 'Be somewhere good when it rises', meta: 'Lookouts and open views, picked by how far you’ll go', ph: `data-sunph="${line.sun}"`, go: set ? 'Find a sunset spot' : 'Find a sunrise spot' });
+    box.innerHTML = gems + pickCard({ k: 'sunset', c: set ? '#ff8a5c' : '#f2b0d6', kick: set ? 'Tonight’s sunset' : new Date().getHours() < 12 ? 'This morning’s sunrise' : 'Tomorrow’s sunrise', title: set ? 'Watch it from somewhere worth it' : 'Be somewhere good when it rises', meta: 'Lookouts with open views, close by', ph: `data-sunph="${line.sun}"`, go: set ? 'Find a sunset spot' : 'Find a sunrise spot' });
     return;
   }
-  // the sun is always one tap away, even when it isn't the headline
-  const sunLink = `<button class="link hmore" data-k="sunset">${L.kind === 'sunrise' ? 'or find a spot for the sunrise' : 'or find a spot for tonight’s sunset'}</button>`;
   if (questFresh()) {
     const q = QUEST.spot, did = doneList().some(d => d.k === placeKey(q) && d.at > new Date().setHours(0, 0, 0, 0)), st = streak();
     box.innerHTML = gems + pickCard({ k: did ? 'been' : 'quest', c: CATC[q.cat] || 'var(--acc)', kick: did ? `${IC.tick} Done today` : `Picked for you today${st ? ` · ${IC.fire} ${st} wk` : ''}`, title: esc(q.name), meta: `${esc(q.kind)} · ${QUEST.min ? fmtMin(QUEST.min) + ' away' : 'nearby'}`, ph: 'data-qph', go: did ? 'See your passport' : 'Take me there', extra: sunLink });
@@ -2452,7 +2476,7 @@ $('#hTiles').onclick = e => {
   if (k === 'memory') { try { localStorage.setItem('wander-mem-hide', new Date().toDateString()); } catch {} openExplored(); return setTimeout(() => showBadge(b.dataset.pk), 500); }
   if (k === 'reel') { try { localStorage.setItem('wander-mem-hide', new Date().toDateString()); } catch {} return $('#reelBtn').click(); }
   if (k === 'pickplace') { $('#q').focus(); return; }
-  if (k === 'explore' && S.trip && S.spots.length) return document.body.classList.contains('results') ? setDetent('peek') : resumeTrip();
+  if (k === 'explore' && S.spots.length && !S.shared) return document.body.classList.contains('results') ? setDetent('peek') : resumeTrip();
   if (k !== 'quest' && !document.body.classList.contains('home')) toHome();
   if (k === 'resume') return resumeTrip();
   if (k === 'quest') return b.classList.contains('did') ? openExplored() : startQuest();
@@ -3651,7 +3675,7 @@ const kic = (cat, sz = 64) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24
 function render() {
   const sp = S.spots, end = sp.length ? sp[sp.length - 1].leave : null, w = S.wx;
   $('#rTitle').textContent = sp.length === 1 ? (S.endAtSunset ? 'Your sunset spot' : SUN.kind === 'sunrise' && S.stops === 1 && S.budget === 60 ? 'Your sunrise spot' : 'Your spot') : sp.length ? `${sp.length} stops` : S.nothingOpen ? 'Nothing open then' : 'Nothing found';
-  $('#rSub').innerHTML = sp.length ? [S.t0 && end && esc(`${sameDay(S.t0) ? '' : new Date(S.t0).toLocaleDateString(undefined, { weekday: 'short' }) + ' '}${fmtT(S.t0)} – ${fmtT(end)}`), w?.sunset && `<b>sunset ${esc(fmtT(w.sunset))}</b>`, w && esc(w.text + (w.temp != null ? ` ${w.temp}°` : ''))].filter(Boolean).join(' · ')
+  $('#rSub').innerHTML = sp.length ? [S.t0 && end && esc(`${sameDay(S.t0) ? '' : new Date(S.t0).toLocaleDateString(undefined, { weekday: 'short' }) + ' '}${tRange(S.t0, end)}`), w?.sunset && `<b>sunset ${esc(fmtT(w.sunset))}</b>`, w && esc(w.text + (w.temp != null ? ` ${w.temp}°` : ''))].filter(Boolean).join(' · ')
     : esc(S.nothingOpen ? `Places nearby are closed at ${fmtT(S.t0)}, and it’s dark for outdoor spots. Try a later start.` : (S.place?.diets || []).length || (S.place?.access || []).length ? 'Few places list this info. Try a bigger area.' : 'Try a bigger area or more interests.');
   $('#startNav').lastChild.textContent = sp.length === 1 ? 'Go there' : 'Start trip';
   const later = !sp.length && S.nothingOpen; $('#tryLater').classList.toggle('hidden', !later); $('#startNav').classList.toggle('hidden', !sp.length);
