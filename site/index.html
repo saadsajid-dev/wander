@@ -3997,11 +3997,13 @@ async function shrink(file, max = 900) {
   c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
   return new Promise(res => c.toBlob(b => res(b || file), 'image/jpeg', .82));
 }
+// only call a place photographed if the picture actually loads: a broken link would leave a blank card in the photo layout
+const imgOk = url => new Promise(res => { const im = new Image(), t = setTimeout(() => res(false), 9000); im.onload = () => { clearTimeout(t); res(im.naturalWidth > 40); }; im.onerror = () => { clearTimeout(t); res(false); }; im.src = url; });
 async function photoFor(p) {
   const k = placeKey(p); if (PH.has(k)) return PH.get(k);
   const mine = await myPhoto(k); if (mine) { const v = { url: URL.createObjectURL(mine), credit: 'Your photo', mine: true }; PH.set(k, v); return v; }
   let v = null;
-  try { const j = await (await fetch(`/api/photo?v=2&lat=${(+p.lat).toFixed(5)}&lon=${(+p.lon).toFixed(5)}&name=${encodeURIComponent(p.name || '')}&wiki=${encodeURIComponent(p.wiki || '')}&wd=${encodeURIComponent(p.wd || '')}&wmc=${encodeURIComponent(p.wmc || '')}&kind=${encodeURIComponent(p.kind || '')}`)).json(); if (j.ok) v = { url: j.url, credit: j.credit, link: j.link }; } catch {}
+  try { const j = await (await fetch(`/api/photo?v=3&lat=${(+p.lat).toFixed(5)}&lon=${(+p.lon).toFixed(5)}&name=${encodeURIComponent(p.name || '')}&wiki=${encodeURIComponent(p.wiki || '')}&wd=${encodeURIComponent(p.wd || '')}&wmc=${encodeURIComponent(p.wmc || '')}&kind=${encodeURIComponent(p.kind || '')}`)).json(); if (j.ok && await imgOk(j.url)) v = { url: j.url, credit: j.credit, link: j.link }; } catch {}
   PH.set(k, v); return v;
 }
 function hydratePhotos(root = document) {
@@ -4014,7 +4016,7 @@ function hydratePhotos(root = document) {
 }
 const KIC = {
   scenic: '<path d="M3 19l6-9 4 6 3-4 5 7z" fill="currentColor"/>', nature: '<path d="M12 3l6 8h-3l4 6H5l4-6H6z" fill="currentColor"/>',
-  beaches: '<path d="M3 15c2 0 2-1.5 4.5-1.5S10 15 12 15s2-1.5 4.5-1.5S19 15 21 15v4H3z" fill="currentColor"/>', food: '<path d="M7 3v8a2 2 0 002 2v8h1V3zM17 21V3c-2 0-3 3-3 7s1 4 3 4z" fill="currentColor"/>',
+  beaches: '<circle cx="12" cy="7.5" r="3.3" fill="currentColor"/><path d="M2.5 14c2.4 0 2.4-1.7 4.75-1.7S9.6 14 12 14s2.4-1.7 4.75-1.7S19.1 14 21.5 14M2.5 19c2.4 0 2.4-1.7 4.75-1.7S9.6 19 12 19s2.4-1.7 4.75-1.7S19.1 19 21.5 19" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>', food: '<path d="M7 3v8a2 2 0 002 2v8h1V3zM17 21V3c-2 0-3 3-3 7s1 4 3 4z" fill="currentColor"/>',
   culture: '<path d="M4 9l8-5 8 5zM5 10h2v8H5zm4 0h2v8H9zm4 0h2v8h-2zm4 0h2v8h-2zM3 19h18v2H3z" fill="currentColor"/>',
 };
 const kic = (cat, sz = 64) => `<svg width="${sz}" height="${sz}" viewBox="0 0 24 24" aria-hidden="true">${KIC[cat] || KIC.scenic}</svg>`;

@@ -234,6 +234,8 @@ async function gemsApi(request, env, url) {
 /* ---------------- describe your day -> filters ---------------- */
 /* ---------------- photos for stop cards: Wikipedia → Wikimedia Commons nearby → Mapillary (if a token is set) ---------------- */
 const strip = h => String(h || '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim().slice(0, 60);
+// old archive photos (black-and-white, 1800s-1960s, library collections) show the place as it was, not as you'll find it
+const OLDPIC = /black[- ]and[- ]white|monochrome|sepia|historic(al)? (photo|image|view)|history of|\b1[89]\d0s\b|\b(18\d\d|19[0-6]\d)\b|state library|national library|archives?\b|postcards?\b|engraving|lithograph|glass plate|negative/i;
 const JUNK = /\b(map|logo|sign|signage|plan|diagram|icon|coat of arms|flag|locator|chart|scan|document|panorama stitch)\b|\.(svg|pdf|tif|gif|webm|ogv)$/i;
 // A photo is only shown when we're confident it shows the place itself. No photo beats a wrong one.
 // Trusted sources first (the picture the place's own map entry, Wikipedia article or Wikidata item points to);
@@ -277,26 +279,33 @@ async function photo(url, env) {
   if (!isFinite(lat) || !isFinite(lon)) return json({ ok: false }, 400);
   const H = { headers: { 'user-agent': UA } }, ok = (v, src) => json({ ok: true, url: v.url, credit: v.credit, link: v.link, src }, 200, 604800);
   // 1. the photo the place's own map entry names
-  if (/^File:/i.test(wmc)) try { const v = await commonsInfo(wmc, H); if (v && !JUNK.test(v.text)) return ok(v, 'osm'); } catch {}
+  if (/^File:/i.test(wmc)) try { const v = await commonsInfo(wmc, H); if (v && !JUNK.test(v.text) && !OLDPIC.test(v.text)) return ok(v, 'osm'); } catch {}
   // 2. the place's own Wikipedia article image
   if (wiki) try {
     const [lang, title] = /^[a-z]{2,3}:/.test(wiki) ? [wiki.slice(0, wiki.indexOf(':')), wiki.slice(wiki.indexOf(':') + 1)] : ['en', wiki];
     const r = await timed(`https://${lang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, '_'))}`, H, 6000);
     const j = r.ok ? await r.json() : null, src = j?.thumbnail?.source;
-    if (src && !/\.svg/i.test(src)) return ok({ url: src.replace(/\/\d+px-/, '/640px-'), credit: 'Wikipedia', link: j.content_urls?.mobile?.page || '' }, 'wikipedia');
+    if (src && !/\.svg/i.test(src)) {
+      // look the file up on Commons: it gives a thumbnail size that really exists, and its description says if it's an old archive photo
+      const file = decodeURIComponent((src.match(/\/thumb\/[0-9a-f]\/[0-9a-f]{2}\/([^/]+)\//) || src.match(/\/[0-9a-f]\/[0-9a-f]{2}\/([^/]+)$/) || [])[1] || '');
+      const v = file ? await commonsInfo('File:' + file, H).catch(() => null) : null;
+      const link = j.content_urls?.mobile?.page || '';
+      if (v) { if (!JUNK.test(v.text) && !OLDPIC.test(v.text)) return ok({ url: v.url, credit: 'Wikipedia', link }, 'wikipedia'); }
+      else if (!OLDPIC.test(file + ' ' + (j.description || ''))) return ok({ url: src, credit: 'Wikipedia', link }, 'wikipedia');
+    }
   } catch {}
   // 3. the image on the place's Wikidata item
   if (/^Q\d+$/.test(wd)) try {
     const r = await timed(`https://www.wikidata.org/wiki/Special:EntityData/${wd}.json`, H, 6000);
     const f = (await r.json()).entities?.[wd]?.claims?.P18?.[0]?.mainsnak?.datavalue?.value;
-    if (f) { const v = await commonsInfo('File:' + f, H); if (v && !JUNK.test(v.text)) return ok(v, 'wikidata'); }
+    if (f) { const v = await commonsInfo('File:' + f, H); if (v && !JUNK.test(v.text) && !OLDPIC.test(v.text)) return ok(v, 'wikidata'); }
   } catch {}
   // 4. a photo taken nearby, only if it clearly names this place and passes the checks
   try {
     const g = await timed(`https://commons.wikimedia.org/w/api.php?action=query&format=json&list=geosearch&gsnamespace=6&gsradius=250&gslimit=40&gscoord=${lat}|${lon}`, H, 6000);
     const list = ((await g.json()).query?.geosearch || []).filter(x => !JUNK.test(x.title) && !OFFTOPIC.test(x.title) && namesPlace(x.title.replace(/^File:/, '').replace(/\.\w+$/, ''), name));
     for (const x of list.slice(0, 3)) {
-      const v = await commonsInfo(x.title, H); if (!v || JUNK.test(v.text) || OFFTOPIC.test(v.text)) continue;
+      const v = await commonsInfo(x.title, H); if (!v || JUNK.test(v.text) || OFFTOPIC.test(v.text) || OLDPIC.test(v.text)) continue;
       const seen = await looksRight(env, v.url, name, kind); if (seen === false) continue;
       return ok(v, 'commons');
     }
