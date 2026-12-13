@@ -2366,7 +2366,7 @@ function sunBox() {
 function placeSunEdge() {
   cancelAnimationFrame(sunRaf);
   sunRaf = requestAnimationFrame(() => {
-    const el = $('#sunEdge'), b = document.body.classList, show = SUNV && SUN_STATES.some(c => b.contains(c)) && !b.contains('typing') && !b.contains('pmap');
+    const el = $('#sunEdge'), b = document.body.classList, show = SUNV && ['home', 'results', 'sun'].some(c => b.contains(c))   // the plan sheets cover the map, so no tablet there && !b.contains('typing') && !b.contains('pmap');
     el.classList.toggle('on', !!show); if (!show) { SE.cur = null; return; }
     const B = sunBox();
     if (B.y1 - B.y0 < B.h) { el.classList.remove('on'); SE.cur = null; return; }   // no room above the sheet
