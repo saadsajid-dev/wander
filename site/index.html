@@ -1148,7 +1148,7 @@ body.home .hhead2 #hTitle,body.home .hhead2 #hSub{animation:rise .6s var(--sprin
 .slab{background:linear-gradient(180deg,rgba(58,60,70,.58),rgba(20,21,26,.74));-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.24),inset 0 0 0 .5px rgba(255,255,255,.14),inset 0 -1px 0 rgba(0,0,0,.4),0 20px 44px rgba(0,0,0,.48),0 2px 6px rgba(0,0,0,.3)}
 #hQuestBox{position:absolute;left:12px;right:12px;bottom:calc(var(--dockH) + 6px);max-width:520px;margin:0 auto;display:flex;flex-direction:column;align-items:center;gap:10px}
-#hQuestBox>*{pointer-events:auto}
+body:not(.home) #hQuestBox *{pointer-events:none!important}
 .hpick{position:relative;width:100%;padding:12px;border-radius:30px;text-align:left;color:var(--ink)}
 .hp-top{display:flex;align-items:center;gap:13px;padding:2px 4px 12px 2px}
 .hpick .ph{flex:none;width:62px;height:62px;border-radius:17px;background:linear-gradient(160deg,var(--c),#24181d 80%) center/cover;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 8px 18px rgba(0,0,0,.4)}
@@ -1271,6 +1271,70 @@ body.home .hpin.done,body.sun .hpin.done{width:7px!important;height:7px!importan
 /* postcards: a smaller, softer sun */
 .pcard .psun{width:24px;height:24px;margin:-12px 0 0 -12px;background:radial-gradient(circle,#fffaf0 0 34%,#ffe7b8 56%,rgba(255,200,130,0) 74%);box-shadow:0 0 28px 10px rgba(255,210,150,.18)}
 .pcard .psun.low{box-shadow:0 0 36px 14px rgba(255,130,80,.3)}
+
+/* =====================================================================
+   ONE DESIGN, every screen
+   materials: glass slab (lit top edge, soft lift) · rows: thin glass set into a slab
+   type: 40 / 32 / 22 / 17 · one primary capsule per screen · everything under the live sky
+   ===================================================================== */
+:root{--hi:inset 0 1px 0 rgba(255,255,255,.22),inset 0 0 0 .5px rgba(255,255,255,.12);--lift:0 18px 40px rgba(0,0,0,.42),0 2px 6px rgba(0,0,0,.28);
+  --slabbg:radial-gradient(130% 70% at 50% -10%,rgba(255,255,255,.08),rgba(255,255,255,0) 55%),linear-gradient(180deg,rgba(56,58,68,.62),rgba(19,20,25,.8));
+  --row:rgba(255,255,255,.065);--rowhi:inset 0 1px 0 rgba(255,255,255,.11),inset 0 0 0 .5px rgba(255,255,255,.07)}
+/* every floating surface is the same glass */
+.glass:not(.page):not(.full):not(.hdock):not(#search){background:var(--slabbg)!important;-webkit-backdrop-filter:blur(24px) saturate(170%)!important;backdrop-filter:blur(24px) saturate(170%)!important;border:0!important;box-shadow:var(--hi),inset 0 -1px 0 rgba(0,0,0,.4),var(--lift)!important}
+.sheet:not(.full){border-radius:30px!important}
+.sheet .grab{width:38px;height:5px;border-radius:3px;background:rgba(255,255,255,.28)}
+.pop{border-radius:30px!important}
+.menu{border-radius:22px!important;background:var(--slabbg)!important;-webkit-backdrop-filter:blur(24px) saturate(170%)!important;backdrop-filter:blur(24px) saturate(170%)!important;border:0!important;box-shadow:var(--hi),var(--lift)!important}
+#toast{border-radius:999px!important;background:var(--slabbg)!important;-webkit-backdrop-filter:blur(24px)!important;backdrop-filter:blur(24px)!important;border:0!important;box-shadow:var(--hi),var(--lift)!important}
+/* full screens: base colour under the live sky; their header sits on the sky */
+.page{background:#090a0c!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;border:0!important;box-shadow:none!important}
+.page .shead.stuck{background:color-mix(in srgb,var(--sky-top,#101426) 70%,rgba(9,10,12,.7))!important;-webkit-backdrop-filter:blur(20px)!important;backdrop-filter:blur(20px)!important}
+/* rows and tiles inside: thin glass, 20px corners */
+.yt,.opt,.stat,.tile,.tile2,.gcard,.card,.trips li,.subs li,.rows .prow,.stamps .detail,#sunList li,.rateopts button,.dietgrid button,.mood .mchip,.field,.timein,#savedItems .row,.hquest{
+  background:var(--row)!important;border:0!important;box-shadow:var(--rowhi)!important;border-radius:20px!important}
+#sunList li.on,.opt[aria-pressed=true],.dietgrid button[aria-pressed=true],.rateopts button[aria-pressed=true],.mood .mchip[aria-pressed=true]{background:rgba(255,255,255,.14)!important;box-shadow:inset 0 0 0 1.5px var(--acc),var(--rowhi)!important}
+.yt{min-height:76px}
+/* buttons: one primary capsule; quiet glass for the rest */
+.cta{border-radius:18px!important;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 10px 24px -8px rgba(255,106,61,.6)!important}
+.cta:active{transform:scale(.97)}
+.ygo,#sunFind,#sunGo,#startNav,#tbGo,#gSave,.hgo,#rateDone{min-height:54px;font-size:17px!important}
+.ghost,.vbtn,.mini:not(.go),.badge,#sunWider{background:rgba(255,255,255,.09)!important;border:0!important;box-shadow:var(--rowhi)!important}
+.badge{border-radius:999px!important}
+.seg{background:rgba(255,255,255,.07)!important;box-shadow:var(--rowhi);border-radius:14px!important}
+.chip{background:rgba(255,255,255,.08)!important;box-shadow:var(--rowhi)}
+.chip[aria-pressed=true]{background:rgba(255,106,61,.2)!important;box-shadow:inset 0 0 0 1.5px var(--acc)!important;color:#fff!important}
+/* titles in sheets: 22, in cards: 17 */
+.sheet .shead h2,.sheet h3,.pop h2,#rateName{font-size:22px!important;font-family:var(--disp);letter-spacing:-.02em}
+/* the sunset / sunrise sheet opens under the sky it's about */
+#sunSheet::before{height:170px!important;opacity:1!important;background:linear-gradient(var(--sky-mid,#2a2440),color-mix(in srgb,var(--sky-hor,#ff7a45) 45%,transparent) 55%,transparent)!important}
+/* the trip on the map: the place pill is glass, the trip bar is a slab */
+#top .tpill,.rf-head,#tripBar{border-radius:22px!important}
+/* rating: same glass, no separate colour scheme */
+#rate{background:var(--slabbg)!important;box-shadow:var(--hi),var(--lift)!important}
+#rate::before{background:radial-gradient(closest-side,color-mix(in srgb,var(--sky-hor,#34d399) 30%,transparent),transparent)!important}
+/* the tick-off postcard and the full-size postcard */
+#stamp .stampin.pcard{width:200px;height:250px;border:0;border-radius:26px;padding:0;display:block;color:#fff;transform:rotate(-4deg);-webkit-backdrop-filter:none;backdrop-filter:none;background:linear-gradient(var(--t) 0%,var(--m) 52%,var(--h) 74%,#0d0b10 74.4%,#16121a 100%)}
+#stamp.go .stampin.pcard{animation:cardDrop .6s cubic-bezier(.2,1.3,.4,1) forwards}
+@keyframes cardDrop{0%{transform:translateY(-40px) rotate(-14deg) scale(1.25);opacity:0}60%{transform:translateY(4px) rotate(-3deg) scale(.98);opacity:1}100%{transform:rotate(-4deg) scale(1)}}
+.bp-wrap{aspect-ratio:4/5!important;width:min(66vw,270px)!important}
+.bp-halo,.bp-wave{display:none!important}
+.bp-stamp.pcard{position:absolute;inset:0;border:0;border-radius:30px;display:block;padding:0;transform:rotate(var(--rot,0deg))}
+.bp-stamp.pcard .ptx{left:16px;right:16px;bottom:16px}
+.bp-stamp.pcard b{font-size:20px;-webkit-line-clamp:3}
+.bp-stamp.pcard small{font-size:13px}
+.bp-stamp.pcard .pk{width:34px;height:34px;left:14px;top:14px}
+.bp-stamp.pcard .psun{width:34px;height:34px;margin:-17px 0 0 -17px}
+
+.bp-stamp.pcard>.ptx,.bp-stamp.pcard>.pk,.bp-stamp.pcard>.xn,.bp-stamp.pcard>.psun,.bp-stamp.pcard>.pmoon{position:absolute!important}
+.bp-stamp.pcard>.ph{position:absolute;inset:0;border-radius:inherit}
+.bp-stamp.pcard b,#stamp .pcard b{text-transform:none!important;letter-spacing:-.01em!important;text-align:left;color:#fff;text-shadow:none;padding:0}
+.bp-stamp.pcard small,#stamp .pcard small{text-transform:none!important;letter-spacing:0!important;color:rgba(255,255,255,.75)!important;font-weight:500!important}
+#stamp .pcard b{font-size:18px!important}
+#stamp .pcard .ptx{left:14px;right:14px;bottom:14px;text-align:left}
+#stamp .pcard i{width:auto;height:auto}
+#stamp .pcard .psun{width:30px;height:30px;margin:-15px 0 0 -15px}
+.page .shead.stuck{background:linear-gradient(rgba(9,10,12,.82),rgba(9,10,12,.6))!important;box-shadow:0 1px 0 rgba(255,255,255,.06)}
 </style>
 </head>
 <body class="home">
@@ -1459,7 +1523,7 @@ body.home .hpin.done,body.sun .hpin.done{width:7px!important;height:7px!importan
 </section>
 <div id="bpop" role="dialog" aria-modal="true" aria-label="Your badge"><div class="bp-wrap"><div class="bp-orb"></div><div class="bp-halo"></div><div class="bp-halo b"></div><div class="bp-wave"></div><div class="bp-stamp" id="bpStamp"></div></div><p class="bp-meta" id="bpMeta"></p><div class="bp-acts"><button class="mini go" id="bpAgain">Go again</button><button class="mini" id="bpClose">Close</button></div></div>
 <div id="moment" role="dialog" aria-live="polite"><i class="msun"></i><i class="mhor"></i><div class="mtx"><p class="mkick"></p><p class="ml"></p><small>Tap to carry on</small></div></div>
-<div id="stamp" aria-hidden="true"><div class="stampin"><i id="stampIc"></i><b id="stampName"></b><small id="stampDate"></small></div></div>
+<div id="stamp" aria-hidden="true"><div class="stampin pcard" id="stampCard"></div></div>
 <section id="intro" aria-label="Welcome to Wander">
  <div class="introIn">
   <div class="brand big">wander<i></i></div>
@@ -1971,7 +2035,7 @@ function onPlace(place, label) {
   requestAnimationFrame(() => fitCircle(1800));
   if (S.preset) { const p = S.preset; S.preset = null; return go(p === 'shuffle'); }
 }
-$('#changePlace').onclick = () => { setState('home'); $('#q').focus(); };
+$('#changePlace').onclick = e => { e.stopPropagation(); setState('home'); $('#q').focus(); };
 
 /* ---------------- saved places (Home, Work, your own) and recent searches ---------------- */
 const SP_IC = {
@@ -2471,7 +2535,7 @@ $('#hQuestBox').onclick = e => { if (e.target.closest('[data-k=pickplace]')) { e
 $('#hTiles').onclick = e => {
   const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k;
   if (k === 'home') return toHome();
-  if (k === 'search') { if (!document.body.classList.contains('home')) toHome(); return setTimeout(() => $('#q').focus(), 60); }
+  if (k === 'search') { e.stopPropagation(); if (!document.body.classList.contains('home')) toHome(); $('#q').focus(); return; }   // focus inside the tap, or iPhone won't open the keyboard
   if (k === 'locate') { startCompass(); return locateQuiet(); }
   if (k === 'memory') { try { localStorage.setItem('wander-mem-hide', new Date().toDateString()); } catch {} openExplored(); return setTimeout(() => showBadge(b.dataset.pk), 500); }
   if (k === 'reel') { try { localStorage.setItem('wander-mem-hide', new Date().toDateString()); } catch {} return $('#reelBtn').click(); }
@@ -2651,8 +2715,8 @@ function showBadge(key) {
   const list = doneList(), k = list.findIndex(d => d.k === key), d = list[k]; if (!d) return;
   const RT = RATE_IC, pop = $('#bpop'), st = $('#bpStamp');
   pop.style.setProperty('--c', CATC[d.cat] || '#34d399'); st.style.setProperty('--rot', STAMP_ROT(k) + 'deg');
-  st.className = 'bp-stamp';
-  st.innerHTML = `<div class="ph"></div><span class="shine"></span>${(d.n || 1) > 1 ? `<span class="xn">${d.n}×</span>` : ''}${kic(d.cat, 34)}<b>${esc(d.name)}</b><small>${d.at ? esc(new Date(d.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })) : ''}</small>${d.r ? `<span class="rt">${RT[d.r]}</span>` : ''}`;
+  st.className = 'bp-stamp pcard'; st.setAttribute('style', pcStyle(d) + `;--rot:${(STAMP_ROT(k) / 3).toFixed(1)}deg`);
+  st.innerHTML = pcInner(d) + `<span class="shine"></span>`;
   $('#bpMeta').innerHTML = `${d.kind ? esc(d.kind) + ' · ' : ''}Been here <b>${d.n || 1}×</b>${d.sub ? ' · ' + esc(d.sub) : ''}`;
   if (!history.state?.b) try { history.pushState({ w: 1, b: 1 }, '', location.href); } catch {}
   pop.dataset.k = key; pop.classList.remove('on'); void pop.offsetWidth; pop.classList.add('on'); setTimeout(() => sweep(pop.querySelector('#bpStamp b'), 'stardust'), 420);
@@ -2688,7 +2752,7 @@ function homeCam() {
   clearPad(); return { center: c, zoom: 12.4, pitch: 35, bearing: 0, padding: homePad() };
 }
 
-$('#tnChange').onclick = () => { S.preset = null; $('#q').focus(); toast('Search a place, or tap the arrow for your location'); };
+$('#tnChange').onclick = e => { e.stopPropagation(); S.preset = null; $('#q').focus(); };
 
 
 /* gems near you: community spots, mostly pinned from TikTok and Instagram clips */
@@ -2918,11 +2982,11 @@ function taste() {
 }
 let rating = null;
 function stampAnim(s, then) {
-  const el = $('#stamp'); el.style.setProperty('--c', CATC[s.cat] || 'var(--ok)');
-  $('#stampIc').innerHTML = kic(s.cat, 34); $('#stampName').textContent = s.name;
-  $('#stampDate').textContent = new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+  const el = $('#stamp'), card = $('#stampCard'), d = { name: s.name, lat: s.lat, lon: s.lon, cat: s.cat, at: Date.now(), n: timesBeen(s) };
+  card.setAttribute('style', pcStyle(d)); card.innerHTML = pcInner(d);
+  photoFor(s).then(v => { if (v && card.isConnected) { card.querySelector('.ph').style.backgroundImage = `url("${v.url.replace(/"/g, '%22')}")`; card.classList.add('has-ph'); } }).catch(() => {});
   el.classList.remove('go'); void el.offsetWidth; el.classList.add('go');
-  haptic(); sweep($('#stampName'), 'stardust');
+  haptic(); sweep(card.querySelector('b'), 'stardust');
   collect($('#stamp .stampin'), () => $('#hTiles [data-k="been"] .ic'), { from: S.fxFrom || null, delay: 60,
     onLand: () => { drawDock(); markDock(); const ic = $('#hTiles [data-k="been"] .ic'); ic?.classList.add('fx-land'); },
     onDone: () => then?.() }); S.fxFrom = null;
@@ -3021,6 +3085,13 @@ function bumpStats() {
   const now = {}; $$('#exStats .stat').forEach((el, i) => { const b = el.querySelector('b'), v = +b.textContent || 0; now[i] = v; if (seen[i] != null && v > seen[i]) setTimeout(() => sweep(b, 'stardust'), 420 + i * 140); });
   try { localStorage.setItem('wander-seen-n', JSON.stringify(now)); } catch {}
 }
+// one postcard design everywhere: the passport, the moment you tick a place off, and the full-size view
+function pcStyle(d, t = d.at || Date.now()) { const { c } = skyNow(d, new Date(t)); return `--t:${c[0]};--m:${c[1]};--h:${c[2]};--c:${CATC[d.cat] || '#34d399'}`; }
+function pcInner(d, phAttr = '', t = d.at || Date.now()) {
+  const { p } = skyNow(d, new Date(t)), when = new Date(t);
+  const sun = p.alt > -4 ? `<i class="psun${p.alt < 8 ? ' low' : ''}" style="--sy:${(78 - Math.max(-4, Math.min(40, p.alt)) * 1.4).toFixed(0)}%"></i>` : `<i class="pmoon"></i>`;
+  return `${sun}<div class="ph" ${phAttr}></div><span class="pk">${kic(d.cat, 15)}</span>${(d.n || 1) > 1 ? `<span class="xn">${d.n}×</span>` : ''}<div class="ptx"><b>${esc(d.name)}</b><small>${esc(when.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }))} · ${esc(fmtT(t))}</small></div>`;
+}
 function drawExplored() {
   const list = doneList(), x = tally(list), st = streak(list);
   if (document.body.classList.contains('home')) drawTonight();
@@ -3031,11 +3102,7 @@ function drawExplored() {
   $('#reelBtn').classList.toggle('hidden', !videoSupported() || list.filter(d => d.at > Date.now() - 31 * 864e5).length < 2);
   const sel = S.exSel, RT = RATE_IC;
   // each place is a postcard, tinted by the sky it was ticked off under, with the sun (or moon) where it was
-  const cards = list.map((d, k) => {
-    const t = d.at || Date.now(), { p, c } = skyNow(d, new Date(t)), when = new Date(t);
-    const sun = p.alt > -4 ? `<i class="psun${p.alt < 8 ? ' low' : ''}" style="--sy:${(78 - Math.max(-4, Math.min(40, p.alt)) * 1.4).toFixed(0)}%"></i>` : `<i class="pmoon"></i>`;
-    return `<li class="pcard${sel === k ? ' on' : ''}" data-k="${k}" style="--t:${c[0]};--m:${c[1]};--h:${c[2]};--c:${CATC[d.cat] || '#34d399'};--rot:${(STAMP_ROT(k) / 3).toFixed(1)}deg" role="button" tabindex="0" aria-label="${esc(d.name)}, ${d.n || 1} time${(d.n || 1) > 1 ? 's' : ''}">${sun}<div class="ph" data-ph="${k}" data-from="done"></div><span class="pk">${kic(d.cat, 15)}</span>${(d.n || 1) > 1 ? `<span class="xn">${d.n}×</span>` : ''}<div class="ptx"><b>${esc(d.name)}</b><small>${esc(when.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }))} · ${esc(fmtT(t))}</small></div>${d.r ? `<span class="rt">${RT[d.r]}</span>` : ''}</li>`;
-  });
+  const cards = list.map((d, k) => `<li class="pcard${sel === k ? ' on' : ''}" data-k="${k}" style="${pcStyle(d)};--rot:${(STAMP_ROT(k) / 3).toFixed(1)}deg" role="button" tabindex="0" aria-label="${esc(d.name)}, ${d.n || 1} time${(d.n || 1) > 1 ? 's' : ''}">${pcInner(d, `data-ph="${k}" data-from="done"`)}${d.r ? `<span class="rt">${RT[d.r]}</span>` : ''}</li>`);
   // every visit as a thin band of its sky, oldest to newest: a year of evenings at a glance
   const visits = list.flatMap(d => (d.visits || [d.at]).filter(Boolean).map(t => ({ t, d }))).sort((a, b) => a.t - b.t).slice(-160);
   $('#skyWrap').classList.toggle('hidden', visits.length < 2);
