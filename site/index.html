@@ -1335,6 +1335,47 @@ body.home .hpin.done,body.sun .hpin.done{width:7px!important;height:7px!importan
 #stamp .pcard i{width:auto;height:auto}
 #stamp .pcard .psun{width:30px;height:30px;margin:-15px 0 0 -15px}
 .page .shead.stuck{background:linear-gradient(rgba(9,10,12,.82),rgba(9,10,12,.6))!important;box-shadow:0 1px 0 rgba(255,255,255,.06)}
+
+/* ===== postcards: a drawn landscape, and a back you can turn over to ===== */
+.pcard{background:linear-gradient(var(--t) 0%,var(--m) 52%,var(--h) 80%,var(--h) 100%)!important}
+.pcard .pland{position:absolute;left:0;right:0;bottom:0;width:100%;height:56%;display:block}
+.pcard .pland .b,.pcard .pland .b *{fill:color-mix(in srgb,var(--h) 32%,#0d0b13)}
+.pcard .pland .f,.pcard .pland .f *{fill:#0c0a11}
+.pcard .pland .w{fill:#ffcf7a;opacity:var(--win,.16)}
+.pcard .pland .sea{fill:color-mix(in srgb,var(--m) 45%,#050a14)}
+.pcard .pland .ref{fill:color-mix(in srgb,var(--h) 85%,#fff);opacity:.55}
+.pcard .pland .stars{opacity:0}
+.pcard .pland.night .stars{opacity:1}
+.pcard .pland .st{fill:#fff}
+.pcard::after{background:linear-gradient(transparent 58%,rgba(6,5,8,.78))!important}
+.pcard .pmoon{right:20%;top:14%;width:20px;height:20px;box-shadow:inset -6px -2px 0 0 #f2ecdf;filter:drop-shadow(0 0 10px rgba(240,232,210,.5))}
+.pcard.has-ph .ph{opacity:.38}
+/* the passport card turns over */
+.stamps.cards .pcx{position:relative;aspect-ratio:4/5;perspective:1100px;transform:rotate(var(--rot));list-style:none;cursor:pointer;animation:rise .5s var(--spring) both;-webkit-tap-highlight-color:transparent}
+.pcx .pin{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .62s cubic-bezier(.3,1.25,.4,1)}
+.pcx.flip .pin{transform:rotateY(180deg)}
+.pcx .pf,.pcx .pb{position:absolute;inset:0;-webkit-backface-visibility:hidden;backface-visibility:hidden;border-radius:22px}
+.pcx .pf.pcard{aspect-ratio:auto;transform:none;animation:none}
+.pcx:active .pin{scale:.97}
+.pcx .pb{transform:rotateY(180deg);display:flex;flex-direction:column;padding:12px;overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02)),repeating-linear-gradient(180deg,transparent 0 21px,rgba(255,255,255,.05) 21px 22px),#16151b;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 .5px rgba(255,255,255,.12),0 16px 30px rgba(0,0,0,.45)}
+.pcx .pbh{position:relative;padding-right:40px}
+.pcx .pbs{position:absolute;right:0;top:0;width:34px;height:40px;display:grid;place-items:center;color:var(--c,#34d399);border:1.5px dashed color-mix(in srgb,var(--c,#34d399) 60%,transparent);border-radius:6px;background:color-mix(in srgb,var(--c,#34d399) 10%,transparent)}
+.pcx .pbh b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-family:var(--disp);font-size:15px;font-weight:700;line-height:1.2;color:#fff}
+.pcx .pbh small{display:block;margin-top:2px;font-size:11.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcx .pbm{margin:8px 0 0;font-size:12px;color:rgba(255,255,255,.75)}
+.pcx .pbm .rti{vertical-align:-3px}
+.pcx .pba{margin-top:auto;display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pcx .pbb.go{grid-column:1/-1}
+.pcx .pbf{display:block;margin:6px auto 0;font-size:12px;font-weight:600;color:#ff9a9a;padding:4px 8px}
+.pcx .pbm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcx .pbb{height:34px;white-space:nowrap;border-radius:12px;display:flex;align-items:center;justify-content:center;gap:5px;font-size:12.5px;font-weight:600;color:#fff;background:rgba(255,255,255,.09);box-shadow:inset 0 1px 0 rgba(255,255,255,.14)}
+.pcx .pbb svg{width:14px;height:14px}
+.pcx .pbb.go{background:linear-gradient(90deg,#ffb347,#ff6a3d);color:#fff}
+.pcx .pbb:active{transform:scale(.95)}
+.pcx .pbb[data-x=forget]{color:#ff9a9a}
+@media(prefers-reduced-motion:reduce){.pcx .pin{transition:none}}
 </style>
 </head>
 <body class="home">
@@ -3054,10 +3095,17 @@ $('#ratePhotoX').onclick = async () => { if (!rating) return; await delMyPhoto(r
 $('#rateDone').onclick = () => { closeRating(); };
 function toggleDone(i) {
   const s = S.spots[i];
-  if (S.doneHere.has(placeKey(s))) { undoDone(s); drawDock(); markDock(); const to = S.fxUndo; S.fxUndo = null; if (to) release($('#hTiles [data-k="been"] .ic'), to); toast('Unmarked'); return render(); }
+  if (S.doneHere.has(placeKey(s))) {
+    undoDone(s); if (S.trip) { S.trip.done = S.trip.done.filter(x => x !== s.id); saveTrip(); }
+    drawDock(); markDock(); const to = S.fxUndo; S.fxUndo = null; if (to) release($('#hTiles [data-k="been"] .ic'), to); toast('Unmarked'); return render();
+  }
+  // during a trip, ticking a card is the same as Done in the trip bar: the trip moves on to the next stop
+  if (S.trip && !S.trip.done.includes(s.id)) S.trip.done.push(s.id);
   const r = addDone(s);
   if (r.milestone) setTimeout(() => toast(`Milestone: ${r.milestone}!`), 2200);
+  if (S.trip) saveTrip();
   render(); askRating(s);
+  if (S.trip) { const j = tripIdx(); if (j >= 0) select(j, true, true); else saveTripMemory(); }
 }
 const STAMP_ROT = k => ((k * 37) % 13) - 6;
 function weekKey(t) { const d = new Date(t); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d.getTime(); }
@@ -3086,11 +3134,52 @@ function bumpStats() {
   try { localStorage.setItem('wander-seen-n', JSON.stringify(now)); } catch {}
 }
 // one postcard design everywhere: the passport, the moment you tick a place off, and the full-size view
-function pcStyle(d, t = d.at || Date.now()) { const { c } = skyNow(d, new Date(t)); return `--t:${c[0]};--m:${c[1]};--h:${c[2]};--c:${CATC[d.cat] || '#34d399'}`; }
+// night skies are drawn a little richer than the real thing, so a night visit reads as night, not as black
+const pcSky = alt => alt < -8 ? ['#0a0f2e', '#18245a', '#33407e'] : skyAt(alt);
+function pcStyle(d, t = d.at || Date.now()) { const { p } = skyNow(d, new Date(t)), c = pcSky(p.alt); return `--t:${c[0]};--m:${c[1]};--h:${c[2]};--c:${CATC[d.cat] || '#34d399'};--win:${p.alt < -4 ? .95 : .16}`; }
+const hashN = (str, n) => { let h = 2166136261; for (const ch of String(str)) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return () => ((h = Math.imul(h ^ (h >>> 13), 1274126177)) >>> 0) % n; };
+// a little landscape for the kind of place: ridges, trees, the sea, a street, a skyline; lit windows after dark
+function pcArt(d) {
+  const r = hashN(d.k || d.name, 1000), v = () => r() / 1000, cat = d.cat || 'scenic';
+  const B = 'class="b"', F = 'class="f"', W = 'class="w"';
+  let back = '', front = '', extra = '';
+  if (cat === 'beaches') {
+    back = `<rect x="0" y="28" width="100" height="22" class="sea"/>` + [0, 1, 2, 3].map(i => `<rect x="${38 - i * 3 + v() * 4}" y="${31 + i * 3.4}" width="${24 + i * 6 - v() * 6}" height=".8" class="ref"/>`).join('');
+    front = `<path ${F} d="M0 43 Q30 ${36 + v() * 3} 60 41 T100 ${40 + v() * 3} V50H0Z"/>`;
+  } else if (cat === 'food') {
+    let x = 0, bk = '', fr = '', win = '';
+    while (x < 100) { const w = 7 + v() * 9, h = 10 + v() * 12; bk += `<rect x="${x}" y="${44 - h - 6}" width="${w}" height="${h + 6}"/>`; x += w + .6; }
+    x = -2; while (x < 100) { const w = 10 + v() * 12, h = 8 + v() * 7; fr += `<rect x="${x}" y="${50 - h}" width="${w}" height="${h}"/><path d="M${x} ${50 - h} l${w / 2} -2.6 l${w / 2} 2.6z"/>`; for (let k = 0; k < 2; k++) win += `<rect ${W} x="${x + 2 + k * (w / 2 - 1)}" y="${50 - h + 2.6}" width="${w / 2 - 3}" height="2.4"/>`; x += w + 1; }
+    back = `<g ${B}>${bk}</g>`; front = `<g ${F}>${fr}</g>${win}`;
+  } else if (cat === 'culture') {
+    let x = 0, bk = '', win = '';
+    while (x < 100) { const w = 5 + v() * 8, h = 12 + v() * 20; bk += `<rect x="${x}" y="${50 - h}" width="${w}" height="${h}"/>`; for (let y = 50 - h + 3; y < 46; y += 4) if (v() > .45) win += `<rect ${W} x="${x + 1.4}" y="${y}" width="1.3" height="1.6"/>`; x += w + 1; }
+    back = `<g ${B}>${bk}</g>${win}`;
+    front = `<path ${F} d="M0 50V40h22v-4h6v-6a8 8 0 0116 0v6h6v4h12v-8h3l2-8 2 8h3v8h28v10z"/>`;
+  } else if (cat === 'nature') {
+    back = `<path ${B} d="M0 32 Q22 ${20 + v() * 6} 44 30 T88 ${26 + v() * 4} T100 30 V50H0Z"/>`;
+    let trees = ''; for (let k = 0; k < 9; k++) { const x = k * 12 + v() * 6, y = 41 + v() * 4, s = 2.4 + v() * 2.6; trees += `<path d="M${x} ${y - s * 3.2}L${x + s} ${y}H${x - s}Z"/>`; }
+    front = `<g ${F}><path d="M0 41 Q30 35 60 41 T100 39 V50H0Z"/>${trees}</g>`;
+  } else {
+    const p1 = [0, 30, 12 + v() * 4, 20 + v() * 6, 24, 27, 38, 12 + v() * 6, 52, 25, 64, 17 + v() * 5, 80, 28, 92, 21, 100, 27];
+    back = `<path ${B} d="M${p1.slice(0, 2).join(' ')} ${[...Array(8)].map((_, i) => `L${p1[2 + i * 2]} ${p1[3 + i * 2]}`).join(' ')} V50H0Z"/>`;
+    front = `<path ${F} d="M0 39 L16 ${29 + v() * 3} L30 35 L46 ${25 + v() * 4} L60 37 L76 ${30 + v() * 3} L90 38 L100 33 V50H0Z"/>`;
+  }
+  // stars for a night visit, the same stars every time you look at this card
+  const sr = hashN((d.k || d.name) + 's', 1000); for (let k = 0; k < 16; k++) extra += `<circle class="st" cx="${sr() / 10}" cy="${sr() / 40}" r="${sr() > 900 ? .55 : .3}"/>`;
+  return `<svg class="pland" viewBox="0 0 100 50" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><g class="stars">${extra}</g>${back}${front}</svg>`;
+}
 function pcInner(d, phAttr = '', t = d.at || Date.now()) {
-  const { p } = skyNow(d, new Date(t)), when = new Date(t);
-  const sun = p.alt > -4 ? `<i class="psun${p.alt < 8 ? ' low' : ''}" style="--sy:${(78 - Math.max(-4, Math.min(40, p.alt)) * 1.4).toFixed(0)}%"></i>` : `<i class="pmoon"></i>`;
-  return `${sun}<div class="ph" ${phAttr}></div><span class="pk">${kic(d.cat, 15)}</span>${(d.n || 1) > 1 ? `<span class="xn">${d.n}×</span>` : ''}<div class="ptx"><b>${esc(d.name)}</b><small>${esc(when.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }))} · ${esc(fmtT(t))}</small></div>`;
+  const { p } = skyNow(d, new Date(t)), when = new Date(t), night = p.alt < -4;
+  const sun = p.alt > -4 ? `<i class="psun${p.alt < 8 ? ' low' : ''}" style="--sy:${(74 - Math.max(-4, Math.min(40, p.alt)) * 1.4).toFixed(0)}%"></i>` : `<i class="pmoon"></i>`;
+  return `${sun}${pcArt(d).replace('class="pland"', `class="pland${night ? ' night' : ''}"`)}<div class="ph" ${phAttr}></div><span class="pk">${kic(d.cat, 15)}</span>${(d.n || 1) > 1 ? `<span class="xn">${d.n}×</span>` : ''}<div class="ptx"><b>${esc(d.name)}</b><small>${esc(when.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }))} · ${esc(fmtT(t))}</small></div>`;
+}
+// the back of a postcard: what you did there, and what you can do with it
+function pcBack(d, k) {
+  const RT = RATE_IC, when = d.at ? new Date(d.at).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }) : '';
+  return `<div class="pb" aria-hidden="true"><div class="pbh"><span class="pbs">${kic(d.cat, 18)}</span><b>${esc(d.name)}</b><small>${esc([d.kind, d.sub].filter(Boolean).join(' · '))}</small></div>
+  <p class="pbm">Been here <b>${d.n || 1}×</b>${when ? ` · last ${esc(when)}` : ''}${d.r ? ` ${RT[d.r]}` : ''}</p>
+  <div class="pba"><button class="pbb go" data-x="again"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">${HI.go}</svg>Go again</button><button class="pbb" data-x="map">${IC.pin}Map</button><button class="pbb" data-x="photo" data-pk="${esc(d.k)}">${IC.cam}Photo</button></div><button class="pbf" data-x="forget">Forget this place</button></div>`;
 }
 function drawExplored() {
   const list = doneList(), x = tally(list), st = streak(list);
@@ -3102,14 +3191,12 @@ function drawExplored() {
   $('#reelBtn').classList.toggle('hidden', !videoSupported() || list.filter(d => d.at > Date.now() - 31 * 864e5).length < 2);
   const sel = S.exSel, RT = RATE_IC;
   // each place is a postcard, tinted by the sky it was ticked off under, with the sun (or moon) where it was
-  const cards = list.map((d, k) => `<li class="pcard${sel === k ? ' on' : ''}" data-k="${k}" style="${pcStyle(d)};--rot:${(STAMP_ROT(k) / 3).toFixed(1)}deg" role="button" tabindex="0" aria-label="${esc(d.name)}, ${d.n || 1} time${(d.n || 1) > 1 ? 's' : ''}">${pcInner(d, `data-ph="${k}" data-from="done"`)}${d.r ? `<span class="rt">${RT[d.r]}</span>` : ''}</li>`);
+  const cards = list.map((d, k) => `<li class="pcx${sel === k ? ' flip' : ''}" data-k="${k}" style="--rot:${(STAMP_ROT(k) / 3).toFixed(1)}deg" role="button" tabindex="0" aria-label="${esc(d.name)}, ${d.n || 1} time${(d.n || 1) > 1 ? 's' : ''}. Tap to turn over"><div class="pin"><div class="pcard pf" style="${pcStyle(d)}">${pcInner(d, `data-ph="${k}" data-from="done"`)}${d.r ? `<span class="rt">${RT[d.r]}</span>` : ''}</div>${pcBack(d, k)}</div></li>`);
   // every visit as a thin band of its sky, oldest to newest: a year of evenings at a glance
   const visits = list.flatMap(d => (d.visits || [d.at]).filter(Boolean).map(t => ({ t, d }))).sort((a, b) => a.t - b.t).slice(-160);
   $('#skyWrap').classList.toggle('hidden', visits.length < 2);
   $('#exSkies').innerHTML = visits.map(({ t, d }) => { const { c } = skyNow(d, new Date(t)); return `<i style="--t:${c[0]};--h:${c[2]}" title="${esc(d.name)}"></i>`; }).join('');
   const mb = $('#exMem'); mb.innerHTML = ''; memoryCard(mb);
-  if (list[sel]) { const d = list[sel]; cards.splice(Math.min(list.length, sel - (sel % 2) + 2), 0, `<li class="detail" data-k="${sel}"><h4>${esc(d.name)}</h4><p class="meta">Been here ${d.n || 1}×${d.at ? ` · last on ${esc(new Date(d.at).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }))}` : ''}</p><div class="acts"><button class="mini go" data-x="again">Go again</button><button class="mini" data-x="map">${IC.pin}Map</button><button class="mini" data-x="photo" data-pk="${esc(d.k)}">${IC.cam}Add photo</button><span class="sp"></span><button class="mini" data-x="forget">${IC.x}Forget</button></div></li>`); }
-  setTimeout(() => { const b = $('#exList [data-x=photo]'); if (b) myPhoto(b.dataset.pk).then(x => { if (x && b.isConnected) { b.textContent = 'Remove photo'; b.dataset.has = '1'; } }); });
   $('#exList').innerHTML = cards.join('') || '<li class="hint" style="grid-column:1/-1">Mark a stop done and it gets stamped here. Every visit counts.</li>';
   drawSuburbs(list); drawSavedRow();
   hydratePhotos($('#exList'));
@@ -3162,11 +3249,16 @@ $('#exList').onclick = e => {
   const k = +el.dataset.k, d = doneList()[k];
   if (x?.dataset.x === 'again') return goAgain(d);
   if (x?.dataset.x === 'photo') return x.dataset.has ? removeMyPhoto(d.k, d.name) : pickMyPhoto(d.k);
-  if (x?.dataset.x === 'map') return map.flyTo({ center: [d.lon, d.lat], zoom: 15, pitch: 50, duration: reduce ? 0 : 1200 });
+  if (x?.dataset.x === 'map') { document.body.classList.add('pmap'); syncAtmos(); return map.flyTo({ center: [d.lon, d.lat], zoom: 15, pitch: 50, duration: reduce ? 0 : 1200 }); }
   if (x?.dataset.x === 'forget') { const list = doneList(); list.splice(k, 1); saveDone(list); const was = forgetInTrips(d); S.exSel = -1; drawExplored(); return toast(`Forgot ${d.name}`, () => { const l = doneList(); l.splice(k, 0, d); saveDone(l); saveTrips(was); drawExplored(); }); }
-  if (el.classList.contains('detail')) return;
-  S.exSel = S.exSel === k ? -1 : k; drawExplored();
-  if (S.exSel >= 0) map.flyTo({ center: [d.lon, d.lat], zoom: 14, pitch: 45, duration: reduce ? 0 : 1000 });
+  // turn the card over (and any other one back), without redrawing the list
+  const was = el.classList.contains('flip');
+  $$('#exList .pcx.flip').forEach(c => { c.classList.remove('flip'); c.querySelector('.pb')?.setAttribute('aria-hidden', 'true'); });
+  S.exSel = was ? -1 : k; haptic();
+  if (!was) {
+    el.classList.add('flip'); el.querySelector('.pb').setAttribute('aria-hidden', 'false');
+    const pb = el.querySelector('[data-x=photo]'); myPhoto(d.k).then(has => { if (has && pb?.isConnected) { pb.lastChild.textContent = 'Remove photo'; pb.dataset.has = '1'; } });
+  }
 };
 $('#exMap').onclick = () => { document.body.classList.add('pmap'); syncAtmos(); };
 $('#pmapBack').onclick = () => { document.body.classList.remove('pmap'); syncAtmos(); };
@@ -3729,7 +3821,7 @@ function hydratePhotos(root = document) {
   root.querySelectorAll('[data-ph]').forEach(async el => {
     const i = +el.dataset.ph, list = el.dataset.from === 'done' ? doneList() : S.spots, p = list[i]; if (!p) return;
     const v = await photoFor(p); if (!v) return;
-    const host = el.closest('.card,.stampc,.pcard');
+    const host = el.closest('.card,.stampc,.pcard');   // a passport card's photo is on its front face
     el.style.backgroundImage = `url("${v.url.replace(/"/g, '%22')}")`; host?.classList.add('has-ph');
   });
 }
