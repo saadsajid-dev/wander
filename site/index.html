@@ -2188,7 +2188,7 @@ function meTick(now) {
   const k = Math.min(1, (now - ME.t0) / ME.dur), prev = ME.shown;
   ME.shown = { lat: ME.from.lat + (ME.to.lat - ME.from.lat) * k, lon: ME.from.lon + (ME.to.lon - ME.from.lon) * k };
   ME.mk.setLngLat([ME.shown.lon, ME.shown.lat]);
-  if (ME.follow && prev && !map.isMoving()) { const ce = map.getCenter(); map.jumpTo({ center: [ce.lng + ME.shown.lon - prev.lon, ce.lat + ME.shown.lat - prev.lat] }); }
+  if (ME.follow && prev && (prev.lat !== ME.shown.lat || prev.lon !== ME.shown.lon) && !map.isMoving() && !map.handlers?.isActive?.()) { const ce = map.getCenter(); map.jumpTo({ center: [ce.lng + ME.shown.lon - prev.lon, ce.lat + ME.shown.lat - prev.lat] }); }
   if (k < 1) ME.raf = requestAnimationFrame(meTick); else syncStart();
 }
 // the faint circle around the dot is how sure the phone is of where you are
@@ -2199,7 +2199,10 @@ function meAcc() {
 }
 map.on('zoom', meAcc);
 // your own pan or pinch stops the following; tapping your dot brings it back
-map.on('dragstart', e => { if (e.originalEvent) ME.follow = false; });
+// (it has to let go the moment a finger lands: moving the camera for you mid-touch cancels the gesture, so the map felt frozen)
+const unfollow = () => { ME.follow = false; };
+map.on('touchstart', unfollow); map.on('mousedown', unfollow); map.on('wheel', unfollow);
+map.on('dragstart', e => { if (e.originalEvent) unfollow(); });
 function followMe() {
   if (!ME.shown) return locateQuiet();
   ME.follow = true; map.easeTo({ center: [ME.shown.lon, ME.shown.lat], zoom: Math.max(map.getZoom(), 13), duration: reduce ? 0 : 700 });
