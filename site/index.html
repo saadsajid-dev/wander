@@ -1547,6 +1547,48 @@ body.typing #search{box-shadow:0 0 0 1.5px rgba(255,255,255,.28),0 10px 26px rgb
 @media(prefers-reduced-motion:reduce){#stamp.go .stampin .stw{animation:none}}
 #sugg .presets button{background:rgba(255,255,255,.1)!important;color:#fff!important;box-shadow:none!important;border:0!important}
 #qBack .qb-x{display:none}
+/* ---- Passport: a tab, not a page you go back from. Title + two round buttons, one summary line, one milestone, Stamps | Suburbs ---- */
+#explored #exClose{display:none!important}
+#explored .shead{gap:10px!important}
+#explored .shead h2{flex:1}
+#explored .pbtn{flex:none;width:44px!important;height:44px!important;border-radius:50%!important;display:grid!important;place-items:center;padding:0!important;background:var(--slabbg)!important;color:var(--ink)}
+#explored .pbtn.hidden{display:none!important}
+#explored .psum{display:flex;align-items:center;gap:14px;margin:2px 2px 14px}
+.psum .ring{flex:none;width:46px;height:46px;position:relative}
+.psum .ring svg{transform:rotate(-90deg)}
+.psum .ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:11.5px;font-weight:700;color:var(--ink)}
+.psum .pl{min-width:0}
+.psum .pl p{margin:0;font-size:15px;color:var(--ink);line-height:1.35}
+.psum .pl p b{font-weight:700}
+.psum .pl small{display:block;font-size:13px;color:var(--lab2);margin-top:2px}
+#explored .fogline{display:none!important}
+.pmile{margin:0 0 16px}
+.pmile>button{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;border-radius:16px;background:var(--s1);color:var(--ink);text-align:left}
+.pmile .mi{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(255,106,61,.16);color:var(--acc)}
+.pmile .mt{flex:1;min-width:0}
+.pmile .mt small{display:block;font-size:12px;color:var(--lab2)}
+.pmile .mt b{display:block;font-size:15px;font-weight:600;margin:1px 0 7px}
+.pmile .bar{display:block;height:5px;border-radius:3px;background:rgba(120,120,128,.32);overflow:hidden}
+.pmile .bar i{display:block;height:100%;border-radius:3px;background:var(--acc)}
+.pmile .mn{flex:none;font-size:13px;color:var(--lab2);font-variant-numeric:tabular-nums}
+.pmile ul{list-style:none;margin:8px 0 0;padding:6px 14px;border-radius:16px;background:var(--s1)}
+.pmile li{display:flex;align-items:center;gap:10px;min-height:40px;font-size:15px;color:var(--lab2)}
+.pmile li+li{border-top:.5px solid rgba(84,84,88,.5)}
+.pmile li.ok{color:var(--ink)}.pmile li svg{flex:none;width:18px;height:18px}
+.pmile li.ok svg{color:var(--acc)}
+.pseg{margin:0 0 16px}
+.pfilter{display:flex;align-items:center;justify-content:space-between;margin:-4px 2px 12px;font-size:14px;color:var(--lab2)}
+.pfilter b{color:var(--ink);font-weight:600}
+.pfilter button{color:var(--acc);font-weight:600;padding:6px 0}
+.stamps.cards .mh{grid-column:1/-1;list-style:none;font:700 20px/1.2 var(--disp);letter-spacing:-.01em;color:var(--ink);margin:10px 2px -2px}
+.stamps.cards .mh:first-child{margin-top:0}
+.sublist{list-style:none;margin:0;padding:0 14px;border-radius:16px;background:var(--s1)}
+.sublist li{display:flex;align-items:center;gap:10px;min-height:50px;cursor:pointer}
+.sublist li+li{border-top:.5px solid rgba(84,84,88,.5)}
+.sublist li b{flex:1;font-size:16px;font-weight:500;color:var(--ink)}
+.sublist li small{font-size:15px;color:var(--lab2)}
+.sublist li svg{color:rgba(235,235,245,.3)}
+#explored #skyWrap,#explored #tripsWrap,#explored #savedWrap,#explored .exacts{display:none!important}
 /* ---- Your day: a live map with your area on top (move it under the ring), a short sheet of settings below ---- */
 body.plan #plan.full.ymap{top:auto!important;max-height:calc(100% - var(--safe-t) - 170px);border-radius:28px 28px 0 0!important;background:#0c0d10!important;padding-top:18px!important;box-shadow:0 -12px 40px rgba(0,0,0,.55)!important;overflow-y:auto;transition:none}
 #plan.full.ymap::before{display:none}
@@ -1662,19 +1704,20 @@ input.rng::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:
  <div class="rbtns"><a class="vbtn" id="gvDir" target="_blank" rel="noopener">Directions</a><button class="cta" id="gvPlan">Plan a day with it</button></div>
 </section>
 
-<section id="explored" class="page glass" aria-label="Your passport">
+<section id="explored" class="page glass" aria-label="Passport">
  <div class="grab" aria-hidden="true"></div>
- <div class="shead"><button class="ibtn" id="exClose" aria-label="Back"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>Your passport</h2><button class="mini pmapbtn" id="exMap" aria-label="See your places on the map"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z M9 4v14M15 6v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Map</button></div>
+ <div class="shead"><button class="ibtn" id="exClose" aria-label="Back"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><h2>Passport</h2><button class="ibtn pbtn glass" id="reelBtn" aria-label="Make a reel of this month" title="Make a reel of this month"><svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></button><button class="ibtn pbtn glass" id="exMap" aria-label="See your places on the map" title="Map"><svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z M9 4v14M15 6v14" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button></div>
  <div id="exMem"></div>
- <div class="stats" id="exStats"></div>
+ <div class="psum" id="exStats"></div>
  <div class="fogline" id="fogLine"></div>
- <div class="badges" id="exBadges"></div>
- <div class="exacts"><button class="mini" id="reelBtn"><svg width="13" height="13" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>Make a reel of this month</button></div>
- <div id="skyWrap" class="hidden"><p class="sec">Your skies <span class="secn">every visit, in the colour of its sky</span></p><div class="skystrip" id="exSkies"></div></div>
+ <div class="pmile" id="exBadges"></div>
+ <div class="seg pseg" id="exSeg" role="tablist"><button data-v="stamps" aria-pressed="true">Stamps</button><button data-v="subs" aria-pressed="false">Suburbs</button></div>
+ <div class="pfilter hidden" id="exFilter"></div>
  <ul class="stamps cards" id="exList"></ul>
- <div id="subWrap" class="hidden" style="margin-top:22px"><p class="sec">Suburbs collected <span id="subN"></span></p><ul class="subs" id="subList"></ul></div>
- <div id="savedWrap" class="hidden" style="margin-top:22px"><p class="sec">Saved days</p><ul class="trips saved" id="savedRow"></ul></div>
- <div id="tripsWrap" style="margin-top:22px"><p class="sec">Your trips</p><ul class="trips" id="tripList"></ul></div>
+ <div id="subWrap" class="hidden"><ul class="sublist" id="subList"></ul></div>
+ <div id="skyWrap" class="hidden"><div class="skystrip" id="exSkies"></div></div><span id="subN" hidden></span>
+ <div id="savedWrap" class="hidden"><ul class="trips saved" id="savedRow"></ul></div>
+ <div id="tripsWrap" class="hidden"><ul class="trips" id="tripList"></ul></div>
 </section>
 
 <section id="gemsSheet" class="page glass" aria-label="Hidden gems near you">
@@ -3734,10 +3777,16 @@ function pcBack(d, k) {
 function drawExplored() {
   const list = doneList(), x = tally(list), st = streak(list);
   if (document.body.classList.contains('home')) drawTonight();
-  $('#exStats').innerHTML = [[x.n, x.n === 1 ? 'place' : 'places'], [x.visits, x.visits === 1 ? 'visit' : 'visits'], [st, st === 1 ? 'week streak' : 'week streak']].map(([v, l]) => `<div class="stat"><b>${v}</b><small>${l}</small></div>`).join('');
+  const pct0 = list.length ? explored(list) : 0, pc = pct0 < .01 && pct0 > 0 ? '<1' : Math.round(pct0 * 100), C = 2 * Math.PI * 19;
+  $('#exStats').innerHTML = `<div class="ring" aria-hidden="true"><svg width="46" height="46" viewBox="0 0 46 46"><circle cx="23" cy="23" r="19" fill="none" stroke="rgba(120,120,128,.32)" stroke-width="5"/><circle cx="23" cy="23" r="19" fill="none" stroke="var(--acc)" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(C * Math.max(pct0, list.length ? .02 : 0)).toFixed(1)} ${C.toFixed(1)}"/></svg><b>${pc}%</b></div>`
+    + `<div class="pl"><p><b>${x.n}</b> ${x.n === 1 ? 'place' : 'places'} · <b>${x.visits}</b> ${x.visits === 1 ? 'visit' : 'visits'}${st ? ` · <b>${st}</b>-week streak` : ''}</p>${HOME ? `<small>${pc}% of the 10 km around ${esc(HOME.name)} explored</small>` : ''}</div>`;
   const pct = explored(list); $('#fogLine').innerHTML = HOME && list.length ? `<b>${pct < .01 && pct > 0 ? '<1' : Math.round(pct * 100)}%</b> of the 10 km around ${esc(HOME.name)} explored` : '';
   const won = MILESTONES.filter(m => m.ok(x)), next = MILESTONES.find(m => !m.ok(x));
-  $('#exBadges').innerHTML = won.map(m => `<span class="badge">${IC.star}${esc(m.t)}</span>`).join('') + (next ? `<span class="badge next">Next: ${esc(next.t)}</span>` : '');
+  // one milestone at a time: the next one, with how far along you are; tap for all of them
+  const [mHave, goal] = next ? mileProg(next, x) : [1, 1], open = $('#exBadges').classList.contains('open');
+  const TICK = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor" opacity=".18"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>', LOCK = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".5"/></svg>';
+  $('#exBadges').innerHTML = `<button aria-expanded="${open}"><span class="mi">${IC.star}</span><span class="mt"><small>${next ? 'Next milestone' : 'Every milestone done'}</small><b>${esc(next ? next.t : `${won.length} of ${MILESTONES.length}`)}</b><span class="bar"><i style="width:${Math.round(Math.min(1, mHave / goal) * 100)}%"></i></span></span><span class="mn">${next ? `${Math.min(mHave, goal)} of ${goal}` : ''}</span></button>`
+    + (open ? `<ul>${MILESTONES.map(m => `<li class="${m.ok(x) ? 'ok' : ''}">${m.ok(x) ? TICK : LOCK}${esc(m.t)}</li>`).join('')}</ul>` : '');
   $('#reelBtn').classList.toggle('hidden', !videoSupported() || list.filter(d => d.at > Date.now() - 31 * 864e5).length < 2);
   const sel = S.exSel, RT = RATE_IC;
   // each place is a postcard, tinted by the sky it was ticked off under, with the sun (or moon) where it was
@@ -3747,7 +3796,12 @@ function drawExplored() {
   $('#skyWrap').classList.toggle('hidden', visits.length < 2);
   $('#exSkies').innerHTML = visits.map(({ t, d }) => { const { c } = skyNow(d, new Date(t)); return `<i style="--t:${c[0]};--h:${c[2]}" title="${esc(d.name)}"></i>`; }).join('');
   const mb = $('#exMem'); mb.innerHTML = ''; memoryCard(mb);
-  $('#exList').innerHTML = cards.join('') || '<li class="hint" style="grid-column:1/-1">Mark a stop done and it gets stamped here. Every visit counts.</li>';
+  // grouped by month like Photos; a suburb picked under Suburbs narrows it to that suburb
+  const sub = S.exSub, ym = t => { const d = new Date(t); return d.getFullYear() * 12 + d.getMonth(); }, now = ym(Date.now()); let last = null; const grouped = [];
+  list.forEach((d, k) => { if (sub && (d.sub || '').trim() !== sub) return; const m = ym(d.at || Date.now()); if (m !== last) { last = m; const dt = new Date(d.at || Date.now()); grouped.push(`<li class="mh">${m === now ? 'This month' : dt.toLocaleDateString(undefined, { month: 'long', ...(dt.getFullYear() !== new Date().getFullYear() ? { year: 'numeric' } : {}) })}</li>`); } grouped.push(cards[k]); });
+  $('#exFilter').classList.toggle('hidden', !sub); if (sub) $('#exFilter').innerHTML = `<span>Showing <b>${esc(sub)}</b></span><button data-clear="1">Show all</button>`;
+  $('#exList').innerHTML = grouped.join('') || '<li class="hint" style="grid-column:1/-1">Mark a stop done and it gets stamped here. Every visit counts.</li>';
+  exSeg();
   drawSuburbs(list); drawSavedRow();
   hydratePhotos($('#exList'));
   // only stories of places still in your passport (older data could still hold forgotten ones)
@@ -3757,11 +3811,25 @@ function drawExplored() {
   $('#tripList').innerHTML = trips.slice(0, 20).map(t => `<li><small>${esc(new Date(t.at).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }))}${t.place ? ' · ' + esc(t.place) : ''}</small><p>${esc(t.text || t.stops.map(s => s.name).join(' → '))}</p></li>`).join('');
 }
 // every suburb you've stamped a place in, brighter the more you've found there
+function mileProg(m, x) {
+  const t = m.t, n = +(t.match(/\d+/) || [1])[0];
+  return /hidden gem/i.test(t) ? [x.gems, n] : /sunset/i.test(t) ? [x.sun, 1] : /suburb/i.test(t) ? [x.subs, n] : [x.n, n];
+}
+function exSeg() {
+  const v = S.exTab || 'stamps';
+  $$('#exSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+  $('#exList').classList.toggle('hidden', v !== 'stamps'); $('#exFilter').classList.toggle('hidden', v !== 'stamps' || !S.exSub); $('#subWrap').classList.toggle('hidden', v !== 'subs');
+}
+$('#exSeg').onclick = e => { const b = e.target.closest('[data-v]'); if (!b) return; S.exTab = b.dataset.v; exSeg(); };
+$('#subList').onclick = e => { const li = e.target.closest('[data-sub]'); if (!li) return; S.exSub = li.dataset.sub; S.exTab = 'stamps'; drawExplored(); $('#explored').scrollTo({ top: $('#exSeg').offsetTop - 60, behavior: reduce ? 'auto' : 'smooth' }); };
+$('#exFilter').onclick = e => { if (!e.target.closest('[data-clear]')) return; S.exSub = null; drawExplored(); };
+$('#exBadges').onclick = e => { if (!e.target.closest('button')) return; $('#exBadges').classList.toggle('open'); drawExplored(); };
 function drawSuburbs(list) {
   const m = new Map(); list.forEach(d => { const k = (d.sub || '').trim(); if (k) m.set(k, (m.get(k) || 0) + 1); });
   const subs = [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
-  $('#subWrap').classList.toggle('hidden', !subs.length); $('#subN').textContent = subs.length ? `· ${subs.length}` : '';
-  $('#subList').innerHTML = subs.map(([n, c]) => `<li style="--g:${Math.min(1, .25 + c * .18)}"><b>${esc(n)}</b><small>${c} ${c === 1 ? 'place' : 'places'}</small></li>`).join('');
+  $('#subN').textContent = subs.length ? `· ${subs.length}` : '';
+  $('#exSeg [data-v=subs]').textContent = subs.length ? `Suburbs · ${subs.length}` : 'Suburbs';
+  $('#subList').innerHTML = subs.map(([n, c]) => `<li data-sub="${esc(n)}" role="button" tabindex="0"><b>${esc(n)}</b><small>${c}</small><svg width="8" height="13" viewBox="0 0 8 13" aria-hidden="true"><path d="M1.5 1.5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></li>`).join('') || '<li style="cursor:default"><small>Places you stamp show their suburb here.</small></li>';
 }
 // saved days live in the passport too, not only behind the bookmark
 function drawSavedRow() {
@@ -3780,7 +3848,7 @@ function drawFog(on) {
 
 let doneMks = [];
 function openExplored() {
-  S.exSel = -1; drawExplored(); setState('explored'); bumpStats(); sunRay(null); drawFog(true); clearHomePins();
+  S.exSel = -1; S.exSub = null; S.exTab = 'stamps'; drawExplored(); setState('explored'); bumpStats(); sunRay(null); drawFog(true); clearHomePins();
   doneMks.forEach(m => m.remove()); doneMks = []; const list = doneList();
   setTimeout(() => { if (!document.body.classList.contains('explored')) return;
   doneMks = list.map(d => new maplibregl.Marker({ element: badgeDot(Object.assign(document.createElement('div'), { className: 'dmk', title: d.name, style: `--c:${CATC[d.cat] || '#34d399'}` }), d) }).setLngLat([d.lon, d.lat]).addTo(map));
