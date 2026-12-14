@@ -2636,7 +2636,9 @@ $('#sugg').onclick = e => {
   }
   if (k != null) pickSugg(k);
 };
-$('#q').addEventListener('focus', () => { document.body.classList.add('typing'); if (!$('#q').value.trim()) spPick ? null : homeSugg(); });
+// follow the keyboard while it slides up (iPhone only reports the final size at the end), so the field rides on top of it
+function trackKb() { const t0 = performance.now(), f = () => { window.visualViewport?.dispatchEvent(new Event('resize')); if (performance.now() - t0 < 900) requestAnimationFrame(f); }; requestAnimationFrame(f); }
+$('#q').addEventListener('focus', () => { trackKb(); document.body.classList.add('typing'); if (!$('#q').value.trim()) spPick ? null : homeSugg(); });
 // searching mode: back arrow beside the bar; leaving it closes the keyboard and the list and returns to the plain home screen
 function endTyping() { const q = $('#q'); q.value = ''; q.blur(); $('#sugg').classList.add('hidden'); $('#sugg').classList.remove('editing'); if (spPick) endPick(); document.body.classList.remove('typing'); err(''); }
 $('#qBack').onclick = e => { e.stopPropagation(); endTyping(); };
@@ -2653,7 +2655,7 @@ function morphSearch(from) {
 // sized to the space above the keyboard
 {
   const vv = window.visualViewport, root = document.documentElement;
-  const fit = () => { if (!vv) return; root.style.setProperty('--vvh', vv.height + 'px'); const kb = Math.max(0, innerHeight - vv.height - vv.offsetTop); root.style.setProperty('--kb', kb + 'px'); root.style.setProperty('--kbsafe', kb > 40 ? '0px' : 'var(--safe-b,0px)'); if (document.body.classList.contains('typing') && (scrollY || vv.offsetTop)) scrollTo(0, 0); };
+  const fit = () => { if (!vv) return; root.style.setProperty('--vvh', vv.height + 'px'); const kb = Math.max(0, root.clientHeight - vv.height - vv.offsetTop); root.style.setProperty('--kb', kb + 'px'); root.style.setProperty('--kbsafe', kb > 40 ? '0px' : 'var(--safe-b,0px)'); if (document.body.classList.contains('typing') && (scrollY || vv.offsetTop)) scrollTo(0, 0); };
   vv?.addEventListener('resize', fit); vv?.addEventListener('scroll', fit); fit();
   const scroller = el => { for (let n = el; n && n !== document.body; n = n.parentElement) { if (n.scrollHeight > n.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(n).overflowY)) return n; } return null; };
   let y0 = 0;
