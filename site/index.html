@@ -43,6 +43,26 @@ body.home .maplibregl-ctrl-bottom-left,body.sun .maplibregl-ctrl-bottom-left{lef
 body.home .maplibregl-ctrl-bottom-left .maplibregl-ctrl,body.sun .maplibregl-ctrl-bottom-left .maplibregl-ctrl{float:right}
 .maplibregl-ctrl-attrib.maplibregl-compact{min-height:24px;opacity:.55}
 body.loading .maplibregl-ctrl-bottom-left{opacity:0;pointer-events:none;transition:opacity .3s}
+/* the Maps pair: your-location arrow (free / following / facing your way) and a compass that shows up once the map is turned */
+#mapCtl{position:fixed;right:max(12px,var(--safe-r,0px));bottom:var(--mcb,120px);z-index:14;display:flex;flex-direction:column;gap:10px;align-items:center;transition:bottom .38s cubic-bezier(.3,.7,.2,1),opacity .25s;pointer-events:none}
+#ringPin{position:fixed;left:var(--px,50%);top:var(--py,50%);z-index:4;width:0;height:0;pointer-events:none;opacity:0;transition:opacity .2s}
+#ringPin.on{opacity:1}
+#ringPin i{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;background:#fff;border:4px solid var(--acc);box-sizing:border-box;box-shadow:0 2px 8px rgba(0,0,0,.5);transition:transform .25s cubic-bezier(.3,1.4,.5,1)}
+#ringPin::after{content:"";position:absolute;left:-5px;top:-2px;width:10px;height:4px;border-radius:50%;background:rgba(0,0,0,.45);filter:blur(1.5px);opacity:0;transition:opacity .2s}
+#ringPin.up i{transform:translateY(-12px) scale(1.08)}#ringPin.up::after{opacity:1}
+body.centring .start{display:none}
+#mapCtl.off{opacity:0}#mapCtl.off .mc{pointer-events:none}
+.mc{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:var(--ink);pointer-events:auto;border:0;padding:0;-webkit-tap-highlight-color:transparent;transition:transform .2s var(--ease),opacity .25s,color .2s}
+.mc:active{transform:scale(.9)}
+#trk.fol,#trk.head{color:#0a84ff}
+#trk svg>*{display:none}
+#trk:not(.fol):not(.head):not(.noloc):not(.busy) .i-free,#trk.fol:not(.busy) .i-fol,#trk.head:not(.busy) .i-head,#trk.noloc:not(.busy) .i-off,#trk.busy .i-busy{display:inline}
+#trk.busy svg{animation:spin 1s linear infinite}
+#cmp{width:42px;height:42px;opacity:0;transform:scale(.6);pointer-events:none}
+#cmp.on{opacity:1;transform:none;pointer-events:auto}
+#cmp svg{transform:rotate(var(--b,0deg));will-change:transform}
+#cmp .nl{font:700 6.5px -apple-system,system-ui,sans-serif;fill:#fff;opacity:0}
+body.typing #mapCtl,body.intro #mapCtl,body.loading #mapCtl{opacity:0;pointer-events:none}body.typing #mapCtl .mc,body.loading #mapCtl .mc{pointer-events:none}
 .maplibregl-ctrl-attrib.maplibregl-compact-show{opacity:1}
 .maplibregl-ctrl-bottom-right{bottom:auto;top:calc(70px + var(--safe-t))}
 .hidden{display:none!important}
@@ -817,7 +837,7 @@ body.video #results,body.video #top{opacity:0!important;pointer-events:none!impo
 .start.atme{display:none}
 @keyframes ping{from{transform:scale(.4);opacity:1}to{transform:scale(1.5);opacity:0}}
 .rh{width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid var(--acc);box-shadow:0 4px 14px rgba(0,0,0,.45);cursor:grab;touch-action:none;display:none;place-items:center;color:var(--acc)}
-body.plan .rh{display:grid}
+body.plan .rh{display:none}
 .rh svg{pointer-events:none}
 .rh span{position:absolute;bottom:36px;left:50%;transform:translateX(-50%);padding:3px 9px;border-radius:999px;background:rgba(20,21,24,.86);border:1px solid var(--line);color:var(--ink);font-weight:600;font-size:12.5px;white-space:nowrap;pointer-events:none}
 .sun{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle,#ffe08a 0 40%,#ffc53d 41% 55%,rgba(255,197,61,0) 56%);box-shadow:0 0 18px #ffc53d}
@@ -1525,12 +1545,31 @@ body.typing #search{box-shadow:0 0 0 1.5px rgba(255,255,255,.28),0 10px 26px rgb
 .bp-orb{display:none!important}
 @media(prefers-reduced-motion:reduce){#stamp.go .stampin .stw{animation:none}}
 #sugg .presets button{background:rgba(255,255,255,.1)!important;color:#fff!important;box-shadow:none!important;border:0!important}
+#qBack .qb-x{display:none}
+/* ---- iPhone search (iOS 26 style): the round search button stretches into the field, which rides just above the keyboard;
+   the dock steps aside, and suggestions stack upward from the field — your places right above it, the best match nearest your thumb ---- */
+@media (max-width:899px){
+ #search{transition:left .42s cubic-bezier(.3,.8,.2,1),right .42s cubic-bezier(.3,.8,.2,1),bottom .32s cubic-bezier(.3,.8,.2,1),height .42s cubic-bezier(.3,.8,.2,1),border-radius .42s,opacity .2s,transform .3s var(--ease)!important}
+ body.typing #search,body:not(.typing) #search.picking{top:auto!important;left:12px!important;right:66px!important;max-width:none;margin:0;bottom:calc(var(--kb,0px) + 10px + var(--kbsafe,var(--safe-b,0px)));height:50px;border-radius:25px}
+ #search.morph{transition:none!important}
+ body.typing #qBack{top:auto;left:auto;right:12px;bottom:calc(var(--kb,0px) + 10px + var(--kbsafe,var(--safe-b,0px)));width:50px;height:50px;border-radius:50%;transform:none;background:var(--slabbg);-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);color:var(--ink)}
+ #qBack{transform:scale(.6)!important}body.typing #qBack{transform:none!important}
+ #qBack .qb-l{display:none}#qBack .qb-x{display:block}
+ #sugg{top:auto!important;left:12px!important;right:12px!important;max-width:none;margin:0;bottom:calc(var(--kb,0px) + 70px + var(--kbsafe,var(--safe-b,0px)));max-height:calc(var(--vvh,100dvh) - var(--safe-t) - 92px);overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column-reverse;transform-origin:50% 100%;animation:suggUp .28s cubic-bezier(.3,.8,.2,1)}
+ #sugg.hidden{display:none}
+ @keyframes suggUp{from{opacity:0;transform:translateY(12px) scale(.98)}}
+ #sugg>.grp{flex:none}
+ body.typing .hdock{opacity:0!important;transform:translateY(24px) scale(.96);pointer-events:none!important;transition:opacity .2s,transform .35s var(--ease)}
+ .hdock{transition:opacity .25s,transform .4s var(--ease)}
+ body.typing #toast{top:auto;bottom:calc(var(--kb,0px) + 70px + var(--kbsafe,var(--safe-b,0px)))}
+}
+@media (max-width:899px) and (prefers-reduced-motion:reduce){#search,#sugg{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body class="home">
 <div id="map" aria-label="Map"></div>
 
-<button class="ibtn" id="qBack" aria-label="Back"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+<button class="ibtn" id="qBack" aria-label="Close search"><svg class="qb-l" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="qb-x" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></button>
 <div id="fxLayer" aria-hidden="true"></div>
 <div id="sunEdge" role="button" aria-label="Face the sun"><span class="se-sun"><i></i></span><span class="se-t"><b>Sunset</b><small></small></span></div>
 <div id="search" class="glass" role="search">
@@ -1655,7 +1694,8 @@ body.typing #search{box-shadow:0 0 0 1.5px rgba(255,255,255,.28),0 10px 26px rgb
   <div class="seg" id="mode"><button data-m="drive" aria-pressed="true">Drive</button><button data-m="transit" aria-pressed="false">Public transport</button></div>
   <p class="lab"><span>Search within</span><b id="rv">10 km</b></p>
   <input type="range" id="r" min="1" max="40" step="0.05" value="10" aria-label="Radius in kilometres">
-  <p class="note">You can also drag the handle on the map.</p>
+  <p class="lab" id="whereFrom"><span>Starting near</span><b></b></p>
+  <p class="note">Move the map to choose the area. The arrow brings it back to you.</p>
  </div>
  <div class="ed" data-ed="more">
   <h3>More filters</h3>
@@ -1750,6 +1790,17 @@ body.typing #search{box-shadow:0 0 0 1.5px rgba(255,255,255,.28),0 10px 26px rgb
 </div>
 <div id="edgeBack" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
 <nav class="hdock glass" id="hTiles" aria-label="Main"></nav>
+<div id="ringPin" aria-hidden="true"><i></i></div>
+<div id="mapCtl" aria-label="Map controls">
+ <button class="mc glass" id="cmp" aria-label="Turn the map to face north" title="Face north"><svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><g class="nd"><path d="M13 3.5l3.2 9.5h-6.4z" fill="#ff453a"/><path d="M13 22.5l-3.2-9.5h6.4z" fill="rgba(235,235,245,.55)"/></g><text x="13" y="9.6" text-anchor="middle" class="nl">N</text></svg></button>
+ <button class="mc glass" id="trk" aria-label="Show my location" title="Show my location"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
+  <path class="i-free" d="M20.2 3.8 4.3 10.5c-.7.3-.6 1.3.1 1.5l6.5 1.6 1.6 6.5c.2.7 1.2.8 1.5.1z" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"/>
+  <path class="i-fol" d="M20.2 3.8 4.3 10.5c-.7.3-.6 1.3.1 1.5l6.5 1.6 1.6 6.5c.2.7 1.2.8 1.5.1z" fill="currentColor"/>
+  <path class="i-head" d="M12 2.6 5.3 20c-.3.8.6 1.5 1.3 1.1L12 17.8l5.4 3.3c.7.4 1.6-.3 1.3-1.1z" fill="currentColor"/>
+  <g class="i-off" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M20.2 3.8 4.3 10.5c-.7.3-.6 1.3.1 1.5l6.5 1.6 1.6 6.5c.2.7 1.2.8 1.5.1z"/><path d="M3.5 3.5l17 17"/></g>
+  <circle class="i-busy" cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-dasharray="34 60" stroke-linecap="round"/>
+ </svg></button>
+</div>
 <button id="pmapBack" class="glass" aria-label="Back to your passport"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>List</button>
 <div id="rec" class="glass" role="status"><i></i><span id="recTxt">Recording your tour</span><button id="recStop">Stop</button></div>
 <section id="ready" class="pop glass" aria-label="Your video">
@@ -1933,7 +1984,7 @@ function toast(msg, undo) {
   if (undo) { const u = Object.assign(document.createElement('button'), { className: 'undo', textContent: 'Undo' }); u.onclick = () => { t.classList.remove('show'); undo(); }; t.append(u); }
   t.classList.add('show'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), undo ? 4500 : 2600);
 }
-function setState(st) { resetSheets(); document.body.classList.remove('adding', 'clipping'); const keep = ['editing', 'clear', 'rating', 'intro'].filter(c => document.body.classList.contains(c) && st !== 'results').concat([...document.body.classList].filter(c => c.startsWith('ph-'))); document.body.className = st; keep.forEach(c => document.body.classList.add(c)); if (st === 'results' && S.float) document.body.classList.add('rfloat'); guardHistory(); if ($('#hTiles').childElementCount) { markDock(); if (st === 'home' || st === 'results') drawDock(); } if (st === 'home') setTimeout(dockOrb, 0); syncAtmos(); try { ringMask(); } catch {} try { SE.box = null; sunSync(); } catch {} }
+function setState(st) { resetSheets(); document.body.classList.remove('adding', 'clipping'); const keep = ['editing', 'clear', 'rating', 'intro'].filter(c => document.body.classList.contains(c) && st !== 'results').concat([...document.body.classList].filter(c => c.startsWith('ph-'))); document.body.className = st; keep.forEach(c => document.body.classList.add(c)); if (st === 'results' && S.float) document.body.classList.add('rfloat'); guardHistory(); if ($('#hTiles').childElementCount) { markDock(); if (st === 'home' || st === 'results') drawDock(); } if (st === 'home') setTimeout(dockOrb, 0); syncAtmos(); try { ringMask(); } catch {} try { SE.box = null; sunSync(); } catch {} if (st !== 'home' && TRK !== 'none' && !(st === 'results' && S.trip)) setTrk('none', { quiet: true }); placeMapCtl(); syncCentring(); }
 
 // ---- moods: which atmosphere each screen wears (one at a time; see fx.js) ----
 let lastSt = '';
@@ -2138,9 +2189,9 @@ function openEditor(kind) {
   $$('.ed').forEach(x => x.classList.toggle('on', x.dataset.ed === kind));
   document.body.classList.add('editing'); document.body.classList.toggle('clear', kind === 'where'); guardHistory();
   syncControls();
-  if (kind === 'where') requestAnimationFrame(() => fitCircle(500, { bottom: $('#editor').offsetHeight + 20 }));
+  if (kind === 'where') requestAnimationFrame(() => { fitCircle(500); syncCentring(); });
 }
-function closeEditor() { document.body.classList.remove('editing', 'clear'); saveF(); summarise(); drawDay(); if (S.place && document.body.classList.contains('plan')) fitCircle(500); }
+function closeEditor() { document.body.classList.remove('editing', 'clear'); syncCentring(); saveF(); summarise(); drawDay(); if (S.place && document.body.classList.contains('plan')) fitCircle(500); }
 $$('#plan [data-ed]').forEach(b => b.onclick = () => openEditor(b.dataset.ed));
 $('#dietWrap').classList.toggle('hidden', !F.vibes.includes('food'));
 $('#edDone').onclick = closeEditor; $('#edBack').onclick = closeEditor; $('#scrim').onclick = () => { const b = document.body.classList; if (b.contains('clipping')) return closeClip(); if (b.contains('rating')) return closeRating(); if (b.contains('video')) return $('#vDone').click(); closeEditor(); };
@@ -2155,6 +2206,8 @@ function syncStart() { const mk = S.startMk; if (!mk) return; const ll = mk.getL
 /* ---------------- you: a live blue dot that follows you, like Maps ----------------
    watchPosition streams fixes; between fixes the dot glides at the speed you're moving, so on a train it slides
    along the line instead of hopping. On Tonight the map follows you until you move it yourself; tap the dot to follow again. */
+let fingerDown = false;
+addEventListener('touchstart', () => fingerDown = true, { passive: true, capture: true }); addEventListener('touchend', e => fingerDown = e.touches.length > 0, { passive: true, capture: true }); addEventListener('touchcancel', () => fingerDown = false, { passive: true, capture: true });
 const ME = { mk: null, shown: null, from: null, to: null, t0: 0, dur: 1000, raf: 0, acc: 0, watch: null, follow: false, lastFix: 0, course: null, staleT: 0 };
 function startLive() {
   if (ME.watch != null || !navigator.geolocation) return;
@@ -2171,14 +2224,15 @@ function onFix(pos) {
   if (!ME.mk) {
     const el = document.createElement('div'); el.className = 'me'; el.setAttribute('role', 'button'); el.setAttribute('aria-label', 'You are here. Tap to follow');
     el.innerHTML = '<i class="acc"></i><i class="halo"></i><i class="rot"><i class="beam"></i></i><i class="dot"></i>';
-    el.onclick = e => { e.stopPropagation(); startCompass(); followMe(); };
+    el.onclick = e => { e.stopPropagation(); startCompass(); setTrk(TRK === 'none' ? 'follow' : TRK); };
     ME.mk = new maplibregl.Marker({ element: el, rotationAlignment: 'map', pitchAlignment: 'map' }).setLngLat([p.lon, p.lat]).addTo(map);
     ME.shown = p;
   }
   const gap = ME.lastFix ? now - ME.lastFix : 1000; ME.lastFix = now;
   ME.from = ME.shown && km(ME.shown, p) < 30 ? ME.shown : p; ME.to = p; ME.t0 = now; ME.dur = Math.max(350, Math.min(2500, gap * 1.05));
   if (!ME.raf) ME.raf = requestAnimationFrame(meTick);
-  if (ME.course != null && !compassOn) heading = ME.course;
+  if (ME.course != null && !compassOn) { heading = ME.course; if (!headRaf) headRaf = requestAnimationFrame(headTick); }
+  if (trkWant) { const m = trkWant; trkWant = null; setTimeout(() => m === 'quiet' ? (document.body.classList.contains('home') && HOME?.live !== false && setTrk('follow', { quiet: true })) : setTrk(m), 0); }
   ME.mk.getElement().classList.remove('stale'); clearTimeout(ME.staleT); ME.staleT = setTimeout(() => ME.mk?.getElement().classList.add('stale'), 120000);
   meAcc(); drawHeading(); liveHome(p);
   if (!ME.sunAt || km(ME.sunAt, p) > .15) { ME.sunAt = p; try { sunSync(); } catch {} }
@@ -2188,7 +2242,7 @@ function meTick(now) {
   const k = Math.min(1, (now - ME.t0) / ME.dur), prev = ME.shown;
   ME.shown = { lat: ME.from.lat + (ME.to.lat - ME.from.lat) * k, lon: ME.from.lon + (ME.to.lon - ME.from.lon) * k };
   ME.mk.setLngLat([ME.shown.lon, ME.shown.lat]);
-  if (ME.follow && prev && (prev.lat !== ME.shown.lat || prev.lon !== ME.shown.lon) && !map.isMoving() && !map.handlers?.isActive?.()) { const ce = map.getCenter(); map.jumpTo({ center: [ce.lng + ME.shown.lon - prev.lon, ce.lat + ME.shown.lat - prev.lat] }); }
+  if (ME.follow && prev && (prev.lat !== ME.shown.lat || prev.lon !== ME.shown.lon) && !map.isMoving() && !map.handlers?.isActive?.() && !fingerDown) { const ce = map.getCenter(); map.jumpTo({ center: [ce.lng + ME.shown.lon - prev.lon, ce.lat + ME.shown.lat - prev.lat] }); }
   if (k < 1) ME.raf = requestAnimationFrame(meTick); else syncStart();
 }
 // the faint circle around the dot is how sure the phone is of where you are
@@ -2200,13 +2254,121 @@ function meAcc() {
 map.on('zoom', meAcc);
 // your own pan or pinch stops the following; tapping your dot brings it back
 // (it has to let go the moment a finger lands: moving the camera for you mid-touch cancels the gesture, so the map felt frozen)
-const unfollow = () => { ME.follow = false; };
-map.on('touchstart', unfollow); map.on('mousedown', unfollow); map.on('wheel', unfollow);
-map.on('dragstart', e => { if (e.originalEvent) unfollow(); });
-function followMe() {
-  if (!ME.shown) return locateQuiet();
-  ME.follow = true; map.easeTo({ center: [ME.shown.lon, ME.shown.lat], zoom: Math.max(map.getZoom(), 13), duration: reduce ? 0 : 700 });
+// (camera moves for you pause the moment a finger lands: moving it mid-touch cancels the gesture)
+function followMe() { setTrk('follow'); }
+/* ---- the location arrow (Apple's tracking button): free → following → facing your way → free ----
+   following: the map keeps you in view (north stays where it is)
+   facing:    the map also turns with your phone (or with your direction of travel when moving fast)
+   a pan drops back to free; a pinch keeps following; turning the map by hand drops facing back to following */
+let TRK = 'none', trkWant = null;
+function setTrk(m, opt = {}) {
+  if (m !== 'none' && !ME.shown) {   // no fix yet: ask, show a spinner, carry on when the first fix lands
+    trkWant = m; $('#trk').classList.add('busy');
+    if (S.noGeo) $('#trk').classList.add('noloc');
+    startLive(); if (navigator.geolocation) navigator.geolocation.getCurrentPosition(onFix, e => { trkWant = null; $('#trk').classList.remove('busy'); if (e.code === 1) { S.noGeo = true; $('#trk').classList.add('noloc'); toast('Location is off for Wander. Turn it on in Settings › Privacy › Location Services.'); } }, { enableHighAccuracy: true, timeout: 15000 });
+    return;
+  }
+  const was = TRK; TRK = m; ME.follow = m !== 'none';
+  const b = $('#trk'); b.classList.remove('busy', 'noloc'); b.classList.toggle('fol', m === 'follow'); b.classList.toggle('head', m === 'heading');
+  b.setAttribute('aria-label', m === 'none' ? 'Show my location' : m === 'follow' ? 'Following you. Tap to turn the map with you' : 'Map turns with you. Tap to stop');
+  if (m === 'heading') { startCompass(); if (heading != null) headMap = true; }
+  if (opt.quiet) return syncCmp();
+  if (m === 'follow' && ME.shown) {
+    const z = map.getZoom(), o = { center: [ME.shown.lon, ME.shown.lat], zoom: z < 12 ? 14 : z, duration: reduce ? 0 : 750, essential: true };
+    if (was === 'heading') o.bearing = 0;
+    map.easeTo(o);
+  }
+  if (m === 'none' && was === 'heading') map.easeTo({ bearing: 0, duration: reduce ? 0 : 500 });
+  syncCmp();
 }
+$('#trk').onclick = () => {
+  try { navigator.vibrate?.(6); } catch {}
+  if (centreRing()) return ringHome();   // choosing an area: the arrow brings the ring back to you
+  setTrk(TRK === 'none' ? 'follow' : TRK === 'follow' ? 'heading' : 'none');
+};
+$('#cmp').onclick = () => { try { navigator.vibrate?.(6); } catch {} if (TRK === 'heading') setTrk('follow', { quiet: true }); map.easeTo({ bearing: 0, duration: reduce ? 0 : 450 }); };
+// the compass shows itself once the map isn't facing north
+function syncCmp() { const bg = map.getBearing(), c = $('#cmp'); c.style.setProperty('--b', (-bg).toFixed(1) + 'deg'); c.classList.toggle('on', Math.abs(bg) > 2 || TRK === 'heading'); }
+map.on('rotate', syncCmp);
+map.on('rotatestart', e => { if (e.originalEvent && TRK === 'heading') setTrk('follow', { quiet: true }); });
+// a one-finger pan means "let me look around": back to free. Two fingers (a pinch) keeps following.
+map.on('dragstart', e => { const t = e.originalEvent?.touches; if (e.originalEvent && !(t && t.length > 1) && TRK !== 'none') setTrk('none', { quiet: true }); });
+map.on('zoomend', e => { if (e.originalEvent && TRK !== 'none' && ME.shown) map.easeTo({ center: [ME.shown.lon, ME.shown.lat], duration: reduce ? 0 : 300 }); });
+// facing mode: the map turns with your heading, gliding like the cone does
+let headMap = false;
+function turnMap() {
+  if (TRK !== 'heading' || headShown == null || map.handlers?.isActive?.() || map.isMoving()) return;
+  const b = map.getBearing(), d = ((headShown - b) % 360 + 540) % 360 - 180;
+  if (Math.abs(d) > .3) map.jumpTo({ bearing: b + d });
+}
+/* ---- choosing an area (Getting there, sunrise/sunset): the ring stays in the middle of the open map and the map moves under it.
+   Wherever you leave it is where the day starts; the arrow brings it back to you. ---- */
+function centreRing() { const b = document.body.classList; return !!S.place && ((b.contains('editing') && b.contains('clear')) || (b.contains('sun') && !$('#sunAsk').classList.contains('hidden'))); }
+const ringOpts = () => document.body.classList.contains('sun') ? SUNO() : {};
+function ringPt() { const p = fitPad(ringOpts()); return [(p.left + innerWidth - p.right) / 2, (p.top + innerHeight - p.bottom) / 2]; }
+const RC = { on: false, gest: false, seq: 0 };
+function syncCentring() {
+  const on = centreRing(); document.body.classList.toggle('centring', on); RC.on = on;
+  const pin = $('#ringPin'); pin.classList.toggle('on', on);
+  if (on) pinAt();
+  whereFrom();
+}
+function whereFrom() { const b = $('#whereFrom b'); if (b && S.place) b.textContent = S.place.here ? 'Your location' : String(S.place.name || '').split(',')[0]; }
+// the pin sits on the ring's centre; while you drag, that screen point stays put and the place under it becomes the start
+function pinAt() { if (!S.place) return; const q = map.project([S.place.lon, S.place.lat]), pin = $('#ringPin'); RC.pt = [q.x, q.y]; pin.style.setProperty('--px', q.x + 'px'); pin.style.setProperty('--py', q.y + 'px'); }
+map.on('movestart', e => { if (!e.originalEvent || !centreRing()) return; pinAt(); RC.gest = true; $('#ringPin').classList.add('up'); camStop(); });
+map.on('move', () => {
+  if (!RC.gest) { if (RC.on) pinAt(); return; }
+  const ll = map.unproject(RC.pt), p = { ...S.place, lat: ll.lat, lon: ll.lng, here: false };
+  S.place = p; RING.at = p; drawRing(); S.startMk?.setLngLat([p.lon, p.lat]);
+});
+map.on('moveend', async () => {
+  if (!RC.gest) return; RC.gest = false; $('#ringPin').classList.remove('up');
+  try { navigator.vibrate?.(5); } catch {}
+  const p = S.place, seq = ++RC.seq; if (!p) return;
+  if (ME.shown && km(ME.shown, p) < .25) { S.place = { ...p, ...ME.shown, here: true, name: 'Your location' }; RING.at = S.place; return afterRingMove(); }
+  const b = $('#whereFrom b'); if (b) b.textContent = 'Finding where this is…';
+  const r = await reverse(p.lat, p.lon).catch(() => ({}));
+  if (seq !== RC.seq || S.place !== p) return;
+  S.place = { ...p, name: r.name || 'This area' }; RING.at = S.place; afterRingMove();
+});
+function afterRingMove() {
+  const p = S.place; whereFrom();
+  if (document.body.classList.contains('sun')) { SUN.from = { ...p }; $('#sunSub').textContent = [SUN.t && `${SUN.kind === 'sunrise' ? 'Sunrise' : 'Sunset'} ${fmtT(SUN.t)}${sameDay(SUN.t) ? '' : ' tomorrow'}`, `from ${p.here ? 'your location' : String(p.name).split(',')[0]}`].filter(Boolean).join(' · '); try { sunFromPick(); } catch {} }
+  else { $('#pName').textContent = p.here ? 'Your location' : String(p.name).split(',')[0]; summarise(); }
+  syncStart();
+}
+// the arrow while choosing an area: slide the map so the ring sits on you again
+function ringHome() {
+  if (!ME.shown) return setTrk('follow');
+  S.place = { ...S.place, ...ME.shown, here: true, name: 'Your location' }; RING.at = S.place; drawRing(); setStart(S.place);
+  fitCircle(700, { ...ringOpts(), r: RING.to || F.r, ...(document.body.classList.contains('sun') ? { pitch: 20 } : {}) });
+  afterRingMove();
+}
+// the arrow and compass sit on the map's edge, just above whatever covers the bottom of the screen right now
+let mcRaf = 0;
+function placeMapCtl() { if (!mcRaf) mcRaf = requestAnimationFrame(placeMapCtlNow); }
+function placeMapCtlNow() {
+  mcRaf = 0; const box = $('#mapCtl'), b = document.body.classList; if (!box) return;
+  const hide = b.contains('typing') || b.contains('loading') || b.contains('intro') || (b.contains('plan') && !b.contains('editing')) || ['explored', 'gems', 'gem'].some(c => b.contains(c) && !b.contains('pmap'));
+  box.classList.toggle('off', hide); if (hide) return;
+  box.style.pointerEvents = 'none'; [...box.children].forEach(c => c.style.visibility = 'hidden');
+  const x = innerWidth - 36; let y = innerHeight - 8;
+  // walk up from the bottom edge: past the gap under the dock, through whatever covers the bottom, to the first open map
+  let covered = false, gap = 0, top = y;
+  for (; y > innerHeight * .3; y -= 6) {
+    const e = document.elementFromPoint(x, y), open = !e || !!e.closest('.maplibregl-canvas-container,#map');
+    if (!open) { covered = true; gap = 0; top = y; }
+    else if ((gap += 6) >= 112 && (covered || y < innerHeight - 140)) break;   // the controls need a clear run of map this tall; smaller gaps between panels don't count
+  }
+  const tall = y <= innerHeight * .3;   // a sheet covers most of the screen: no room for map controls
+  y = covered ? top : innerHeight - 8;
+  [...box.children].forEach(c => c.style.visibility = ''); box.style.pointerEvents = '';
+  box.classList.toggle('off', tall || y - 120 < innerHeight * .22);
+  box.style.setProperty('--mcb', Math.round(innerHeight - y + 12) + 'px');
+}
+addEventListener('resize', () => { placeMapCtl(); syncCentring(); }); document.addEventListener('transitionend', e => { if (e.target.closest?.('.sheet,#hQuestBox,#rFloat,#tripBar,#hTiles,#editor,#sunAsk,#plan')) placeMapCtl(); }, true);
+setInterval(() => { if (!document.hidden) placeMapCtl(); }, 700);
 // Tonight is about where you are now: when you've moved, "here" moves with you (unless you picked another place)
 let homeUpd = 0;
 async function liveHome(p) {
@@ -2243,7 +2405,7 @@ function headTick(now) {
   const dt = Math.min(64, now - (headLast || now)); headLast = now;
   const d = ((heading - headShown) % 360 + 540) % 360 - 180;
   headShown += Math.abs(d) < .15 ? d : d * (1 - Math.exp(-dt / 70));
-  el.style.transform = `rotate(${headShown.toFixed(2)}deg)`;
+  el.style.transform = `rotate(${headShown.toFixed(2)}deg)`; turnMap();
   if (Math.abs(d) >= .15) headRaf = requestAnimationFrame(headTick); else headLast = 0;
 }
 // ask for the compass on the first tap anywhere (iPhone needs a tap), so the dot can show which way you face
@@ -2298,7 +2460,7 @@ function ringMask(c) {
 function ringOff() { cancelAnimationFrame(RING.raf); RING.raf = 0; RING.cur = 0; RING.at = null; if (map.getSource('radius')) map.getSource('radius').setData(E); map.getSource('radmask')?.setData(E); }
 function showRadius(r = F.r) {
   if (!S.place || !map.getSource('radius')) return;
-  if (!S.handle) {
+  if (false) {
     const el = document.createElement('div'); el.className = 'rh'; el.title = 'Drag to change the search area';
     el.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span></span>';
     S.handle = new maplibregl.Marker({ element: el, draggable: true }).setLngLat(at(S.place, RING.cur || r, 90)).addTo(map);
@@ -2310,7 +2472,7 @@ function showRadius(r = F.r) {
     });
     S.handle.on('dragend', () => { RING.drag = false; ringTo(F.r); fitCircle(); saveF(); });
   }
-  ringTo(r); S.handle.getElement().querySelector('span').textContent = Math.round(r) + ' km';
+  ringTo(r);
 }
 // frame the search circle in the part of the map that the sheet doesn't cover
 // MapLibre keeps the padding from the last flyTo/easeTo and adds it to fitBounds padding, which zooms
@@ -2401,8 +2563,11 @@ function homeSugg() {
   const chips = sp.map(p => `<button class="sp ${p.icon}" data-sp="${esc(p.id)}" aria-label="${esc(p.label)}${p.lat != null ? ', ' + esc(p.name) : ', not set'}"><i>${SP_IC[p.icon] || SP_IC.star}${p.lat != null && !['home', 'work'].includes(p.id) || p.lat != null ? `<span class="x" data-rm="${esc(p.id)}" aria-label="Remove ${esc(p.label)}">×</span>` : ''}</i><em>${esc(p.label)}</em><small>${p.lat != null ? esc(String(p.name).split(',')[0]) : 'Add'}</small></button>`).join('')
     + `<button class="sp add" data-sp="+" aria-label="Add a place"><i>${SP_IC.add}</i><em>Add</em><small>&nbsp;</small></button>`;
   const tries = ['Coffee and a lookout this morning', 'Beach day with lunch, 5 hours', 'A sunset spot near water'];
-  box.innerHTML = `<div class="sec"><span>Plan by typing</span></div><div class="tryrow">${tries.map(t => `<button data-try="${esc(t)}">${esc(t)}</button>`).join('')}</div><div class="sec"><span>Your places</span>${sp.some(p => p.lat != null) ? `<button class="link" data-k="edit">${box.classList.contains('editing') ? 'Done' : 'Edit'}</button>` : ''}</div><div class="sp-row">${chips}</div>`
-    + (rec.length ? `<div class="sec"><span>Recent</span><button class="link" data-k="clearrec">Clear</button></div>` + rec.map((p, i) => `<button data-k="r${i}">${SP_IC.clock}<span><b>${esc(String(p.name).split(',')[0])}</b><small>${esc(p.full || p.name)}</small></span></button>`).join('') : '');
+  // order = bottom-up on a phone (the list grows upward from the field): your places, then ideas, then recents
+  box.innerHTML = `<div class="grp"><div class="sec"><span>Your places</span>${sp.some(p => p.lat != null) ? `<button class="link" data-k="edit">${box.classList.contains('editing') ? 'Done' : 'Edit'}</button>` : ''}</div><div class="sp-row">${chips}</div></div>`
+    + `<div class="grp"><div class="sec"><span>Plan by typing</span></div><div class="tryrow">${tries.map(t => `<button data-try="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>`
+    + (rec.length ? `<div class="grp"><div class="sec"><span>Recent</span><button class="link" data-k="clearrec">Clear</button></div>` + rec.map((p, i) => `<button data-k="r${i}">${SP_IC.clock}<span><b>${esc(String(p.name).split(',')[0])}</b><small>${esc(p.full || p.name)}</small></span></button>`).join('') + '</div>' : '');
+  if (innerWidth >= 900) box.style.flexDirection = '';
   box._res = rec; box._q = ''; sIdx = -1; box.classList.remove('hidden');
 }
 function nameSugg() {
@@ -2475,11 +2640,20 @@ $('#q').addEventListener('focus', () => { document.body.classList.add('typing');
 // searching mode: back arrow beside the bar; leaving it closes the keyboard and the list and returns to the plain home screen
 function endTyping() { const q = $('#q'); q.value = ''; q.blur(); $('#sugg').classList.add('hidden'); $('#sugg').classList.remove('editing'); if (spPick) endPick(); document.body.classList.remove('typing'); err(''); }
 $('#qBack').onclick = e => { e.stopPropagation(); endTyping(); };
+function morphSearch(from) {
+  const sb = $('#search'); if (!from || innerWidth >= 900 || reduce) return;
+  const r = from.getBoundingClientRect();
+  sb.classList.add('morph');
+  Object.assign(sb.style, { top: 'auto', left: r.left + 'px', right: (innerWidth - r.right) + 'px', bottom: (innerHeight - r.bottom) + 'px', height: r.height + 'px', borderRadius: '50%', opacity: '1' });
+  sb.offsetWidth;   // lock the start shape in
+  sb.classList.remove('morph');
+  requestAnimationFrame(() => Object.assign(sb.style, { top: '', left: '', right: '', bottom: '', height: '', borderRadius: '', opacity: '' }));
+}
 // with the keyboard up, iOS lets the whole page pan inside the smaller visible area. Keep the page still: only the list scrolls,
 // sized to the space above the keyboard
 {
   const vv = window.visualViewport, root = document.documentElement;
-  const fit = () => { if (!vv) return; root.style.setProperty('--vvh', vv.height + 'px'); if (document.body.classList.contains('typing') && (scrollY || vv.offsetTop)) scrollTo(0, 0); };
+  const fit = () => { if (!vv) return; root.style.setProperty('--vvh', vv.height + 'px'); const kb = Math.max(0, innerHeight - vv.height - vv.offsetTop); root.style.setProperty('--kb', kb + 'px'); root.style.setProperty('--kbsafe', kb > 40 ? '0px' : 'var(--safe-b,0px)'); if (document.body.classList.contains('typing') && (scrollY || vv.offsetTop)) scrollTo(0, 0); };
   vv?.addEventListener('resize', fit); vv?.addEventListener('scroll', fit); fit();
   const scroller = el => { for (let n = el; n && n !== document.body; n = n.parentElement) { if (n.scrollHeight > n.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(n).overflowY)) return n; } return null; };
   let y0 = 0;
@@ -2629,7 +2803,7 @@ async function sunFlow() {
   $('#sunTitle').textContent = SUN.kind === 'sunrise' ? 'Sunrise spots' : 'Sunset spots';
   $('#sunSub').textContent = [SUN.t && `${SUN.kind === 'sunrise' ? 'Sunrise' : 'Sunset'} ${fmtT(SUN.t)}${sameDay(SUN.t) ? '' : ' tomorrow'}`, `from ${HOME.name}`].filter(Boolean).join(' · ');
   $('#sunAsk').classList.remove('hidden'); $('#sunPick').classList.add('hidden'); syncSunR();
-  clearHomePins(); setState('sun'); S.place = { ...HOME }; setStart(HOME); sunFromPick(); showRadius(SUN.r); fitCircle(900, { r: SUN.r, bottom: Math.round(innerHeight * .5), pitch: 20 });
+  clearHomePins(); setState('sun'); S.place = { ...HOME, here: HOME.live !== false }; setStart(HOME); syncCentring(); sunFromPick(); showRadius(SUN.r); fitCircle(900, { r: SUN.r, bottom: Math.round(innerHeight * .5), pitch: 20 });
 }
 function syncSunR() { $('#sunR').value = SUN.r; $('#sunRv').textContent = SUN.r + ' km'; }
 const SUNO = () => ({ bottom: Math.round(innerHeight * .5) });
@@ -2653,7 +2827,7 @@ $('#sunFind').onclick = async () => {
   if (!SUN.list.length) return toast(`No viewpoints found within ${SUN.r} km. Try further.`);
   SUN.wx = await getWeather(p.lat, p.lon).catch(() => null);
   SUN.page = 0; SUN.sel = -1; drawSun(); sunFromPick();
-  $('#sunAsk').classList.add('hidden'); $('#sunPick').classList.remove('hidden');
+  $('#sunAsk').classList.add('hidden'); $('#sunPick').classList.remove('hidden'); syncCentring();
 };
 // in the picker the light comes from the spot you've picked, or from you until you pick one
 function sunFromPick() { const c = sunPage()[SUN.sel] || SUN.from; if (SUN.t && c) sunShow(c, sunAzimuth(new Date(SUN.t), c.lat, c.lon), SUN.t, SUN.kind); else sunShow(null); }
@@ -2865,7 +3039,7 @@ $('#hQuestBox').onclick = e => { if (e.target.closest('[data-k=pickplace]')) { e
 $('#hTiles').onclick = e => {
   const b = e.target.closest('[data-k]'); if (!b) return; const k = b.dataset.k;
   if (k === 'home') return toHome();
-  if (k === 'search') { e.stopPropagation(); if (!document.body.classList.contains('home')) toHome(); $('#q').focus(); return; }   // focus inside the tap, or iPhone won't open the keyboard
+  if (k === 'search') { e.stopPropagation(); if (!document.body.classList.contains('home')) toHome(); morphSearch(b); $('#q').focus(); return; }   // focus inside the tap, or iPhone won't open the keyboard
   if (k === 'locate') { startCompass(); return locateQuiet(); }
   if (k === 'memory') { try { localStorage.setItem('wander-mem-hide', new Date().toDateString()); } catch {} openExplored(); return setTimeout(() => showBadge(b.dataset.pk), 500); }
   if (k === 'reel') { try { localStorage.setItem('wander-mem-hide', new Date().toDateString()); } catch {} return $('#reelBtn').click(); }
@@ -3070,7 +3244,7 @@ function homePins() {
 function showHome(first = false) {
   loadLight(); loadGemFeed().then(homePins); homePins();
   if (!HOME) return;
-  spinning = false; proj(false); setStart(HOME); ME.follow = HOME.live !== false;
+  spinning = false; proj(false); setStart(HOME); setTrk(HOME.live !== false && ME.shown ? 'follow' : 'none', { quiet: true });
   const cam = homeCam();
   first || reduce ? map.jumpTo(cam) : map.flyTo({ ...cam, duration: 1600, essential: true });
 }
@@ -3144,7 +3318,7 @@ function mustStop(g) {
 function locateQuiet() {
   if (!navigator.geolocation) return drawTonight();
   navigator.geolocation.getCurrentPosition(async pos => {
-    const { latitude: lat, longitude: lon } = pos.coords; HERE = { lat, lon, at: Date.now() }; startLive(); ME.follow = true;
+    const { latitude: lat, longitude: lon } = pos.coords; HERE = { lat, lon, at: Date.now() }; startLive(); trkWant = 'quiet';
     const p = await reverse(lat, lon).catch(() => ({})); if (!HOME || HOME.live !== false || Date.now() - (HOME.pinned || 0) > 3 * 3600000) { setHome({ ...p, lat, lon, name: p.name || 'Your location', live: true }); }
     loadLight?.(); loadGemFeed?.(); showHome(); drawTonight();
   }, () => { S.noGeo = true; drawTonight(); }, { enableHighAccuracy: true, timeout: 12000 });
@@ -4646,7 +4820,7 @@ if (sharedId) openShared(sharedId).then(ok => { if (!ok) showHome(true); });
 else if (location.hash.startsWith('#plan=')) loadPlan(decodePlan(location.hash.slice(6)));
 else if (resumed) { loadPlan(decodePlan(resumed.plan)); S.trip = { app: resumed.app, done: resumed.done || [] }; setTimeout(render, 600); }
 else showHome(true);
-try { navigator.permissions?.query({ name: 'geolocation' }).then(st => { if (st.state === 'granted') { ME.follow = document.body.classList.contains('home'); startLive(); } }).catch(() => {}); } catch {}
+try { navigator.permissions?.query({ name: 'geolocation' }).then(st => { if (st.state === 'granted') { if (document.body.classList.contains('home')) trkWant = 'quiet'; startLive(); } }).catch(() => {}); } catch {}
 </script>
 </body>
 </html>
