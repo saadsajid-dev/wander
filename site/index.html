@@ -3883,13 +3883,18 @@ $('#pmapBack').onclick = () => { document.body.classList.remove('pmap'); syncAtm
 function closeExplored() { document.body.classList.remove('pmap'); drawFog(false); doneMks.forEach(m => m.remove()); doneMks = []; setState(S.spots.length ? 'results' : 'home'); if (!S.spots.length) showHome(); else frame(); }
 $('#exClose').onclick = closeExplored;
 $('#reelBtn').onclick = async () => {
-  const since = Date.now() - 31 * 864e5, picks = doneList().filter(d => d.at > since).slice(0, 8).reverse();
+  // every place you stamped this calendar month (not just the last few), in the order you first went this month
+  const m0 = new Date(); m0.setDate(1); m0.setHours(0, 0, 0, 0); const since = +m0;
+  const picks = doneList().map(d => ({ d, ts: (d.visits || [d.at]).filter(t => t >= since) })).filter(x => x.ts.length).sort((a, b) => Math.min(...a.ts) - Math.min(...b.ts));
   if (picks.length < 2) return toast('Finish a couple more places this month first');
-  const month = new Date().toLocaleDateString(undefined, { month: 'long' });
-  const plan = { place: { name: `Your ${month}`, lat: picks[0].lat, lon: picks[0].lon }, t0: picks[0].at, sunset: null, wx: null, spots: picks.map((d, i) => ({ id: 'r' + i, name: d.name, kind: d.kind, cat: d.cat, lat: d.lat, lon: d.lon, arrive: d.at, leave: d.at, stay: 0 })) };
+  const month = new Date().toLocaleDateString(undefined, { month: 'long' }), visits = picks.reduce((a, x) => a + x.ts.length, 0), subs = new Set(picks.map(x => x.d.sub).filter(Boolean)).size;
+  const plan = { place: { name: `Your ${month}`, lat: picks[0].d.lat, lon: picks[0].d.lon }, noStart: true, t0: null, sunset: null, wx: null,
+    sub: `${picks.length} places · ${visits} visit${visits === 1 ? '' : 's'}${subs > 1 ? ` · ${subs} suburbs` : ''}`,
+    spots: picks.map(({ d, ts }, i) => ({ id: 'r' + i, name: d.name, kind: d.kind, cat: d.cat, lat: d.lat, lon: d.lon, suburb: d.sub, first: Math.min(...ts), n: ts.length })) };
   drawFog(false); recCancel = false; document.body.classList.add('recording'); $('#recTxt').textContent = 'Making your reel';
   try {
-    video = await recordTour(map, { ...plan, title: `Your ${month}` }, { photo: async x => (await photoFor(x))?.url, fmtT: t => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }), cancelled: () => recCancel, onProgress: f => $('#recTxt').textContent = `Making your reel · ${Math.round(f * 100)}%` });
+    const stats = [[String(picks.length), 'places'], [String(visits), visits === 1 ? 'visit' : 'visits'], subs > 1 && [String(subs), 'suburbs']].filter(Boolean);
+    video = await recordTour(map, { ...plan, title: `Your ${month}` }, { stats, sky: skyNow(picks[0].d, new Date()).c, label: p => new Date(p.first).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }) + (p.n > 1 ? ` · ${p.n}×` : ''), photo: async x => (await photoFor(x))?.url, fmtT: t => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }), cancelled: () => recCancel, onProgress: f => $('#recTxt').textContent = `Making your reel · ${Math.round(f * 100)}%` });
     $('#vid').src = URL.createObjectURL(video.blob); $('#vid').play().catch(() => {}); showMedia('video');
   } catch (e) { if (e.message !== 'cancelled') toast('This browser can’t record video'); }
   document.body.classList.remove('recording'); drawFog(document.body.classList.contains('explored'));
@@ -4776,7 +4781,7 @@ async function makeVideo() {
   recCancel = false; flying = false; select(-1);
   document.body.classList.add('recording'); $('#recTxt').textContent = 'Recording your tour';
   try {
-    video = await recordTour(map, planObj(), { fmtT, photo: async x => (await photoFor(x))?.url, cancelled: () => recCancel, onProgress: f => $('#recTxt').textContent = `Recording your tour · ${Math.round(f * 100)}%` });
+    video = await recordTour(map, planObj(), { fmtT, sky: skyNow(S.place, new Date(S.t0 || Date.now())).c, photo: async x => (await photoFor(x))?.url, cancelled: () => recCancel, onProgress: f => $('#recTxt').textContent = `Recording your tour · ${Math.round(f * 100)}%` });
     $('#vid').src = URL.createObjectURL(video.blob); $('#vid').play().catch(() => {});
     showMedia('video');
   } catch (e) { if (e.message !== 'cancelled') toast('This browser can’t record video. Try the story image.'); }
@@ -4838,7 +4843,7 @@ async function shareImage() {
   const url = planUrl(), title = `A day in ${S.place.name.split(',')[0]}`;
   try {
     toast('Drawing your picture…');
-    const blob = await storyImage(planObj(), { mapShot: (w, h) => mapShot(planObj(), w, h), done: S.trip?.done || S.spots.filter(x => S.doneHere.has(placeKey(x))).map(x => x.id), photo: async x => (await photoFor(x))?.url }), file = new File([blob], 'wander-day.png', { type: 'image/png' });
+    const blob = await storyImage(planObj(), { sky: skyNow(S.place, new Date(S.t0 || Date.now())).c, mapShot: (w, h) => mapShot(planObj(), w, h), done: S.trip?.done || S.spots.filter(x => S.doneHere.has(placeKey(x))).map(x => x.id), photo: async x => (await photoFor(x))?.url }), file = new File([blob], 'wander-day.png', { type: 'image/png' });
     video = { blob, ext: 'png', mime: 'image/png' }; return showMedia('image', blob);
   } catch (e) { if (e?.name !== 'AbortError') { try { await navigator.clipboard.writeText(url); toast('Link copied'); } catch { toast('Couldn’t share from this browser'); } } }
 };

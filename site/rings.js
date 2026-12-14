@@ -69,7 +69,7 @@ export function ringComposite(g, x, y, size, cur, prev = null, p = 1) {
   }
 }
 // the wordmark, drawn like the app's: heavy Bricolage, lower case, a glowing gold dot top-right
-export const DISP = '"Bricolage Grotesque", -apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, system-ui, sans-serif';
+export const DISP = '-apple-system, BlinkMacSystemFont, "SF Pro Display", Inter, system-ui, sans-serif';   // the app's own font
 export async function fontsReady() { try { await Promise.all([document.fonts.load(`800 64px "Bricolage Grotesque"`), document.fonts.load(`700 64px "Bricolage Grotesque"`), document.fonts.load(`600 40px Inter`), document.fonts.load(`500 40px Inter`)]); await document.fonts.ready; } catch {} }
 export function wordmark(g, x, y, px, { align = 'left', color = '#f5f6f8' } = {}) {
   g.save(); g.font = `800 ${px}px ${DISP}`; g.textBaseline = 'alphabetic';
