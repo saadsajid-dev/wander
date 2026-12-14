@@ -1558,6 +1558,24 @@ body.plan #plan.full.ymap{top:auto!important;max-height:calc(100% - var(--safe-t
 #plan.full.ymap .whead #wBack{width:44px;height:44px;border-radius:50%;background:var(--slabbg)!important;-webkit-backdrop-filter:blur(24px) saturate(170%);backdrop-filter:blur(24px) saturate(170%);color:var(--ink)}
 .wchip{max-width:70%;cursor:pointer}
 #plan:not(.ymap) .wchip{background:rgba(255,255,255,.08);box-shadow:none}
+/* every Your day step is the same sheet over the live map, like When / Getting there / More filters */
+body.plan #plan.full.ymap{background:linear-gradient(180deg,#24252b,#17181c)!important;border-radius:28px 28px 0 0!important}
+#plan.full.ymap .whead #wBack{border-radius:50%!important;width:44px!important;height:44px!important;display:grid;place-items:center;padding:0}
+#plan.full.ymap.ysum .whead{gap:8px;align-items:center}
+#plan.full.ymap.ysum .wchip{height:44px;padding:0 14px 0 13px;box-sizing:border-box}
+/* sub-steps: back chevron and title on one line inside the sheet, no place chip (same as the editor sheets) */
+#plan.full.ymap:not(.ysum) .whead{position:absolute!important;top:16px!important;left:10px!important;right:auto!important}
+#plan.full.ymap:not(.ysum) .whead #wBack{background:transparent!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+#plan.full.ymap:not(.ysum) .wchip{display:none}
+#plan.full.ymap:not(.ysum) .step .q{font-size:28px!important;padding:7px 0 0 46px;line-height:1.15!important;margin:0 0 6px!important}
+#plan.full.ymap:not(.ysum) .step .qs{margin:0 0 16px}
+/* ---- one selection style everywhere: a soft orange fill with an orange ring, white text. Segmented controls stay grey (iOS) ---- */
+.opt[aria-pressed=true],.chip[aria-pressed=true],.chip.gem[aria-pressed=true],.dietgrid button[aria-pressed=true],.tile2[aria-pressed=true],#sunList li.on,.rateopts button[aria-pressed=true],.mood .mchip[aria-pressed=true]{background:rgba(255,106,61,.16)!important;box-shadow:inset 0 0 0 2px var(--acc)!important;color:#fff!important;border:0!important}
+.opt[aria-pressed=true] small,.opt[aria-pressed=true] b{color:inherit!important}.opt[aria-pressed=true] small{opacity:.7}
+.tile2[aria-pressed=true]::after{background:var(--acc)!important}
+/* a disabled main button looks switched off, not muddy */
+.cta:disabled,.step .cta:disabled{background:var(--s2)!important;color:var(--lab2)!important;opacity:1!important;filter:none!important;box-shadow:none!important}
+.timein{box-sizing:border-box;max-width:100%;min-width:0;display:block;-webkit-appearance:none;appearance:none;text-align:left}
 /* one quiet row for "same as last time", so Plan my day is the one orange call to action */
 .ylast{background:var(--s1)!important;box-shadow:none!important;border:0!important}
 .ylast .yl-i{color:var(--lab2)!important}
@@ -2178,7 +2196,7 @@ function searchSteps(p) {
 }
 const VC = { scenic: '#ffc53d', nature: '#34d399', beaches: '#60a5fa', food: '#ff6a3d', culture: '#c084fc' };
 function showStep(st) {
-  $('#plan').classList.toggle('ymap', st === 'sum');
+  $('#plan').classList.add('ymap'); $('#plan').classList.toggle('ysum', st === 'sum');
   step = st; const list = STEPS(), at = list.indexOf(st);
   $$('#plan .step').forEach(e => e.classList.toggle('on', e.dataset.s === st));
   $('#wDots').innerHTML = ''; drawDay();
@@ -2347,7 +2365,7 @@ function turnMap() {
 }
 /* ---- choosing an area (Getting there, sunrise/sunset): the ring stays in the middle of the open map and the map moves under it.
    Wherever you leave it is where the day starts; the arrow brings it back to you. ---- */
-function centreRing() { const b = document.body.classList; return !!S.place && ((b.contains('editing') && b.contains('clear')) || (b.contains('plan') && !b.contains('editing') && $('#plan').classList.contains('ymap')) || (b.contains('sun') && !$('#sunAsk').classList.contains('hidden'))); }
+function centreRing() { const b = document.body.classList; return !!S.place && ((b.contains('editing') && b.contains('clear')) || (b.contains('plan') && !b.contains('editing') && $('#plan').classList.contains('ysum')) || (b.contains('sun') && !$('#sunAsk').classList.contains('hidden'))); }
 const ringOpts = () => document.body.classList.contains('sun') ? SUNO() : {};
 function ringPt() { const p = fitPad(ringOpts()); return [(p.left + innerWidth - p.right) / 2, (p.top + innerHeight - p.bottom) / 2]; }
 const RC = { on: false, gest: false, seq: 0 };
@@ -2394,7 +2412,7 @@ let mcRaf = 0;
 function placeMapCtl() { if (!mcRaf) mcRaf = requestAnimationFrame(placeMapCtlNow); }
 function placeMapCtlNow() {
   mcRaf = 0; const box = $('#mapCtl'), b = document.body.classList; if (!box) return;
-  const hide = b.contains('typing') || b.contains('loading') || b.contains('intro') || (b.contains('plan') && !b.contains('editing') && !$('#plan').classList.contains('ymap')) || ['explored', 'gems', 'gem'].some(c => b.contains(c) && !b.contains('pmap'));
+  const hide = b.contains('typing') || b.contains('loading') || b.contains('intro') || (b.contains('plan') && !b.contains('editing') && !$('#plan').classList.contains('ysum')) || ['explored', 'gems', 'gem'].some(c => b.contains(c) && !b.contains('pmap'));
   box.classList.toggle('off', hide); if (hide) return;
   box.style.pointerEvents = 'none'; [...box.children].forEach(c => c.style.visibility = 'hidden');
   const x = innerWidth - 36; let y = innerHeight - 8;
