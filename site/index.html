@@ -566,9 +566,15 @@ body.gems #gemsSheet{transform:none;opacity:1;pointer-events:auto}
 @keyframes sunbreath{50%{transform:scale(1.18);opacity:.75}}
 @media(prefers-reduced-motion:reduce){#sunEdge .se-sun::before{animation:none}}
 /* which way you're facing */
-.start .rot{position:absolute;left:50%;top:50%;width:0;height:0;will-change:transform;opacity:0;transition:opacity .5s ease}
-.start .beam{position:absolute;left:0;bottom:0;width:96px;height:84px;transform:translateX(-50%);pointer-events:none;background:radial-gradient(ellipse 50% 100% at 50% 100%,rgba(96,165,250,.6),rgba(96,165,250,.18) 55%,rgba(96,165,250,0) 80%);clip-path:polygon(50% 100%,8% 0,92% 0)}
-.start.facing .rot{opacity:1}
+.me{width:22px;height:22px;position:relative}
+.me .dot{position:absolute;inset:0;border-radius:50%;background:#3b82f6;border:3px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.45);z-index:2}
+.me .acc{position:absolute;left:50%;top:50%;width:var(--a,0px);height:var(--a,0px);transform:translate(-50%,-50%);border-radius:50%;background:rgba(59,130,246,.14);border:1px solid rgba(59,130,246,.32);pointer-events:none;transition:width .6s ease,height .6s ease}
+.me .halo{position:absolute;inset:-9px;border-radius:50%;background:rgba(59,130,246,.22);animation:meBreath 2.6s ease-in-out infinite;pointer-events:none}
+@keyframes meBreath{50%{transform:scale(1.25);opacity:.55}}
+.me.stale .dot{background:#8e8e93}.me.stale .halo{display:none}
+.me .rot{position:absolute;left:50%;top:50%;width:0;height:0;will-change:transform;opacity:0;transition:opacity .5s ease;z-index:1}
+.me .beam{position:absolute;left:0;bottom:0;width:96px;height:84px;transform:translateX(-50%);pointer-events:none;background:radial-gradient(ellipse 50% 100% at 50% 100%,rgba(96,165,250,.6),rgba(96,165,250,.18) 55%,rgba(96,165,250,0) 80%);clip-path:polygon(50% 100%,8% 0,92% 0)}
+.me.facing .rot{opacity:1}
 /* home card */
 .tonight .xbtn{position:absolute;top:8px;right:8px;z-index:2;color:var(--mut);margin:0}
 .tn-h{margin:10px 0 0;font-size:13px;color:var(--ink);opacity:.85;position:relative;display:flex;align-items:center;gap:8px}
@@ -807,8 +813,8 @@ body.video #results,body.video #top{opacity:0!important;pointer-events:none!impo
 .mk.on .pin{transform:scale(1.2);box-shadow:0 0 0 6px color-mix(in srgb,var(--c) 30%,transparent),0 6px 16px rgba(0,0,0,.5)}
 .mk.on .tag{border-color:color-mix(in srgb,var(--c) 70%,transparent)}
 .mk.on .tag small{display:block}
-.start{width:16px;height:16px;border-radius:50%;background:#fff;border:3px solid #3b82f6;box-shadow:0 0 0 6px rgba(59,130,246,.25)}
-.start::after{content:"";position:absolute;inset:-14px;border-radius:50%;border:2px solid rgba(59,130,246,.55);animation:ping 2s ease-out infinite}
+.start{width:16px;height:16px;border-radius:50%;background:#fff;border:4px solid var(--acc);box-shadow:0 1px 6px rgba(0,0,0,.5)}
+.start.atme{display:none}
 @keyframes ping{from{transform:scale(.4);opacity:1}to{transform:scale(1.5);opacity:0}}
 .rh{width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid var(--acc);box-shadow:0 4px 14px rgba(0,0,0,.45);cursor:grab;touch-action:none;display:none;place-items:center;color:var(--acc)}
 body.plan .rh{display:grid}
@@ -2141,9 +2147,74 @@ $('#edDone').onclick = closeEditor; $('#edBack').onclick = closeEditor; $('#scri
 
 /* ---------------- place + radius preview ---------------- */
 function setStart(p) {
-  if (!S.startMk) S.startMk = new maplibregl.Marker({ element: Object.assign(document.createElement('div'), { className: 'start', innerHTML: '<i class="rot"><i class="beam"></i></i>' }), rotationAlignment: 'map', pitchAlignment: 'map' });
-  S.startMk.getElement().onclick = startCompass;
-  S.startMk.setLngLat([p.lon, p.lat]).addTo(map); drawHeading();
+  if (!S.startMk) S.startMk = new maplibregl.Marker({ element: Object.assign(document.createElement('div'), { className: 'start' }) });
+  S.startMk.setLngLat([p.lon, p.lat]).addTo(map); syncStart(); drawHeading();
+}
+function syncStart() { const mk = S.startMk; if (!mk) return; const ll = mk.getLngLat(); mk.getElement().classList.toggle('atme', !!(ME.shown && km(ME.shown, { lat: ll.lat, lon: ll.lng }) < .2)); }
+
+/* ---------------- you: a live blue dot that follows you, like Maps ----------------
+   watchPosition streams fixes; between fixes the dot glides at the speed you're moving, so on a train it slides
+   along the line instead of hopping. On Tonight the map follows you until you move it yourself; tap the dot to follow again. */
+const ME = { mk: null, shown: null, from: null, to: null, t0: 0, dur: 1000, raf: 0, acc: 0, watch: null, follow: false, lastFix: 0, course: null, staleT: 0 };
+function startLive() {
+  if (ME.watch != null || !navigator.geolocation) return;
+  ME.watch = navigator.geolocation.watchPosition(onFix, e => { if (e.code === 1) stopLive(); }, { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
+}
+function stopLive() { if (ME.watch != null) navigator.geolocation.clearWatch(ME.watch); ME.watch = null; }
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (ME.watch != null) { stopLive(); ME.resume = true; } } else if (ME.resume) { ME.resume = false; startLive(); } });
+function onFix(pos) {
+  const c = pos.coords, now = performance.now(), p = { lat: c.latitude, lon: c.longitude };
+  if (ME.to && c.accuracy > 1500 && ME.acc < 300) return;   // ignore a very rough fix (a cell tower) once we have a good one
+  HERE = { ...p, at: Date.now() };
+  ME.acc = c.accuracy || 0;
+  ME.course = c.heading != null && !isNaN(c.heading) && (c.speed || 0) > 1.5 ? c.heading : null;
+  if (!ME.mk) {
+    const el = document.createElement('div'); el.className = 'me'; el.setAttribute('role', 'button'); el.setAttribute('aria-label', 'You are here. Tap to follow');
+    el.innerHTML = '<i class="acc"></i><i class="halo"></i><i class="rot"><i class="beam"></i></i><i class="dot"></i>';
+    el.onclick = e => { e.stopPropagation(); startCompass(); followMe(); };
+    ME.mk = new maplibregl.Marker({ element: el, rotationAlignment: 'map', pitchAlignment: 'map' }).setLngLat([p.lon, p.lat]).addTo(map);
+    ME.shown = p;
+  }
+  const gap = ME.lastFix ? now - ME.lastFix : 1000; ME.lastFix = now;
+  ME.from = ME.shown && km(ME.shown, p) < 30 ? ME.shown : p; ME.to = p; ME.t0 = now; ME.dur = Math.max(350, Math.min(2500, gap * 1.05));
+  if (!ME.raf) ME.raf = requestAnimationFrame(meTick);
+  if (ME.course != null && !compassOn) heading = ME.course;
+  ME.mk.getElement().classList.remove('stale'); clearTimeout(ME.staleT); ME.staleT = setTimeout(() => ME.mk?.getElement().classList.add('stale'), 120000);
+  meAcc(); drawHeading(); liveHome(p);
+  if (!ME.sunAt || km(ME.sunAt, p) > .15) { ME.sunAt = p; try { sunSync(); } catch {} }
+}
+function meTick(now) {
+  ME.raf = 0; if (!ME.to || !ME.mk) return;
+  const k = Math.min(1, (now - ME.t0) / ME.dur), prev = ME.shown;
+  ME.shown = { lat: ME.from.lat + (ME.to.lat - ME.from.lat) * k, lon: ME.from.lon + (ME.to.lon - ME.from.lon) * k };
+  ME.mk.setLngLat([ME.shown.lon, ME.shown.lat]);
+  if (ME.follow && prev && !map.isMoving()) { const ce = map.getCenter(); map.jumpTo({ center: [ce.lng + ME.shown.lon - prev.lon, ce.lat + ME.shown.lat - prev.lat] }); }
+  if (k < 1) ME.raf = requestAnimationFrame(meTick); else syncStart();
+}
+// the faint circle around the dot is how sure the phone is of where you are
+function meAcc() {
+  const el = ME.mk?.getElement(); if (!el || !ME.shown) return;
+  const mpp = 40075016.686 * Math.cos(ME.shown.lat * Math.PI / 180) / (512 * Math.pow(2, map.getZoom())), d = 2 * ME.acc / mpp;
+  el.style.setProperty('--a', (ME.acc > 20 && d > 30 ? Math.min(d, 600) : 0).toFixed(0) + 'px');
+}
+map.on('zoom', meAcc);
+// your own pan or pinch stops the following; tapping your dot brings it back
+map.on('dragstart', e => { if (e.originalEvent) ME.follow = false; });
+function followMe() {
+  if (!ME.shown) return locateQuiet();
+  ME.follow = true; map.easeTo({ center: [ME.shown.lon, ME.shown.lat], zoom: Math.max(map.getZoom(), 13), duration: reduce ? 0 : 700 });
+}
+// Tonight is about where you are now: when you've moved, "here" moves with you (unless you picked another place)
+let homeUpd = 0;
+async function liveHome(p) {
+  if (HOME && HOME.live === false && Date.now() - (HOME.pinned || 0) < 3 * 3600000) return;   // a place you picked holds for a few hours
+  if (HOME && km(HOME, p) < .6) return;
+  if (Date.now() - homeUpd < 40000) return; homeUpd = Date.now();
+  const r = await reverse(p.lat, p.lon).catch(() => ({}));
+  const far = !LIGHT.at || !HOME || km(HOME, p) > 8;
+  setHome({ ...r, ...p, name: r.name || 'Your location', live: true });
+  if (far) loadLight(); else { LIGHT.at = HOME; drawTonight(); }
+  if (document.body.classList.contains('home') && !S.place) { setStart(HOME); try { sunSync(); } catch {} }
 }
 /* the beam on your dot shows which way your phone faces; only when the dot is where you actually are */
 let heading = null, compassOn = false, HERE = null, headT = 0;
@@ -2164,7 +2235,7 @@ function onOri(e) {
 // shortest way round, eased, and never unwound through 360
 let headShown = null, headRaf = 0, headLast = 0;
 function headTick(now) {
-  headRaf = 0; const el = S.startMk?.getElement().querySelector('.rot'); if (!el || heading == null) return;
+  headRaf = 0; const el = ME.mk?.getElement().querySelector('.rot'); if (!el || heading == null) return;
   if (headShown == null) headShown = heading;
   const dt = Math.min(64, now - (headLast || now)); headLast = now;
   const d = ((heading - headShown) % 360 + 540) % 360 - 180;
@@ -2174,10 +2245,10 @@ function headTick(now) {
 }
 // ask for the compass on the first tap anywhere (iPhone needs a tap), so the dot can show which way you face
 addEventListener('touchend', function first(e) { if (e.target.closest?.('input,textarea')) return; removeEventListener('touchend', first, true); startCompass(); }, true);
-function atHere() { const p = S.startMk?.getLngLat(); return !!(p && HERE && Date.now() - HERE.at < 30 * 60000 && km(HERE, { lat: p.lat, lon: p.lng }) < .4); }
+function atHere() { return !!(ME.mk && HERE && Date.now() - HERE.at < 10 * 60000); }
 function drawHeading() {
-  const mk = S.startMk; if (!mk) return;
-  const on = heading != null && atHere(); mk.getElement().classList.toggle('facing', on);
+  const mk = ME.mk;
+  const on = heading != null && atHere(); mk?.getElement().classList.toggle('facing', on);
   if (on && !headRaf) headRaf = requestAnimationFrame(headTick);
   sunHint();
 }
@@ -2499,7 +2570,7 @@ const compass = az => COMPASS[Math.round((((az % 360) + 360) % 360) / 22.5) % 16
 const sameDay = t => new Date(t).toDateString() === new Date().toDateString();
 const fmtIn = ms => { const m = Math.max(1, Math.round(ms / 60000)), h = Math.floor(m / 60); return h ? `${h} h ${m % 60} min` : `${m} min`; };
 const hhmm = t => { const d = new Date(t); return `${pad(d.getHours())}:${pad(d.getMinutes())}`; };
-function setHome(p) { if (!isFinite(p?.lat)) return; HOME = { name: String(p.name || 'Your location').split(',')[0], lat: p.lat, lon: p.lon }; try { localStorage.setItem('wander-home', JSON.stringify(HOME)); } catch {} }
+function setHome(p) { if (!isFinite(p?.lat)) return; HOME = { name: String(p.name || 'Your location').split(',')[0], lat: p.lat, lon: p.lon, live: p.live ?? !!p.here }; if (HOME.live === false) HOME.pinned = Date.now(); try { localStorage.setItem('wander-home', JSON.stringify(HOME)); } catch {} }
 async function loadLight() {
   drawTonight(); if (!HOME) return;
   const h = HOME, wx = await getWeather(h.lat, h.lon); if (h !== HOME || !wx) return;
@@ -2996,7 +3067,7 @@ function homePins() {
 function showHome(first = false) {
   loadLight(); loadGemFeed().then(homePins); homePins();
   if (!HOME) return;
-  spinning = false; proj(false); setStart(HOME);
+  spinning = false; proj(false); setStart(HOME); ME.follow = HOME.live !== false;
   const cam = homeCam();
   first || reduce ? map.jumpTo(cam) : map.flyTo({ ...cam, duration: 1600, essential: true });
 }
@@ -3070,8 +3141,8 @@ function mustStop(g) {
 function locateQuiet() {
   if (!navigator.geolocation) return drawTonight();
   navigator.geolocation.getCurrentPosition(async pos => {
-    const { latitude: lat, longitude: lon } = pos.coords; HERE = { lat, lon, at: Date.now() };
-    const p = await reverse(lat, lon).catch(() => ({})); if (!HOME) setHome({ ...p, lat, lon, name: p.name || 'Your location' });
+    const { latitude: lat, longitude: lon } = pos.coords; HERE = { lat, lon, at: Date.now() }; startLive(); ME.follow = true;
+    const p = await reverse(lat, lon).catch(() => ({})); if (!HOME || HOME.live !== false || Date.now() - (HOME.pinned || 0) > 3 * 3600000) { setHome({ ...p, lat, lon, name: p.name || 'Your location', live: true }); }
     loadLight?.(); loadGemFeed?.(); showHome(); drawTonight();
   }, () => { S.noGeo = true; drawTonight(); }, { enableHighAccuracy: true, timeout: 12000 });
 }
@@ -3079,7 +3150,7 @@ function locateMe() {
   if (!navigator.geolocation) { toast('Location isn’t available here. Type a place instead.'); $('#needPlace').classList.remove('hidden'); return $('#q').focus(); }
   $('#locate').classList.add('busy');
   navigator.geolocation.getCurrentPosition(async pos => {
-    const { latitude: lat, longitude: lon } = pos.coords; HERE = { lat, lon, at: Date.now() };
+    const { latitude: lat, longitude: lon } = pos.coords; HERE = { lat, lon, at: Date.now() }; startLive();
     const p = await reverse(lat, lon); $('#locate').classList.remove('busy');
     onPlace({ ...p, lat, lon, name: p.name || 'Your location', here: true });
   }, () => { $('#locate').classList.remove('busy'); S.noGeo = true; drawTonight(); toast('Location is off. Type a place instead.'); $('#needPlace').classList.remove('hidden'); $('#q').focus(); }, { enableHighAccuracy: true, timeout: 12000 });
@@ -4572,7 +4643,7 @@ if (sharedId) openShared(sharedId).then(ok => { if (!ok) showHome(true); });
 else if (location.hash.startsWith('#plan=')) loadPlan(decodePlan(location.hash.slice(6)));
 else if (resumed) { loadPlan(decodePlan(resumed.plan)); S.trip = { app: resumed.app, done: resumed.done || [] }; setTimeout(render, 600); }
 else showHome(true);
-try { navigator.permissions?.query({ name: 'geolocation' }).then(st => { if (st.state === 'granted') navigator.geolocation.getCurrentPosition(pos => { HERE = { lat: pos.coords.latitude, lon: pos.coords.longitude, at: Date.now() }; drawHeading(); }, () => {}, { maximumAge: 60000, timeout: 10000 }); }).catch(() => {}); } catch {}
+try { navigator.permissions?.query({ name: 'geolocation' }).then(st => { if (st.state === 'granted') { ME.follow = document.body.classList.contains('home'); startLive(); } }).catch(() => {}); } catch {}
 </script>
 </body>
 </html>
