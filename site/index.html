@@ -2135,6 +2135,24 @@ function sunAvailable() {
   return !!(L && L.kind === 'sunset' && !F.day && L.t > Date.now() + 20 * 60000 && L.t - startTime() <= F.mins * 60000 + 45 * 60000) && L;
 }
 const STEPS = () => ['sum'];
+// what the status line says while it searches: only what you actually asked for
+const VIBE_LINE = {
+  scenic: 'Finding lookouts and open views…', nature: 'Finding parks, trails and quiet green spots…', beaches: 'Finding beaches and spots by the water…',
+  food: 'Finding places to eat…', culture: 'Finding galleries, museums and local history…'
+};
+const VIBE_WORD = { scenic: 'views', nature: 'parks and trails', beaches: 'beaches', food: 'food', culture: 'culture' };
+function searchSteps(p) {
+  const v = (p.vibes || []).filter(k => VIBE_LINE[k]), out = ['Reading the map around ' + p.name.split(',')[0] + '…'];
+  if (p.wx?.rain) out.push('Rain on the way, so favouring indoor spots…');
+  const food = () => { const d = (p.diets || []).map(x => ({ halal: 'halal', veg: 'vegetarian', vegetarian: 'vegetarian', vegan: 'vegan', gf: 'gluten-free' })[x] || x); return d.length ? `Finding ${d.join(' and ')} places to eat…` : VIBE_LINE.food; };
+  if (!v.length) out.push('Finding good spots nearby…');
+  else if (v.length <= 2) v.forEach(k => out.push(k === 'food' ? food() : VIBE_LINE[k]));
+  else { const w = v.map(k => VIBE_WORD[k]); out.push(`Finding ${w.slice(0, -1).join(', ')} and ${w[w.length - 1]}…`); if (v.includes('food') && (p.diets || []).length) out.push(food()); }
+  if (p.gems) out.push('Checking which ones are hidden gems…');
+  if (p.sunset) out.push('Saving a spot for the sunset…');
+  out.push('Fitting it into your time…');
+  return out;
+}
 function showStep(st) {
   step = st; const list = STEPS(), at = list.indexOf(st);
   $$('#plan .step').forEach(e => e.classList.toggle('on', e.dataset.s === st));
@@ -3360,7 +3378,7 @@ async function run(p, shuffle) {
   say('Checking the weather and the light…');
   const wx = await getWeather(p.lat, p.lon); S.wxRaw = wx; p.wx = weatherFor(wx, p.t0, p.budget);
   if (S.forceRain) p.wx = { text: 'Indoor picks', temp: null, ...p.wx, rain: true };
-  const steps = ['Reading the map around ' + p.name.split(',')[0] + '…', p.wx?.rain ? 'Rain on the way, favouring indoor spots…' : 'Finding lookouts, falls and quiet corners…', 'Checking which spots are hidden gems…', 'Fitting it into your time…'];
+  const steps = searchSteps(p);
   if (id !== S.runId) return;
   let si = 0; say(steps[0]); const tick = S.tick = setInterval(() => say(steps[Math.min(++si, steps.length - 1)]), 2400);
   let data;
