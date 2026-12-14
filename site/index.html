@@ -1846,6 +1846,7 @@ import { ringSetup, ringFrame, ringComposite } from './rings.js';
 import { atmos, atmosMood, collect, release, embers, sweep, haptic } from './fx.js';
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const S = { place: null, spots: [], pool: [], skipped: new Set(), sel: -1, mode: 'drive', r: 10, markers: [], startMk: null, handle: null, api: true, t0: null, budget: 240, sunset: null, wx: null, gemsOn: false, preset: null };
 
@@ -2655,7 +2656,7 @@ function morphSearch(from) {
 // sized to the space above the keyboard
 {
   const vv = window.visualViewport, root = document.documentElement;
-  const fit = () => { if (!vv) return; root.style.setProperty('--vvh', vv.height + 'px'); const kb = Math.max(0, root.clientHeight - vv.height - vv.offsetTop); root.style.setProperty('--kb', kb + 'px'); root.style.setProperty('--kbsafe', kb > 40 ? '0px' : 'var(--safe-b,0px)'); if (document.body.classList.contains('typing') && (scrollY || vv.offsetTop)) scrollTo(0, 0); };
+  const fit = () => { if (!vv) return; root.style.setProperty('--vvh', vv.height + 'px'); const kb0 = Math.max(0, root.clientHeight - vv.height - vv.offsetTop), kb = kb0 > 120 && IOS ? kb0 + 50 : kb0; root.style.setProperty('--kb', kb + 'px'); root.style.setProperty('--kbsafe', kb > 40 ? '0px' : 'var(--safe-b,0px)'); if (document.body.classList.contains('typing') && (scrollY || vv.offsetTop)) scrollTo(0, 0); };
   vv?.addEventListener('resize', fit); vv?.addEventListener('scroll', fit); fit();
   const scroller = el => { for (let n = el; n && n !== document.body; n = n.parentElement) { if (n.scrollHeight > n.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(n).overflowY)) return n; } return null; };
   let y0 = 0;
