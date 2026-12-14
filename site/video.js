@@ -10,6 +10,9 @@ const SANS = '-apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui
 const W = 720, H = 1280, ACC = '#ff6a3d', OK = '#34d399', INK = '#f5f6f8', MUT = 'rgba(235,235,245,.62)';
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const OUTRO = 3600;
+const CATS = { scenic: '#ffc53d', nature: '#34d399', beaches: '#60a5fa', food: '#ff6a3d', culture: '#c084fc' }, colOf = s => CATS[s.cat] || '#ff6a3d', inkOn = c => ['#ffc53d', '#34d399'].includes(c) ? '#1a1300' : '#fff';
+// sky colours arrive as hex or rgb(); give them an alpha either way (a bad colour string makes the recorder throw)
+const withA = (c, a) => { const m = String(c).match(/^#([0-9a-f]{6})$/i); const [r, g, b] = m ? [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16)) : (String(c).match(/\d+(\.\d+)?/g) || [0, 0, 0]).map(Number); return `rgba(${r},${g},${b},${a})`; };
 
 export function videoSupported() {
   return !!(window.MediaRecorder && HTMLCanvasElement.prototype.captureStream && pickMime());
@@ -52,10 +55,10 @@ export async function recordTour(map, plan, { fmtT, photo = null, onProgress = (
   if (photo) await Promise.all(spots.slice(0, 30).map(async p => { try { const im = await loadImg(await photo(p)); if (im) photos.set(p.id, im); } catch {} }));
   let cur = -1, phase = 'intro', running = true, phaseT = performance.now();
 
-  const pin = (x, y, r, label, big) => {
-    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3; ctx.fillStyle = ACC; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.restore();
+  const pin = (x, y, r, label, big, col = ACC) => {
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 10; ctx.shadowOffsetY = 3; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.restore();
     ctx.strokeStyle = '#fff'; ctx.lineWidth = big ? 4 : 3; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.stroke();
-    ctx.fillStyle = '#fff'; ctx.font = `700 ${big ? 20 : 15}px ${SANS}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, x, y + 1);
+    ctx.fillStyle = inkOn(col); ctx.font = `700 ${big ? 20 : 15}px ${SANS}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, x, y + 1);
     ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
   };
   const statRow = (x, y, a = 1) => { ctx.save(); ctx.globalAlpha = a; nums.forEach(([v, l]) => { ctx.font = `700 46px ${DISP}`; ctx.fillStyle = INK; ctx.fillText(v, x, y); const vw = ctx.measureText(v).width; ctx.font = `500 22px ${SANS}`; ctx.fillStyle = MUT; if (l) ctx.fillText(l, x + vw + 7, y); x += vw + (l ? 7 + ctx.measureText(l).width : 0) + 36; }); ctx.restore(); };
@@ -70,12 +73,12 @@ export async function recordTour(map, plan, { fmtT, photo = null, onProgress = (
     // start (your blue dot) and the numbered stops
     const [sx, sy] = P([plan.place.lon, plan.place.lat]);
     if (!plan.noStart) { ctx.fillStyle = 'rgba(10,132,255,.28)'; ctx.beginPath(); ctx.arc(sx, sy, 17, 0, 7); ctx.fill(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(sx, sy, 10, 0, 7); ctx.fill(); ctx.fillStyle = '#3b82f6'; ctx.beginPath(); ctx.arc(sx, sy, 6.5, 0, 7); ctx.fill(); }
-    spots.forEach((p, i) => { if (i === cur) return; const [x, y] = P([p.lon, p.lat]); if (x < -40 || x > W + 40 || y < -40 || y > H + 40) return; pin(x, y, 15, String(i + 1), false); });
-    if (cur >= 0) { const p = spots[cur], [x, y] = P([p.lon, p.lat]); pin(x, y, 23, String(cur + 1), true); }
+    spots.forEach((p, i) => { if (i === cur) return; const [x, y] = P([p.lon, p.lat]); if (x < -40 || x > W + 40 || y < -40 || y > H + 40) return; pin(x, y, 15, String(i + 1), false, colOf(p)); });
+    if (cur >= 0) { const p = spots[cur], [x, y] = P([p.lon, p.lat]); pin(x, y, 23, String(cur + 1), true, colOf(p)); }
 
     // the sky of the hour as a band at the top, with the title in it
     const tIn = phase === 'intro' ? easeOut(since / 800) : 1;
-    const sg = ctx.createLinearGradient(0, 0, 0, 470); sg.addColorStop(0, top); sg.addColorStop(.38, mid); sg.addColorStop(.6, hor + 'b0'); sg.addColorStop(.8, hor + '40'); sg.addColorStop(1, hor + '00');
+    const sg = ctx.createLinearGradient(0, 0, 0, 470); sg.addColorStop(0, top); sg.addColorStop(.38, mid); sg.addColorStop(.6, withA(hor, .69)); sg.addColorStop(.8, withA(hor, .25)); sg.addColorStop(1, withA(hor, 0));
     ctx.save(); ctx.globalAlpha = .92; ctx.fillStyle = sg; ctx.fillRect(0, 0, W, 470); ctx.restore();
     ctx.save(); ctx.globalAlpha = tIn; ctx.translate(0, (1 - tIn) * 14);
     wordmark(ctx, 44, 152, 30, { color: 'rgba(255,255,255,.92)' });

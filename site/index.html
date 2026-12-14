@@ -824,6 +824,7 @@ body.video #results,body.video #top{opacity:0!important;pointer-events:none!impo
 .mk{position:relative;width:0;height:0;cursor:pointer}
 .mk .pin{position:absolute;left:-14px;top:-14px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:13px;color:#fff;background:var(--c);border:2.5px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.45);transition:transform .2s}
 .mk.gem .pin{color:#241a00}
+.mk.lite .pin{color:#1a1300}
 .mk .tag{position:absolute;left:20px;top:0;transform:translateY(-50%);padding:5px 9px;border-radius:10px;white-space:nowrap;font-size:12.5px;font-weight:600;line-height:1.25;background:rgba(20,21,24,.86);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.35);transition:opacity .2s}
 .mk .tag em{display:block;font-style:normal;font-size:11px;font-weight:600;color:var(--mut)}
 .mk .tag em .d{color:var(--ok)}.mk .tag em .lq{color:var(--gold)}
@@ -3952,7 +3953,7 @@ function drawRoute() {
   map.getSource('route').setData(coords.length > 1 ? { type: 'Feature', geometry: { type: 'LineString', coordinates: coords } } : E);
   if (!S.markers.length) S.spots.forEach((s, i) => {
     const el = document.createElement('div');
-    el.className = 'mk' + (s.hidden ? ' gem' : ''); el.style.setProperty('--c', s.hidden ? '#ffc53d' : '#ff6a3d');
+    const col = CATC[s.cat] || '#ff6a3d'; el.className = 'mk' + (s.hidden ? ' gem' : '') + (['scenic', 'nature'].includes(s.cat) ? ' lite' : ''); el.style.setProperty('--c', col);
     const sub = [s.arrive && esc(fmtT(s.arrive)), ...(s.diets || []).map(d => `<span class="${/^Likely/.test(d) ? 'lq' : 'd'}">${esc(d)}</span>`)].filter(Boolean).join(' · ');
     el.innerHTML = `<div class="pin">${i + 1}</div><div class="tag">${esc(s.name)}${sub ? `<em>${sub}</em>` : ''}</div>`;
     el.addEventListener('click', ev => { ev.stopPropagation(); select(i, true, true); });

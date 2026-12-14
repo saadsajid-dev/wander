@@ -6,7 +6,7 @@ import { wordmark, fontsReady, DISP } from './rings.js';
 
 const W = 1080, H = 1920, ACC = '#ff6a3d', GOLD = '#ffc53d', OK = '#34d399', INK = '#f5f6f8', MUT = 'rgba(235,235,245,.6)', DIM = 'rgba(235,235,245,.38)';
 const SANS = '-apple-system, BlinkMacSystemFont, "SF Pro Text", Inter, system-ui, sans-serif';
-const CATS = { scenic: GOLD, nature: OK, beaches: '#60a5fa', food: ACC, culture: '#c084fc' };
+const CATS = { scenic: GOLD, nature: OK, beaches: '#60a5fa', food: ACC, culture: '#c084fc' }, colOf = s => CATS[s.cat] || ACC, inkOn = c => [GOLD, OK].includes(c) ? '#1a1300' : '#fff';
 const time = t => new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }).replace(/\s?([AP]M)/i, (m, x) => ' ' + x.toLowerCase());
 
 function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
@@ -85,8 +85,8 @@ function paint(g, plan, spots, stamped, photos, shot, sky) {
   y += 110;
 
   // ---- the map with the route (the hero), sized to leave room for the stops
-  const show = Math.min(n, n > 5 ? 4 : 5), rowH = 92, listH = show * rowH + (n > show ? 50 : 0);
-  const footY = 1700, mapH = Math.max(460, Math.min(980, footY - 60 - listH - 50 - y));   // the map takes whatever the stops don't need
+  const show = Math.min(n, 8), rowH = n > 5 ? 80 : 92, listH = show * rowH + (n > show ? 50 : 0);
+  const footY = 1700, mapH = Math.max(380, Math.min(980, footY - 60 - listH - 50 - y));   // the map takes whatever the stops don't need
   const box = { x: 60, y, w: W - 120, h: mapH }, pts = [plan.place, ...spots];
   g.save(); rr(g, box.x, box.y, box.w, box.h, 48); g.fillStyle = '#16171b'; g.fill(); g.clip();
   let P;
@@ -112,9 +112,9 @@ function paint(g, plan, spots, stamped, photos, shot, sky) {
   g.fillStyle = '#fff'; g.beginPath(); g.arc(cx0, cy0, 15, 0, 7); g.fill(); g.fillStyle = '#3b82f6'; g.beginPath(); g.arc(cx0, cy0, 10, 0, 7); g.fill();
   spots.forEach((s, i) => {
     const [px, py] = P(s);
-    g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 14; g.shadowOffsetY = 4; g.fillStyle = ACC; g.beginPath(); g.arc(px, py, 28, 0, 7); g.fill(); g.restore();
+    const col = colOf(s); g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 14; g.shadowOffsetY = 4; g.fillStyle = col; g.beginPath(); g.arc(px, py, 28, 0, 7); g.fill(); g.restore();
     g.strokeStyle = '#fff'; g.lineWidth = 5; g.beginPath(); g.arc(px, py, 28, 0, 7); g.stroke();
-    g.fillStyle = '#fff'; g.font = `700 26px ${SANS}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(i + 1), px, py + 1);
+    g.fillStyle = inkOn(col); g.font = `700 26px ${SANS}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(i + 1), px, py + 1);
     g.textAlign = 'left'; g.textBaseline = 'alphabetic';
   });
   if (shot) { g.save(); g.font = `500 17px ${SANS}`; g.textAlign = 'right'; g.fillStyle = 'rgba(255,255,255,.45)'; g.fillText('© OpenFreeMap © OpenStreetMap', box.x + box.w - 28, box.y + box.h - 20); g.restore(); }
@@ -123,8 +123,8 @@ function paint(g, plan, spots, stamped, photos, shot, sky) {
   const ly = box.y + box.h + 50, thumb = 68;
   spots.slice(0, show).forEach((s, i) => {
     const ry = ly + i * rowH, ph = photos.get(s.id), right = ph ? W - 80 - thumb - 22 : W - 80;
-    g.fillStyle = 'rgba(255,106,61,.16)'; g.beginPath(); g.arc(104, ry + 34, 24, 0, 7); g.fill();
-    g.fillStyle = ACC; g.font = `700 24px ${SANS}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(i + 1), 104, ry + 35); g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    const col = colOf(s); g.fillStyle = col; g.beginPath(); g.arc(104, ry + 34, 22, 0, 7); g.fill();
+    g.fillStyle = inkOn(col); g.font = `700 24px ${SANS}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(i + 1), 104, ry + 35); g.textAlign = 'left'; g.textBaseline = 'alphabetic';
     g.fillStyle = INK; g.font = `600 36px ${DISP}`; const nm = fit(g, s.name, right - 150 - (done.has(s.id) ? 50 : 0)); g.fillText(nm, 150, ry + 30);
     if (done.has(s.id)) { const tx = 150 + g.measureText(nm).width + 16; g.strokeStyle = OK; g.lineWidth = 4.5; g.lineCap = 'round'; g.lineJoin = 'round'; g.beginPath(); g.moveTo(tx, ry + 18); g.lineTo(tx + 9, ry + 27); g.lineTo(tx + 26, ry + 9); g.stroke(); }
     g.fillStyle = MUT; g.font = `500 26px ${SANS}`; g.fillText(fit(g, [s.arrive && time(s.arrive), s.kind].filter(Boolean).join(' · '), right - 150), 150, ry + 68);
