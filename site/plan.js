@@ -107,7 +107,15 @@ export const maxStops = min => min <= 30 ? 1 : min <= 60 ? 2 : min <= 120 ? 3 : 
 export const placeKey = c => `${String(c.name || '').toLowerCase()}|${(+c.lat).toFixed(3)}|${(+c.lon).toFixed(3)}`;
 const legMin = (a, b, mode) => { const road = km(a, b) * 1.35; return Math.round(mode === 'transit' ? road / 18 * 60 + 10 : road / 40 * 60 + 5); };
 const clockMin = t => { const d = new Date(t); return d.getHours() * 60 + d.getMinutes(); };
-export const meal = t => { const m = clockMin(t); return m >= 420 && m < 600 ? 'breakfast' : m >= 690 && m < 870 ? 'lunch' : m >= 1050 && m < 1260 ? 'dinner' : null; };
+export const meal = t => { const m = clockMin(t); return m >= 420 && m < 630 ? 'breakfast' : m >= 690 && m < 870 ? 'lunch' : m >= 1050 && m < 1260 ? 'dinner' : null; };
+// the meals an outing spans (breakfast 7–10:30, lunch 11:30–2:30, dinner 5:30–9), and the one it opens with, if any
+const MEALW = { breakfast: [420, 630], lunch: [690, 870], dinner: [1050, 1260] };
+export function mealsIn(s0, end) {
+  const a = clockMin(s0), b = a + (end - s0) / MIN;
+  const need = Object.entries(MEALW).filter(([, [w0, w1]]) => w0 <= b - 30 && w1 >= a + 45).map(([k]) => k);
+  const open = Object.entries(MEALW).find(([, [w0, w1]]) => a >= w0 - 30 && a < w1 - 30)?.[0] || null;   // starting at (or just before) a mealtime: eat first
+  return { need, open: open && need.includes(open) ? open : null };
+}
 const MIN = 60000;
 
 // in a short outing, don't spend most of it in one place (a museum's usual 75 min in a 2 h trip)
@@ -182,6 +190,7 @@ function dayFor({ start, pool, mode = 'drive', t0 = Date.now(), budget = 120, su
   const cats = catsAll, mixed = cats.size > 1, slots = n - (anchor ? 1 : 0);
   const kindCap = mixed ? 1 : 2, groupCap = mixed ? (slots >= 6 ? 2 : 1) : 99;
   // one greedy pass through the day; `opener` forces the first stop
+  const M = catsAll.has('food') && mixed ? mealsIn(s0, end) : { need: [], open: null };
   const pass = opener => {
     const uncovered = new Set(cats); if (anchor) uncovered.delete(anchor.cat);
     const seq = [], used = new Set(anchor ? [anchor.id] : []), kinds = {}, groups = {}, meals = new Set();
@@ -189,8 +198,10 @@ function dayFor({ start, pool, mode = 'drive', t0 = Date.now(), budget = 120, su
     while (seq.length < slots) {
       let best = null, bv = -1e9;
       const must = slots - seq.length <= uncovered.size;                                      // the remaining slots are needed for interests not yet covered
+      const eatFirst = M.open && !seq.length && !opener && !pass.noMealFirst;   // a 9am start opens with breakfast, a 6pm start with dinner
       for (const c of (opener && !seq.length ? [opener] : pool)) {
         if (used.has(c.id) || (must && !uncovered.has(c.cat) && !(opener && !seq.length))) continue;
+        if (eatFirst && c.cat !== 'food') continue;
         const lm = legMin(cur, c, mode), arrive = t + lm * MIN, leave = arrive + Math.min(dwell(c), cap) * MIN, g = group(c), last = seq[seq.length - 1];
         if (anchor ? leave + legMin(c, anchor, mode) * MIN > sunset - 15 * MIN : leave > end + 10 * MIN) continue;
         if (sunset && OUTDOOR_CATS.has(c.cat) && arrive > sunset + 20 * MIN) continue;        // nothing outdoors after dark
@@ -205,20 +216,24 @@ function dayFor({ start, pool, mode = 'drive', t0 = Date.now(), budget = 120, su
           const ok = (m && !meals.has(m) && (!isSnack || m === 'breakfast')) || (isSnack && !snack && cm >= 870 && cm < 1050 && seq.length > 0) || (!food && seq.length > 0 && slots - seq.length <= Math.ceil(slots / 2));
           if (!ok && !must && !(opener && !seq.length)) continue;
           if (seq.length === 0 && slots > 2 && !m) continue;                                   // don't open a long day with food
-          v += m && !meals.has(m) ? 4 : 1.5;
+          v += m && !meals.has(m) ? (M.need.includes(m) ? 9 : 4) : 1.5;                         // a meal this outing spans, at its time, comes first
+          if (eatFirst && m === M.open) v += 6;
         }
         if (v > bv) { bv = v; best = { c, arrive, leave }; }
       }
+      if (!best && eatFirst) { pass.noMealFirst = true; continue; }                           // nowhere to eat open yet: start with something else
       if (!best) { if (opener && !seq.length) return null; break; }
       const { c } = best; seq.push(c); used.add(c.id); kinds[c.kind] = (kinds[c.kind] || 0) + 1; groups[group(c)] = (groups[group(c)] || 0) + 1; score += bv;
-      if (c.cat === 'food') { lastFood = best.leave; food++; if (SNACK.has(c.kind)) snack++; else { const m = meal(best.arrive); if (m) meals.add(m); } }
+      if (c.cat === 'food') { lastFood = best.leave; food++; const m = meal(best.arrive); if (SNACK.has(c.kind) && m !== 'breakfast') snack++; else if (m) meals.add(m); }   // a café at 9am is breakfast
       cur = c; t = best.leave; uncovered.delete(c.cat);
     }
-    return { seq, used, uncovered, cur, t, score };
+    pass.noMealFirst = false;
+    return { seq, used, uncovered, cur, t, score, meals, first: seq[0] };
   };
   // greedy can paint itself into a corner (dinner first, then it's too dark for the lookout),
   // so also try starting with each interest's best few places and keep the plan that covers the most
-  const rank = r => (cats.size - r.uncovered.size) * 1000 + r.seq.length * 40 + r.score;
+  // meals at their times matter more than anything but covering your interests: breakfast first at 9am, lunch at lunchtime
+  const rank = r => (cats.size - r.uncovered.size) * 1000 + M.need.filter(m => r.meals.has(m)).length * 600 + (M.open && r.first?.cat === 'food' && r.meals.has(M.open) ? 400 : 0) + r.seq.length * 40 + r.score;
   let bestRun = pass(null);
   for (const cat of cats) for (const o of pool.filter(c => c.cat === cat && c !== anchor).sort((a, b) => val(b) - val(a)).slice(0, 3)) {
     const r = pass(o); if (r && rank(r) > rank(bestRun)) bestRun = r;
