@@ -1576,6 +1576,25 @@ body.plan #plan.full.ymap{background:linear-gradient(180deg,#24252b,#17181c)!imp
 /* a disabled main button looks switched off, not muddy */
 .cta:disabled,.step .cta:disabled{background:var(--s2)!important;color:var(--lab2)!important;opacity:1!important;filter:none!important;box-shadow:none!important}
 .timein{box-sizing:border-box;max-width:100%;min-width:0;display:block;-webkit-appearance:none;appearance:none;text-align:left}
+/* When: a settings row with a compact time pill on the right, like iOS's compact date picker */
+.trow{display:flex;align-items:center;gap:14px;min-height:50px;padding:4px 4px 4px 2px;margin:4px 0 2px}
+.trow>span{flex:1;font-size:16px;color:var(--ink)}
+.trow .link{padding:6px 2px;font-size:16px;font-weight:600}
+.tpill{-webkit-appearance:none;appearance:none;border:0;outline:none;height:38px;min-width:104px;padding:0 12px;border-radius:10px;background:rgba(118,118,128,.24);color:var(--ink);font:500 17px/38px -apple-system,system-ui,sans-serif;text-align:center;color-scheme:dark;box-sizing:border-box}
+.tpill::-webkit-date-and-time-value{text-align:center;margin:0;line-height:38px}
+.tpill::-webkit-calendar-picker-indicator{display:none}
+/* sliders, iOS style: a slim track (filled in the accent up to the value, grey after), a round white thumb that floats */
+input.rng{-webkit-appearance:none;appearance:none;width:100%;height:32px;margin:6px 0 0;background:transparent;accent-color:auto;--p:25%}
+input.rng::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--acc) 0 var(--p),rgba(120,120,128,.36) var(--p) 100%)}
+input.rng::-moz-range-track{height:6px;border-radius:3px;background:rgba(120,120,128,.36)}
+input.rng::-moz-range-progress{height:6px;border-radius:3px;background:var(--acc)}
+input.rng::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-11px;border-radius:50%;background:#fff;border:0;box-shadow:0 0.5px 4px rgba(0,0,0,.12),0 6px 13px rgba(0,0,0,.3);transition:transform .15s}
+input.rng:active::-webkit-slider-thumb{transform:scale(1.12)}
+input.rng::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:#fff;border:0;box-shadow:0 6px 13px rgba(0,0,0,.3)}
+.rscale{display:flex;justify-content:space-between;font-size:12px;color:var(--lab2);margin:2px 2px 4px}
+/* sheet titles: the back chevron is centred on the title's first line (set in code) */
+.ed h3{padding-left:46px}
+#editor .edback{width:44px!important;height:44px!important;display:grid;place-items:center;padding:0;background:transparent!important}
 /* one quiet row for "same as last time", so Plan my day is the one orange call to action */
 .ylast{background:var(--s1)!important;box-shadow:none!important;border:0!important}
 .ylast .yl-i{color:var(--lab2)!important}
@@ -1670,7 +1689,7 @@ body.plan #plan.full.ymap{background:linear-gradient(180deg,#24252b,#17181c)!imp
  <div class="shead"><button class="ibtn" id="sunClose" aria-label="Back"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div style="flex:1;min-width:0"><h2 id="sunTitle">Sunset spots</h2><p class="qs" id="sunSub" style="margin:2px 0 0"></p></div><button class="ibtn bell" id="sunBell" aria-label="Golden hour alerts" aria-pressed="false" title="Golden hour alerts"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16.5V11a6 6 0 0112 0v5.5l1.5 2H4.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 21h4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
  <div id="sunAsk">
   <p class="lab"><span>How far will you go?</span><b id="sunRv">10 km</b></p>
-  <input type="range" id="sunR" min="1" max="40" step="0.05" value="10" aria-label="How far will you go, in kilometres">
+  <input type="range" id="sunR" class="rng" min="1" max="40" step="0.05" value="10" aria-label="How far will you go, in kilometres"><div class="rscale"><span>1 km</span><span>40 km</span></div>
   <button class="cta" id="sunFind" style="margin-top:14px">Find spots</button>
  </div>
  <div id="sunPick" class="hidden">
@@ -1727,14 +1746,13 @@ body.plan #plan.full.ymap{background:linear-gradient(180deg,#24252b,#17181c)!imp
  <div class="ed" data-ed="when">
   <h3>When</h3>
   <div class="seg" id="day"><button data-day="0" aria-pressed="true">Today</button><button data-day="1" aria-pressed="false">Tomorrow</button></div>
-  <p class="lab"><span>Start at</span><button class="link" id="nowBtn" style="padding:0">Now</button></p>
-  <input type="time" id="startT" class="timein" aria-label="Start time">
+  <div class="trow"><span>Start at</span><button class="link" id="nowBtn">Now</button><input type="time" id="startT" class="tpill" aria-label="Start time"></div>
  </div>
  <div class="ed" data-ed="where">
   <h3>Getting there</h3>
   <div class="seg" id="mode"><button data-m="drive" aria-pressed="true">Drive</button><button data-m="transit" aria-pressed="false">Public transport</button></div>
   <p class="lab"><span>Search within</span><b id="rv">10 km</b></p>
-  <input type="range" id="r" min="1" max="40" step="0.05" value="10" aria-label="Radius in kilometres">
+  <input type="range" id="r" class="rng" min="1" max="40" step="0.05" value="10" aria-label="Radius in kilometres"><div class="rscale"><span>1 km</span><span>40 km</span></div>
   <p class="lab" id="whereFrom"><span>Starting near</span><b></b></p>
   <p class="note">Move the map to choose the area. The arrow brings it back to you.</p>
  </div>
@@ -2157,7 +2175,7 @@ function syncControls() {
   $$('#mins .opt small').forEach(sm => { const m = +sm.parentNode.dataset.min; sm.textContent = !N ? auto[m] : N === 1 ? (m <= 30 ? 'A quick look, about 20 min' : m >= 480 ? 'Most of the day there' : `About ${fmtMin(m - 20)} there`) : `${N}${N === 6 ? '+' : ''} places, about ${fmtMin(Math.max(15, Math.round((Math.max(m, N * 55) / N - 15) / 5) * 5))} each`; });
   $('#timeSub').textContent = N === 1 ? 'Just one place. Pick how long you’ll spend there' : N ? `${N}${N === 6 ? '+' : ''} places, with your time shared between them` : 'We’ll suggest just enough to fill it';
   $$('#mode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === F.mode));
-  $('#r').value = F.r; $('#rv').textContent = F.r + ' km';
+  $('#r').value = F.r; rngFill($('#r')); $('#rv').textContent = F.r + ' km';
   $$('#vibes [data-v]').forEach(b => b.setAttribute('aria-pressed', F.vibes.includes(b.dataset.v)));
   $$('#diets [data-d]').forEach(b => b.setAttribute('aria-pressed', F.diets.includes(b.dataset.d)));
   $('#intoNext').disabled = !F.vibes.length;
@@ -2197,6 +2215,7 @@ function searchSteps(p) {
 const VC = { scenic: '#ffc53d', nature: '#34d399', beaches: '#60a5fa', food: '#ff6a3d', culture: '#c084fc' };
 function showStep(st) {
   $('#plan').classList.add('ymap'); $('#plan').classList.toggle('ysum', st === 'sum');
+  requestAnimationFrame(() => { const w = $('#plan .whead'); if (st === 'sum') w.style.removeProperty('top'); else alignBack($('#wBack'), $(`#plan .step[data-s="${st}"] .q`), w); });
   step = st; const list = STEPS(), at = list.indexOf(st);
   $$('#plan .step').forEach(e => e.classList.toggle('on', e.dataset.s === st));
   $('#wDots').innerHTML = ''; drawDay();
@@ -2243,15 +2262,23 @@ $('#diets').onclick = e => { const b = e.target.closest('[data-d]'); if (!b) ret
 $('#access').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; F.access = toggle(F.access, b.dataset.a); syncControls(); };
 $('#gems').onclick = () => { F.gems = !F.gems; syncControls(); };
 $('#r').addEventListener('input', e => { const v = +e.target.value, d = Math.max(1, Math.round(v)); if (d !== F.r) { F.r = d; $('#rv').textContent = d + ' km'; summarise(); } showRadius(v); camFollow(v); });
-$('#r').addEventListener('change', e => { e.target.value = F.r; showRadius(F.r); camFollow(F.r); saveF(); });
+$('#r').addEventListener('change', e => { e.target.value = F.r; rngFill(e.target); showRadius(F.r); camFollow(F.r); saveF(); });
 let fT;
 
 /* ---------------- editors (one focused question at a time) ---------------- */
 function openEditor(kind) {
   $$('.ed').forEach(x => x.classList.toggle('on', x.dataset.ed === kind));
   document.body.classList.add('editing'); document.body.classList.toggle('clear', kind === 'where'); guardHistory();
-  syncControls();
+  syncControls(); requestAnimationFrame(() => alignBack($('#edBack'), $(`.ed[data-ed="${kind}"] h3`)));
   if (kind === 'where') requestAnimationFrame(() => { fitCircle(500); syncCentring(); });
+}
+// put a back button's centre on the middle of a title's first line (measured on screen, so padding and nesting don't matter)
+function alignBack(btn, title, box = btn) {
+  if (!btn || !title || !title.offsetParent || !box.offsetParent) return;
+  const cs = getComputedStyle(title), lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2;
+  const tr = title.getBoundingClientRect(), want = tr.top + (tr.height < lh * 1.7 ? tr.height / 2 : parseFloat(cs.paddingTop) + lh / 2), par = box.offsetParent;   // one line: its middle; two lines: the first line
+  const top = want - par.getBoundingClientRect().top + par.scrollTop - btn.offsetHeight / 2 - (btn.getBoundingClientRect().top - box.getBoundingClientRect().top);
+  box.style.setProperty('top', top + 'px', 'important');
 }
 function closeEditor() { document.body.classList.remove('editing', 'clear'); syncCentring(); saveF(); summarise(); drawDay(); if (S.place && document.body.classList.contains('plan')) fitCircle(500); }
 $$('#plan [data-ed]').forEach(b => b.onclick = () => openEditor(b.dataset.ed));
@@ -2869,11 +2896,13 @@ async function sunFlow() {
   $('#sunAsk').classList.remove('hidden'); $('#sunPick').classList.add('hidden'); syncSunR();
   clearHomePins(); setState('sun'); S.place = { ...HOME, here: HOME.live !== false }; setStart(HOME); syncCentring(); sunFromPick(); showRadius(SUN.r); fitCircle(900, { r: SUN.r, bottom: Math.round(innerHeight * .5), pitch: 20 });
 }
-function syncSunR() { $('#sunR').value = SUN.r; $('#sunRv').textContent = SUN.r + ' km'; }
+function rngFill(el) { if (el) el.style.setProperty('--p', ((el.value - el.min) / (el.max - el.min) * 100).toFixed(2) + '%'); }
+addEventListener('input', e => { if (e.target.classList?.contains('rng')) rngFill(e.target); }, true);
+function syncSunR() { $('#sunR').value = SUN.r; rngFill($('#sunR')); $('#sunRv').textContent = SUN.r + ' km'; }
 const SUNO = () => ({ bottom: Math.round(innerHeight * .5) });
 const sunFit = (r, dur = 800) => fitCircle(dur, { r, bottom: Math.round(innerHeight * .5), pitch: 20 });
 $('#sunR').addEventListener('input', e => { const v = +e.target.value, d = Math.max(1, Math.round(v)); if (d !== SUN.r) { SUN.r = d; $('#sunRv').textContent = d + ' km'; } showRadius(v); camFollow(v, SUNO()); });
-$('#sunR').addEventListener('change', e => { e.target.value = SUN.r; showRadius(SUN.r); camFollow(SUN.r, SUNO()); });
+$('#sunR').addEventListener('change', e => { e.target.value = SUN.r; rngFill(e.target); showRadius(SUN.r); camFollow(SUN.r, SUNO()); });
 function closeSun() { sunShow(null); SUN.mks.forEach(m => m.remove()); SUN.mks = []; S.place = null; ringOff(); S.handle?.remove(); S.handle = null; setState('home'); showHome(); }
 $('#sunClose').onclick = closeSun;
 $('#sunFind').onclick = async () => {
